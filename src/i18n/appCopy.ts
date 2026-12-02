@@ -6,7 +6,23 @@ export type DeckIntroCopy = {
   signoff: string;
 };
 
-export type HubDoorId = 'deck' | 'cards' | 'learn' | 'lore' | 'birthday' | 'oracle' | 'online' | 'buy';
+export type HubDoorId = 'deck' | 'learn' | 'online' | 'play' | 'lore' | 'buy';
+
+export type DeckMenuCopy = {
+  suits: string;
+  ranks: string;
+  courts: string;
+  catalog: string;
+};
+
+export type DeckTopicsCopy = {
+  ranks_lead: string;
+  ranks_numeric: string;
+  ranks_jokers: string;
+  courts_lead: string;
+  courts_faces: string;
+  box_note: string;
+};
 
 export type HubDoorCopy = {
   title: string;
@@ -31,7 +47,6 @@ export type AppCopy = {
   age_deny: string;
   age_blocked: string;
   hub_kicker: string;
-  hub_lead: string;
   footer_more: string;
   cta_open: string;
   cta_play: string;
@@ -61,6 +76,10 @@ export type AppCopy = {
   nav_cards: string;
   nav_cards_blurb: string;
   hub_doors: Record<HubDoorId, HubDoorCopy>;
+  deck_menu: DeckMenuCopy;
+  deck_topics: DeckTopicsCopy;
+  deck_topics_ranks_title: string;
+  deck_topics_courts_title: string;
   deck_intro: DeckIntroCopy;
   lang_label: string;
   site: string;
@@ -68,7 +87,8 @@ export type AppCopy = {
 
 const en: AppCopy = {
   meta_title: 'Magister — Play',
-  meta_description: 'Enter the Magister deck: explore the cards, play the Four Worlds, and open what comes next.',
+  meta_description:
+    'Your Magister deck: deck key, all 54 cards, rules and trainer, online play, and more games.',
   boot_cue: 'Shuffling the deck…',
   welcome: 'Welcome to Magister cards',
   welcome_lead: 'Four worlds. Fifty-four stories. One hall.',
@@ -78,8 +98,7 @@ const en: AppCopy = {
   age_confirm: 'I am 14+',
   age_deny: 'I am under 14',
   age_blocked: 'Come back when you are 14.',
-  hub_kicker: 'Choose your path',
-  hub_lead: 'Explore the cards. Discover their stories. Test what you know.',
+  hub_kicker: 'Your deck',
   footer_more: 'Learn more',
   cta_open: 'Open',
   cta_play: 'Play',
@@ -109,6 +128,23 @@ const en: AppCopy = {
   buy_back: 'Back to the hall',
   nav_cards: 'The deck',
   nav_cards_blurb: 'Browse every face of the deck.',
+  deck_menu: {
+    suits: 'Suits',
+    ranks: 'Number ranks',
+    courts: 'Court cards',
+    catalog: 'All 54 cards',
+  },
+  deck_topics_ranks_title: 'Number ranks',
+  deck_topics_courts_title: 'Court cards',
+  deck_topics: {
+    ranks_lead: 'Suit and rank are encoded in each painting.',
+    ranks_numeric: 'Number cards show how many figures are in the scene. Count them to find the rank.',
+    ranks_jokers: 'Two jokers are special cards with stories of their own.',
+    courts_lead: 'Ace, jack, queen and king are not counted by figures alone.',
+    courts_faces:
+      'Read them from the scene and its lead character — same logic as in the booklet in the box.',
+    box_note: 'The full suit and rank key is in the booklet inside the box.',
+  },
   deck_intro: {
     title: 'MAGISTER',
     paragraphs: [
@@ -119,61 +155,50 @@ const en: AppCopy = {
   },
   hub_doors: {
     deck: {
-      title: 'MAGISTER',
-      blurb: 'The hidden language of the cards. Dr. Klein’s author deck.',
-      detail: [],
-      cta: 'Discover',
-    },
-    cards: {
       title: 'The deck',
-      blurb: '54 cards. 54 stories. Open each one.',
+      blurb: 'Suits, ranks, court cards, and the full gallery.',
       detail: [],
-      cta: 'Open the deck',
+      cta: 'Open',
     },
     learn: {
-      title: 'Initiation',
-      blurb: 'Start getting to know all 54 cards.',
+      title: 'How to play',
+      blurb: 'Magister rules and the training game.',
       detail: [],
-      cta: 'Begin',
+      cta: 'Play & learn',
+    },
+    online: {
+      title: 'Magister online',
+      blurb: 'Create a table, share a link, play together.',
+      detail: [],
+      cta: 'Play online',
+    },
+    play: {
+      title: 'More games',
+      blurb: 'Initiation, Four Worlds, birthday card, and more.',
+      detail: [],
+      cta: 'Choose a game',
     },
     lore: {
-      title: 'The Four Worlds',
-      blurb: 'Stories, characters, and symbols of the four worlds.',
+      title: 'About the cards',
+      blurb: 'The four worlds and the stories behind them.',
       detail: [],
       cta: 'Explore',
     },
-    birthday: {
-      title: 'Birthday Card',
-      blurb: 'Find the card linked to your birthday.',
-      detail: [],
-      cta: 'Find your card',
-    },
-    oracle: {
-      title: 'Ask the Magister',
-      blurb: 'Ask a question. Get a hint.',
-      detail: [],
-      cta: 'Ask',
-    },
-    online: {
-      title: 'Play online',
-      blurb: 'Gather friends and play together.',
-      detail: [],
-      cta: 'Play',
-    },
     buy: {
-      title: 'Physical deck',
-      blurb: '54 original paintings — now in your hands.',
+      title: 'Buy a deck',
+      blurb: 'XL or standard — as a gift or a second copy.',
       detail: [],
-      cta: 'Order the deck',
+      cta: 'Shop',
     },
   },
   lang_label: 'Language',
-  site: 'Site',
+  site: 'Shop',
 };
 
 const ru: AppCopy = {
   meta_title: 'Magister — Играть',
-  meta_description: 'Войдите в колоду Магистр: навигатор карт, Четыре мира и то, что откроется после.',
+  meta_description:
+    'Колода Magister в руках: ключ, все 54 карты, правила и тренажёр, онлайн-игра и другие режимы.',
   boot_cue: 'Тасуем колоду…',
   welcome: 'Добро пожаловать в карты Магистр',
   welcome_lead: 'Четыре мира. Пятьдесят четыре истории. Один зал.',
@@ -183,8 +208,7 @@ const ru: AppCopy = {
   age_confirm: 'Мне есть 14+',
   age_deny: 'Мне нет 14',
   age_blocked: 'Возвращайтесь, когда вам исполнится 14.',
-  hub_kicker: 'Выберите путь',
-  hub_lead: 'Изучайте карты. Открывайте их истории. Проверьте, что вы знаете.',
+  hub_kicker: 'Ваша колода',
   footer_more: 'Узнать больше',
   cta_open: 'Открыть',
   cta_play: 'Играть',
@@ -214,6 +238,23 @@ const ru: AppCopy = {
   buy_back: 'В зал',
   nav_cards: 'Колода',
   nav_cards_blurb: 'Листайте все карты колоды.',
+  deck_menu: {
+    suits: 'Масти',
+    ranks: 'Числовые номиналы',
+    courts: 'Старшие карты',
+    catalog: 'Все 54 карты',
+  },
+  deck_topics_ranks_title: 'Числовые номиналы',
+  deck_topics_courts_title: 'Старшие карты',
+  deck_topics: {
+    ranks_lead: 'Масть и номинал каждой карты зашифрованы в живописи.',
+    ranks_numeric: 'Числовой номинал — это количество персонажей на карте. Пересчитай их, чтобы определить ранг.',
+    ranks_jokers: 'Два джокера — особые карты. Их истории стоят особняком в колоде.',
+    courts_lead: 'Туз, валет, дама и король нельзя свести только к подсчёту фигур.',
+    courts_faces:
+      'Их читают по сюжету и главному персонажу карты — по тому же принципу, что и в буклете в коробке.',
+    box_note: 'Полный ключ к мастям и рангам — в буклете внутри коробки.',
+  },
   deck_intro: {
     title: 'МАГИСТР',
     paragraphs: [
@@ -224,61 +265,50 @@ const ru: AppCopy = {
   },
   hub_doors: {
     deck: {
-      title: 'МАГИСТР',
-      blurb: 'Скрытый язык карт. Авторская колода Dr. Klein.',
-      detail: [],
-      cta: 'Познакомиться',
-    },
-    cards: {
       title: 'Колода',
-      blurb: '54 карты. 54 истории. Открой каждую.',
+      blurb: 'Масти, номиналы, старшие карты и каталог всех 54.',
       detail: [],
-      cta: 'Открыть колоду',
+      cta: 'Открыть',
     },
     learn: {
-      title: 'Инициация',
-      blurb: 'Начни знакомство со всеми 54 картами.',
+      title: 'Как играть',
+      blurb: 'Правила Магистра и тренажёр.',
       detail: [],
-      cta: 'Начать',
+      cta: 'Играть и учиться',
+    },
+    online: {
+      title: 'Магистр онлайн',
+      blurb: 'Создай стол, скинь ссылку — играйте вместе.',
+      detail: [],
+      cta: 'Играть онлайн',
+    },
+    play: {
+      title: 'Другие игры',
+      blurb: 'Инициация, четыре мира, карта рождения и др.',
+      detail: [],
+      cta: 'Выбрать игру',
     },
     lore: {
-      title: 'Четыре мира',
-      blurb: 'Истории, персонажи и символы четырёх миров.',
+      title: 'О картах',
+      blurb: 'Четыре мира и истории за картинами.',
       detail: [],
       cta: 'Исследовать',
     },
-    birthday: {
-      title: 'Карта рождения',
-      blurb: 'Узнай карту, связанную с твоим днём рождения.',
-      detail: [],
-      cta: 'Найти свою карту',
-    },
-    oracle: {
-      title: 'Вопрос Магистру',
-      blurb: 'Задай вопрос. Получи подсказку.',
-      detail: [],
-      cta: 'Спросить',
-    },
-    online: {
-      title: 'Игра онлайн',
-      blurb: 'Собери друзей и играйте вместе онлайн.',
-      detail: [],
-      cta: 'Играть',
-    },
     buy: {
-      title: 'Купить карты Магистр',
-      blurb: '54 авторские картины — теперь в твоих руках.',
+      title: 'Купить колоду',
+      blurb: 'XL или стандарт — себе или в подарок.',
       detail: [],
-      cta: 'Заказать колоду',
+      cta: 'В магазин',
     },
   },
   lang_label: 'Язык',
-  site: 'Сайт',
+  site: 'Магазин',
 };
 
 const be: AppCopy = {
   meta_title: 'Magister — Гуляць',
-  meta_description: 'Увайдзіце ў калоду Магістр: навігатар карт, Чатыры светы і тое, што адкрыецца пасля.',
+  meta_description:
+    'Калода Magister у руках: ключ, усе 54 карты, правілы і трэнажор, онлайн і іншыя гульні.',
   boot_cue: 'Тасуем калоду…',
   welcome: 'Сардэчна запрашаем у карты Магістр',
   welcome_lead: 'Чатыры светы. Пяцьдзясят чатыры гісторыі. Адна зала.',
@@ -288,8 +318,7 @@ const be: AppCopy = {
   age_confirm: 'Мне ёсць 14+',
   age_deny: 'Мне няма 14',
   age_blocked: 'Вярніцеся, калі вам споўніцца 14.',
-  hub_kicker: 'Абярыце шлях',
-  hub_lead: 'Даследуйце карты. Адкрывайце іх гісторыі. Праверце, што вы ведаеце.',
+  hub_kicker: 'Ваша калода',
   footer_more: 'Даведацца больш',
   cta_open: 'Адкрыць',
   cta_play: 'Гуляць',
@@ -319,6 +348,23 @@ const be: AppCopy = {
   buy_back: 'У залу',
   nav_cards: 'Калода',
   nav_cards_blurb: 'Гартайце ўсе карты калоды.',
+  deck_menu: {
+    suits: 'Масті',
+    ranks: 'Лічбавыя валанты',
+    courts: 'Старэйшыя карты',
+    catalog: 'Усе 54 карты',
+  },
+  deck_topics_ranks_title: 'Лічбавыя валанты',
+  deck_topics_courts_title: 'Старэйшыя карты',
+  deck_topics: {
+    ranks_lead: 'Масть і валант кожнай карты зашыфраваны ў жывапісе.',
+    ranks_numeric: 'Лічбавы валант — гэта колькасць персанажаў на карце. Пералічы іх, каб вызначыць ранг.',
+    ranks_jokers: 'Два джокеры — асаблівыя карты. Іх гісторыі стаяць асобна ў калодзе.',
+    courts_lead: 'Туз, валет, дама і кароль нельга звесці толькі да падліку фігур.',
+    courts_faces:
+      'Іх чытаюць па сюжэце і галоўным персанажам карты — па тым жа прынцыпе, што і ў буклете ў скрыні.',
+    box_note: 'Поўны ключ да мастей і рангаў — у буклете ўнутры скрыні.',
+  },
   deck_intro: {
     title: 'МАГІСТР',
     paragraphs: [
@@ -329,61 +375,49 @@ const be: AppCopy = {
   },
   hub_doors: {
     deck: {
-      title: 'МАГІСТР',
-      blurb: 'Схаваная мова карт. Аўтарская калода Dr. Klein.',
-      detail: [],
-      cta: 'Пазнаёміцца',
-    },
-    cards: {
       title: 'Калода',
-      blurb: '54 карты. 54 гісторыі. Адкрый кожную.',
+      blurb: 'Масті, валанты, старэйшыя карты і каталог усіх 54.',
       detail: [],
-      cta: 'Адкрыць калоду',
+      cta: 'Адкрыць',
     },
     learn: {
-      title: 'Ініцыяцыя',
-      blurb: 'Пачні знаёмства са ўсімі 54 картамі.',
+      title: 'Як гуляць',
+      blurb: 'Правілы Магістра і трэнажор.',
       detail: [],
-      cta: 'Пачаць',
+      cta: 'Гуляць і вучыцца',
+    },
+    online: {
+      title: 'Магістр онлайн',
+      blurb: 'Ствары стол, дашлі спасылку — гуляйце разам.',
+      detail: [],
+      cta: 'Гуляць анлайн',
+    },
+    play: {
+      title: 'Іншыя гульні',
+      blurb: 'Ініцыяцыя, чатыры светы, карта нараджэння і інш.',
+      detail: [],
+      cta: 'Абраць гульню',
     },
     lore: {
-      title: 'Чатыры светы',
-      blurb: 'Гісторыі, персанажы і сімвалы чатырох светаў.',
+      title: 'Пра карты',
+      blurb: 'Чатыры светы і гісторыі за карцінамі.',
       detail: [],
       cta: 'Даследваць',
     },
-    birthday: {
-      title: 'Карта нараджэння',
-      blurb: 'Даведайся карту, звязаную з тваім днём нараджэння.',
-      detail: [],
-      cta: 'Знайсці сваю карту',
-    },
-    oracle: {
-      title: 'Пытанне Магістру',
-      blurb: 'Задай пытанне. Атрымай падказку.',
-      detail: [],
-      cta: 'Спытаць',
-    },
-    online: {
-      title: 'Гульня анлайн',
-      blurb: 'Сабяры сяброў і гуляйце разам.',
-      detail: [],
-      cta: 'Гуляць',
-    },
     buy: {
-      title: 'Фізічная калода',
-      blurb: '54 аўтарскія карціны — цяпер у тваіх руках.',
+      title: 'Купіць калоду',
+      blurb: 'XL або стандарт — сабе або ў падарунак.',
       detail: [],
-      cta: 'Замовіць калоду',
+      cta: 'У краму',
     },
   },
   lang_label: 'Мова',
-  site: 'Сайт',
+  site: 'Крама',
 };
 
 const zh: AppCopy = {
   meta_title: 'Magister — 游玩',
-  meta_description: '进入 Magister 牌组：浏览卡牌、游玩四个世界，并解锁此后之路。',
+  meta_description: '手中的 Magister 牌组：解读指南、54 张牌、规则与训练、在线对局及更多玩法。',
   boot_cue: '正在洗牌…',
   welcome: '欢迎来到 Magister 卡牌',
   welcome_lead: '四个世界。五十四个故事。一座厅堂。',
@@ -393,8 +427,7 @@ const zh: AppCopy = {
   age_confirm: '我已满 14+',
   age_deny: '我未满 14',
   age_blocked: '满 14 岁后再来吧。',
-  hub_kicker: '选择道路',
-  hub_lead: '浏览卡牌。发现它们的故事。检验你所知。',
+  hub_kicker: '你的牌组',
   footer_more: '了解更多',
   cta_open: '打开',
   cta_play: '游玩',
@@ -423,6 +456,22 @@ const zh: AppCopy = {
   buy_back: '返回厅堂',
   nav_cards: '牌组',
   nav_cards_blurb: '浏览牌组每一张牌。',
+  deck_menu: {
+    suits: '花色',
+    ranks: '数字点数',
+    courts: '人头牌',
+    catalog: '全部 54 张',
+  },
+  deck_topics_ranks_title: '数字点数',
+  deck_topics_courts_title: '人头牌',
+  deck_topics: {
+    ranks_lead: '每张画的画面里藏着花色与点数。',
+    ranks_numeric: '数字牌看画面中有几个人物，数清楚即可得出点数。',
+    ranks_jokers: '两张小丑是特殊牌，各自独立的故事。',
+    courts_lead: 'A、J、Q、K 不能单靠数人物来断定。',
+    courts_faces: '根据场景与主要人物来读——与盒内小册子的逻辑相同。',
+    box_note: '完整的花色与点数指南在盒内小册子中。',
+  },
   deck_intro: {
     title: 'MAGISTER',
     paragraphs: [
@@ -433,56 +482,44 @@ const zh: AppCopy = {
   },
   hub_doors: {
     deck: {
-      title: 'MAGISTER',
-      blurb: '卡牌的隐秘语言。Dr. Klein 亲笔牌组。',
-      detail: [],
-      cta: '了解',
-    },
-    cards: {
       title: '牌组',
-      blurb: '54 张牌。54 个故事。逐张打开。',
+      blurb: '花色、点数、人头牌与全部 54 张图鉴。',
       detail: [],
-      cta: '打开牌组',
+      cta: '打开',
     },
     learn: {
-      title: '入门',
-      blurb: '从这里认识全部 54 张牌。',
+      title: '如何游玩',
+      blurb: 'Magister 规则与训练模式。',
       detail: [],
-      cta: '开始',
+      cta: '游玩并学习',
+    },
+    online: {
+      title: 'Magister 在线',
+      blurb: '创建牌桌、分享链接，一起对战。',
+      detail: [],
+      cta: '在线游玩',
+    },
+    play: {
+      title: '更多玩法',
+      blurb: '入门、四世界、生日牌等。',
+      detail: [],
+      cta: '选择玩法',
     },
     lore: {
-      title: '四个世界',
-      blurb: '四界的故事、人物与符号。',
+      title: '关于卡牌',
+      blurb: '四个世界与画作背后的故事。',
       detail: [],
       cta: '探索',
     },
-    birthday: {
-      title: '生日牌',
-      blurb: '找出与你生日相连的那张牌。',
-      detail: [],
-      cta: '找到你的牌',
-    },
-    oracle: {
-      title: '问 Magister',
-      blurb: '提出问题。获得提示。',
-      detail: [],
-      cta: '提问',
-    },
-    online: {
-      title: '在线对局',
-      blurb: '召集朋友，一起游玩。',
-      detail: [],
-      cta: '开始',
-    },
     buy: {
-      title: '实体牌组',
-      blurb: '54 幅原创画作——此刻握在手中。',
+      title: '购买牌组',
+      blurb: 'XL 或标准版——自用或送礼。',
       detail: [],
-      cta: '订购牌组',
+      cta: '前往商店',
     },
   },
   lang_label: '语言',
-  site: '网站',
+  site: '商店',
 };
 
 export const appCopy: Record<Lang, AppCopy> = { en, ru, be, zh };

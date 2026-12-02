@@ -70,13 +70,21 @@ export function mountAppShell(): void {
   const activeCta = root.querySelector<HTMLButtonElement>('[data-active-cta]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const panels = {
+  type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
+
+  const panels: Record<PanelId, HTMLElement | null> = {
+    deck: root.querySelector<HTMLElement>('[data-panel="deck"]'),
+    'deck-ranks': root.querySelector<HTMLElement>('[data-panel="deck-ranks"]'),
+    'deck-courts': root.querySelector<HTMLElement>('[data-panel="deck-courts"]'),
     cards: root.querySelector<HTMLElement>('[data-panel="cards"]'),
+    learn: root.querySelector<HTMLElement>('[data-panel="learn"]'),
     play: root.querySelector<HTMLElement>('[data-panel="play"]'),
     instructions: root.querySelector<HTMLElement>('[data-panel="instructions"]'),
     online: root.querySelector<HTMLElement>('[data-panel="online"]'),
     buy: root.querySelector<HTMLElement>('[data-panel="buy"]'),
   };
+
+  let panelReturn: PanelId | null = null;
 
   const instructions = mountInstructionCards(root.querySelector<HTMLElement>('[data-instruction-root]'));
 
@@ -264,6 +272,7 @@ export function mountAppShell(): void {
   }
 
   function showHub(): void {
+    panelReturn = null;
     if (ageGate) ageGate.hidden = true;
     if (ageBlocked) ageBlocked.hidden = true;
     hidePanels();
@@ -272,11 +281,14 @@ export function mountAppShell(): void {
     paintCarousel(false);
   }
 
-  function showPanel(name: keyof typeof panels): void {
+  function showPanel(name: PanelId, returnTo?: PanelId | null): void {
+    const panel = panels[name];
+    if (!panel) return;
+    if (returnTo !== undefined) panelReturn = returnTo;
     if (hub) hub.hidden = true;
     hidePanels();
-    const panel = panels[name];
-    if (panel) panel.hidden = false;
+    panel.hidden = false;
+    panel.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
 
   function openLock(): void {
@@ -315,12 +327,19 @@ export function mountAppShell(): void {
       return;
     }
     if (action === 'deck') {
-      instructions.show();
-      showPanel('instructions');
+      if (panels.deck) {
+        showPanel('deck', null);
+      } else {
+        instructions.show();
+        showPanel('instructions');
+      }
       return;
     }
-    if (action === 'cards') showPanel('cards');
-    else     if (action === 'online') {
+    else if (action === 'learn') showPanel('learn');
+    else if (action === 'play') {
+      showPanel('play');
+      window.dispatchEvent(new CustomEvent('magister:open-play-menu'));
+    } else if (action === 'online') {
       showPanel('online');
       panels.online?.dispatchEvent(new CustomEvent('magister:online-warm'));
       panels.online?.dispatchEvent(new CustomEvent('magister:online-resume'));
@@ -330,9 +349,7 @@ export function mountAppShell(): void {
       if (href) window.location.assign(href);
       return;
     }
-    else if (action === 'learn' || action === 'lore' || action === 'birthday' || action === 'oracle') {
-      openGame(action);
-    }
+    else if (action === 'lore') openGame('lore');
   }
 
   function onDoorClick(door: HTMLElement): void {
@@ -434,7 +451,30 @@ export function mountAppShell(): void {
       if (panels.online && !panels.online.hidden) {
         panels.online.dispatchEvent(new CustomEvent('magister:online-stop'));
       }
+      if (panelReturn === 'deck') {
+        const back = panelReturn;
+        panelReturn = null;
+        showPanel(back);
+        return;
+      }
       showHub();
+      return;
+    }
+    if (action === 'deck-suits') {
+      instructions.showAt(1);
+      showPanel('instructions', 'deck');
+      return;
+    }
+    if (action === 'deck-ranks') {
+      showPanel('deck-ranks', 'deck');
+      return;
+    }
+    if (action === 'deck-courts') {
+      showPanel('deck-courts', 'deck');
+      return;
+    }
+    if (action === 'deck-catalog') {
+      showPanel('cards', 'deck');
       return;
     }
     if (action === 'lock-close') {
@@ -443,6 +483,9 @@ export function mountAppShell(): void {
     }
     if (action === 'lock-play') {
       closeLock();
+      openGame('learn');
+    }
+    if (action === 'open-trainer') {
       openGame('learn');
     }
   });

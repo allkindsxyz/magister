@@ -7,6 +7,7 @@ import { formatPrice, PRICES } from '../lib/pricing';
 import MagisterLogo from './MagisterLogo.astro';
 import Gallery from './Gallery.astro';
 import Games from './Games.astro';
+import PlayWays from './PlayWays.astro';
 import InstructionCards from './InstructionCards.astro';
 import OnlineTable from './OnlineTable.astro';
 import { onlineCopy } from '../i18n/onlineCopy';
@@ -20,7 +21,7 @@ const copy = appCopy[lang];
 const onlineMenu = onlineCopy[lang];
 const games = gamesCopy[lang];
 const price = formatPrice(PRICES.standard, lang);
-const shopHref = `${getLocalizedPath('/', lang)}?from=app#deck-sku`;
+const shopHref = getLocalizedPath('/artifacts/deck', lang);
 const siteHref = getLocalizedPath('/', lang);
 const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LINKS[0];
 
@@ -45,7 +46,6 @@ type Door = {
   blurb: string;
   detail: string[];
   cta: string;
-  kind?: 'prose';
   art?: string;
   /** Animated cover; plays only when the slide is centered. */
   artMotion?: string;
@@ -58,14 +58,13 @@ type Door = {
 
 const deckLink = `${getLocalizedPath('/', lang)}#deck`;
 
-const hubOrder: HubDoorId[] = ['deck', 'cards', 'learn', 'lore', 'birthday', 'oracle', 'online', 'buy'];
+const hubOrder: HubDoorId[] = ['deck', 'learn', 'online', 'play', 'lore', 'buy'];
 
 const doorDefaults: Record<
   HubDoorId,
   Omit<Door, 'id' | 'title' | 'blurb' | 'detail' | 'cta'>
 > = {
-  deck: { kind: 'prose' },
-  cards: {
+  deck: {
     art: '/media/hub-cards-floral-orbit-still.jpg',
     artMotion: '/media/hub-cards-floral-orbit.gif',
     artW: 349,
@@ -79,16 +78,19 @@ const doorDefaults: Record<
     artH: 439,
     fit: 'cover',
   },
-  lore: {
+  play: {
     art: '/media/poster-four-worlds-still.jpg',
     artMotion: '/media/poster-four-worlds.gif',
     artW: 403,
     artH: 423,
     fit: 'cover',
-    lockedUntil: 'worlds',
   },
-  birthday: { art: '/media/card-back.jpg', artW: 732, artH: 1024, lockedUntil: 'worlds' },
-  oracle: { art: '/media/poster-ask-magister.webp', artW: 656, artH: 1024, lockedUntil: 'worlds' },
+  lore: {
+    art: '/media/poster-ask-magister.webp',
+    artW: 656,
+    artH: 1024,
+    fit: 'cover',
+  },
   online: {
     art: '/media/hub-online-golden-signal-still.jpg',
     artMotion: '/media/hub-online-golden-signal.gif',
@@ -178,7 +180,7 @@ const startIndex = 0;
 
     <div class="mag-app-carousel" data-carousel>
       <div class="mag-app-intro" data-app-intro>
-        <h1 class="mag-app-kicker" data-active-title>{doors[startIndex]?.title ?? ''}</h1>
+        <h1 class="mag-app-intro__title" data-active-title>{doors[startIndex]?.title ?? ''}</h1>
       </div>
 
       <div class="mag-app-carousel__stage">
@@ -197,7 +199,6 @@ const startIndex = 0;
               <article
                 class:list={[
                   'mag-app-card',
-                  door.kind === 'prose' && 'mag-app-card--prose',
                   door.lockedUntil && 'is-locked',
                   door.soon && 'is-soon',
                 ]}
@@ -216,35 +217,20 @@ const startIndex = 0;
                 tabindex="-1"
               >
                 <div class="mag-app-card__frame">
-                  {
-                    door.kind === 'prose' ? (
-                      <div class="mag-app-card__prose">
-                        <p class="mag-app-card__prose-brand">{copy.deck_intro.title}</p>
-                        <div class="mag-app-card__prose-body">
-                          {copy.deck_intro.paragraphs.map((paragraph) => (
-                            <p>{paragraph}</p>
-                          ))}
-                        </div>
-                        {copy.deck_intro.signoff.trim() ? (
-                          <p class="mag-app-card__prose-signoff">{copy.deck_intro.signoff}</p>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <div class:list={['mag-app-card__art', door.fit === 'cover' && 'mag-app-card__art--cover']} aria-hidden="true">
-                        <img
-                          src={door.art}
-                          alt=""
-                          width={door.artW}
-                          height={door.artH}
-                          decoding="async"
-                          draggable="false"
-                          data-hub-art={door.artMotion ? '' : undefined}
-                          data-art-still={door.artMotion ? door.art : undefined}
-                          data-art-motion={door.artMotion}
-                        />
-                      </div>
-                    )
-                  }
+                  <div class:list={['mag-app-card__art', door.fit === 'cover' && 'mag-app-card__art--cover']} aria-hidden="true">
+                    <img
+                      src={door.art}
+                      alt=""
+                      width={door.artW}
+                      height={door.artH}
+                      decoding="async"
+                      draggable="false"
+                      data-hub-art={door.artMotion ? '' : undefined}
+                      data-art-still={door.artMotion ? door.art : undefined}
+                      data-art-motion={door.artMotion}
+                    />
+                  </div>
+                  <p class="mag-app-card__label">{door.title}</p>
                   {(door.lockedUntil || door.soon) && (
                     <span class="mag-app-card__seal" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
@@ -265,7 +251,7 @@ const startIndex = 0;
       </button>
       </div>
 
-      <div class="mag-app-carousel__dots" data-carousel-dots role="tablist" aria-label={copy.hub_kicker}>
+      <div class="mag-app-carousel__dots" data-carousel-dots role="tablist" aria-label="Magister">
         {
           doors.map((door, i) => (
             <button
@@ -290,9 +276,65 @@ const startIndex = 0;
     </div>
 
     <footer class="mag-app-footer">
-      <a class="mag-app-footer__site" href={siteHref}>{copy.site}</a>
+      <a class="mag-app-footer__site" href={shopHref}>{copy.site}</a>
     </footer>
   </main>
+
+  <section class="mag-app-panel mag-app-panel--deck" data-panel="deck" hidden>
+    <header class="mag-app-panel__bar">
+      <button class="mag-app-back" type="button" data-app-action="back">
+        <span aria-hidden="true">←</span>
+        {copy.back}
+      </button>
+      <h2 class="mag-app-panel__title">{copy.hub_doors.deck.title}</h2>
+    </header>
+    <div class="mag-app-panel__body mag-app-deck-menu">
+      <p class="mag-app-deck-menu__lede">{copy.hub_doors.deck.blurb}</p>
+      <button class="mag-app-btn" type="button" data-app-action="deck-suits">
+        {copy.deck_menu.suits}
+      </button>
+      <button class="mag-app-btn" type="button" data-app-action="deck-ranks">
+        {copy.deck_menu.ranks}
+      </button>
+      <button class="mag-app-btn" type="button" data-app-action="deck-courts">
+        {copy.deck_menu.courts}
+      </button>
+      <button class="mag-app-btn mag-app-btn--accent" type="button" data-app-action="deck-catalog">
+        {copy.deck_menu.catalog}
+      </button>
+    </div>
+  </section>
+
+  <section class="mag-app-panel mag-app-panel--deck-topic" data-panel="deck-ranks" hidden>
+    <header class="mag-app-panel__bar">
+      <button class="mag-app-back" type="button" data-app-action="back">
+        <span aria-hidden="true">←</span>
+        {copy.back}
+      </button>
+      <h2 class="mag-app-panel__title">{copy.deck_topics_ranks_title}</h2>
+    </header>
+    <div class="mag-app-panel__body mag-app-deck-topic">
+      <p>{copy.deck_topics.ranks_lead}</p>
+      <p>{copy.deck_topics.ranks_numeric}</p>
+      <p>{copy.deck_topics.ranks_jokers}</p>
+      <p class="mag-app-deck-topic__note">{copy.deck_topics.box_note}</p>
+    </div>
+  </section>
+
+  <section class="mag-app-panel mag-app-panel--deck-topic" data-panel="deck-courts" hidden>
+    <header class="mag-app-panel__bar">
+      <button class="mag-app-back" type="button" data-app-action="back">
+        <span aria-hidden="true">←</span>
+        {copy.back}
+      </button>
+      <h2 class="mag-app-panel__title">{copy.deck_topics_courts_title}</h2>
+    </header>
+    <div class="mag-app-panel__body mag-app-deck-topic">
+      <p>{copy.deck_topics.courts_lead}</p>
+      <p>{copy.deck_topics.courts_faces}</p>
+      <p class="mag-app-deck-topic__note">{copy.deck_topics.box_note}</p>
+    </div>
+  </section>
 
   <section class="mag-app-panel mag-app-panel--cards" data-panel="cards" hidden>
     <section class="play-games play-games--app" aria-label={copy.nav_cards}>
@@ -315,6 +357,22 @@ const startIndex = 0;
         </div>
       </div>
     </section>
+  </section>
+
+  <section class="mag-app-panel mag-app-panel--learn" data-panel="learn" hidden>
+    <header class="mag-app-panel__bar">
+      <button class="mag-app-back" type="button" data-app-action="back">
+        <span aria-hidden="true">←</span>
+        {copy.back}
+      </button>
+      <h2 class="mag-app-panel__title">{copy.hub_doors.learn.title}</h2>
+    </header>
+    <div class="mag-app-panel__body mag-app-learn">
+      <PlayWays lang={lang} />
+      <button class="mag-app-btn mag-app-btn--accent mag-app-learn__trainer" type="button" data-app-action="open-trainer">
+        {games.menu.learn_title}
+      </button>
+    </div>
   </section>
 
   <section class="mag-app-panel mag-app-panel--play" data-panel="play" hidden>
@@ -522,16 +580,18 @@ const startIndex = 0;
 
   .mag-app-hub {
     --hub-w: min(100vw, 26.75rem);
-    --hub-chrome: 18.25rem;
+    --hub-chrome: 15.75rem;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
     min-height: 100svh;
     width: var(--hub-w);
+    max-width: 100%;
+    margin-inline: auto;
     padding:
-      max(0.45rem, env(safe-area-inset-top))
+      max(0.35rem, env(safe-area-inset-top))
       0
-      max(0.7rem, env(safe-area-inset-bottom));
+      max(0.35rem, env(safe-area-inset-bottom));
   }
 
   .mag-app-age {
@@ -615,13 +675,15 @@ const startIndex = 0;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    flex: 0 0 auto;
     min-height: 2.65rem;
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.2rem;
     padding-inline: max(0.85rem, env(safe-area-inset-left)) max(0.85rem, env(safe-area-inset-right));
   }
 
   .mag-app-brand {
     display: inline-flex;
+    justify-content: flex-start;
     min-width: 0;
   }
 
@@ -637,11 +699,13 @@ const startIndex = 0;
 
   .mag-app-intro {
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
     text-align: center;
-    min-height: 4.35rem;
-    margin: 0.65rem 0 0.45rem;
+    flex: 0 0 auto;
+    min-height: 2.65rem;
+    margin: 0.1rem 0 0.15rem;
     padding-inline: max(0.85rem, env(safe-area-inset-left)) max(0.85rem, env(safe-area-inset-right));
     transition:
       opacity calc(var(--carousel-dur) / 2) var(--carousel-ease),
@@ -653,23 +717,24 @@ const startIndex = 0;
     transform: translateY(6px);
   }
 
-  .mag-app-kicker {
+  .mag-app-intro__title {
     margin: 0;
     width: 100%;
     max-width: min(100%, calc(var(--slide-w, 16rem) + 1.5rem));
     margin-inline: auto;
-    min-height: 2.2em;
+    min-height: 1.85em;
     font-family: var(--display);
-    font-size: clamp(1.95rem, 8.5vw, 2.55rem);
+    font-size: clamp(1.82rem, 8vw, 2.45rem);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.08;
     color: var(--app-gold-hot);
+    text-align: center;
     text-wrap: balance;
     text-shadow: 0 1px 0 rgba(8, 13, 24, 0.35);
   }
 
-  .mag-app-kicker::after {
+  .mag-app-intro__title::after {
     content: '';
     display: block;
     width: min(4.5rem, 38%);
@@ -677,6 +742,16 @@ const startIndex = 0;
     margin: 0.45rem auto 0;
     background: linear-gradient(90deg, transparent, rgba(199, 163, 106, 0.85), transparent);
     opacity: 0.9;
+  }
+
+  .mag-app-intro__lead {
+    margin: 0.55rem auto 0;
+    max-width: 22rem;
+    color: var(--app-dim);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .mag-app-lang__toggle {
@@ -731,15 +806,17 @@ const startIndex = 0;
 
   .mag-app-carousel {
     --slide-w: min(
-      calc(var(--hub-w) * 0.72),
-      calc((100svh - var(--hub-chrome)) * 5 / 7.25)
+      calc(var(--hub-w) * 0.76),
+      calc((100svh - var(--hub-chrome)) * 5 / 7.15)
     );
     position: relative;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 0.1rem;
     min-height: 0;
+    margin-top: -0.15rem;
     padding-inline: max(0.35rem, env(safe-area-inset-left)) max(0.35rem, env(safe-area-inset-right));
   }
 
@@ -749,6 +826,7 @@ const startIndex = 0;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     min-height: 0;
+    transform: translateY(-0.35rem);
   }
 
   .mag-app-carousel__viewport {
@@ -887,6 +965,22 @@ const startIndex = 0;
 
   .mag-app-card__art--cover img {
     object-fit: cover;
+  }
+
+  .mag-app-card__label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0.5rem 0.55rem 0.55rem;
+    background: linear-gradient(180deg, transparent, rgba(8, 13, 24, 0.92) 42%);
+    color: var(--app-parchment);
+    font: 600 clamp(0.62rem, 2.8cqw, 0.72rem) / 1.25 var(--sans);
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    pointer-events: none;
   }
 
   .mag-app-card--prose .mag-app-card__frame {
@@ -1075,8 +1169,9 @@ const startIndex = 0;
     justify-content: center;
     align-items: center;
     gap: 0.42rem;
-    margin: 0.15rem 0 0.25rem;
-    padding-top: 0.05rem;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0.05rem 0 0.1rem;
   }
 
   .mag-app-carousel__dot {
@@ -1098,13 +1193,18 @@ const startIndex = 0;
   .mag-app-caption {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.42rem;
-    width: min(100%, 24rem);
-    min-height: 9.25rem;
-    margin: 0 auto;
-    padding-inline: max(0.85rem, env(safe-area-inset-left)) max(0.85rem, env(safe-area-inset-right));
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: var(--hub-w);
+    min-height: 0;
+    margin: auto auto 0;
+    padding:
+      0.35rem
+      max(0.85rem, env(safe-area-inset-left))
+      max(0.25rem, env(safe-area-inset-bottom))
+      max(0.85rem, env(safe-area-inset-right));
     text-align: center;
     transition:
       opacity calc(var(--carousel-dur) / 2) var(--carousel-ease),
@@ -1117,9 +1217,9 @@ const startIndex = 0;
   }
 
   .mag-app-caption__blurb {
-    margin: 0;
+    margin: 0 auto;
     max-width: 20rem;
-    min-height: 2.85em;
+    min-height: 2.5em;
     color: var(--app-parchment);
     font-size: clamp(1.05rem, 4.35vw, 1.2rem);
     font-weight: 500;
@@ -1161,10 +1261,10 @@ const startIndex = 0;
 
   .mag-app-caption__cta {
     appearance: none;
-    margin-top: 0.25rem;
+    margin: 0.15rem auto 0;
     flex: 0 0 auto;
-    min-height: 3rem;
-    width: min(12.5rem, 88vw);
+    min-height: 3.05rem;
+    width: min(100%, 20rem);
     padding: 0.7rem 1.35rem;
     border: 1px solid rgba(199, 163, 106, 0.55);
     border-radius: 999px;
@@ -1184,8 +1284,13 @@ const startIndex = 0;
   .mag-app-footer {
     display: flex;
     justify-content: center;
-    margin-top: 0.45rem;
-    padding: 0.15rem max(0.85rem, env(safe-area-inset-right)) 0 max(0.85rem, env(safe-area-inset-left));
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding:
+      0.1rem
+      max(0.85rem, env(safe-area-inset-right))
+      max(0.15rem, env(safe-area-inset-bottom))
+      max(0.85rem, env(safe-area-inset-left));
   }
 
   .mag-app-footer__site {
@@ -1585,18 +1690,18 @@ const startIndex = 0;
 
   @media (max-height: 700px) {
     .mag-app-hub {
-      --hub-chrome: 13.5rem;
+      --hub-chrome: 12.25rem;
     }
 
     .mag-app-carousel {
       --slide-w: min(
-        calc(var(--hub-w) * 0.78),
-        calc((100svh - var(--hub-chrome)) * 5 / 7.25)
+        calc(var(--hub-w) * 0.8),
+        calc((100svh - var(--hub-chrome)) * 5 / 7.1)
       );
     }
 
     .mag-app-top {
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.05rem;
     }
 
     .mag-app-top__logo {
@@ -1604,33 +1709,97 @@ const startIndex = 0;
     }
 
     .mag-app-intro {
-      min-height: 3.15rem;
-      margin: 0.35rem 0 0.3rem;
+      min-height: 2.35rem;
+      margin: 0.05rem 0 0.08rem;
     }
 
-    .mag-app-kicker {
-      font-size: clamp(1.62rem, 7.2vw, 2rem);
-      min-height: 1.75em;
+    .mag-app-intro__title {
+      font-size: clamp(1.58rem, 7vw, 1.92rem);
+      min-height: 1.65em;
     }
 
-    .mag-app-kicker::after {
-      margin-top: 0.32rem;
+    .mag-app-intro__title::after {
+      margin-top: 0.28rem;
+    }
+
+    .mag-app-carousel__stage {
+      transform: translateY(-0.2rem);
     }
 
     .mag-app-caption {
-      min-height: 7.1rem;
-      gap: 0.32rem;
+      gap: 0.38rem;
+      padding-top: 0.2rem;
     }
 
     .mag-app-caption__blurb {
       font-size: 0.94rem;
-      min-height: 2.5em;
+      min-height: 2.35em;
     }
 
     .mag-app-caption__cta {
-      min-height: 2.65rem;
-      margin-top: 0.12rem;
+      min-height: 2.75rem;
     }
+  }
+
+  .mag-app-panel--learn,
+  .mag-app-panel--deck,
+  .mag-app-panel--deck-topic {
+    width: min(100%, 42rem);
+    min-height: 100dvh;
+    min-height: 100svh;
+    box-sizing: border-box;
+  }
+
+  .mag-app-deck-menu {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .mag-app-deck-menu__lede {
+    margin: 0 0 0.35rem;
+    color: var(--mag-app-muted, rgba(255, 255, 255, 0.72));
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .mag-app-deck-menu .mag-app-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .mag-app-deck-topic {
+    display: grid;
+    gap: 0.85rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: var(--mag-app-fg, #f5f0e8);
+  }
+
+  .mag-app-deck-topic p {
+    margin: 0;
+  }
+
+  .mag-app-deck-topic__note {
+    font-size: 0.88rem;
+    opacity: 0.78;
+  }
+
+  .mag-app-learn {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .mag-app-learn__trainer {
+    width: 100%;
+  }
+
+  .mag-app-learn :global(.play-ways) {
+    padding-block: 0;
+  }
+
+  .mag-app-learn :global(.play-ways .page-shell) {
+    padding-inline: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,973 @@
+---
+import type { Lang } from '../i18n/utils';
+import { appCopy, type HubDoorId } from '../i18n/appCopy';
+import MagisterLogo from './MagisterLogo.astro';
+
+interface Props {
+  lang: Lang;
+  appHref: string;
+}
+
+const { lang, appHref } = Astro.props;
+const copy = appCopy[lang];
+
+const doorOrder: HubDoorId[] = ['deck', 'learn', 'online', 'play', 'lore', 'buy'];
+const doors = doorOrder.map((id) => ({ id, ...copy.hub_doors[id] }));
+
+type ConceptId = 'deckpile' | 'backs' | 'peek' | 'stack' | 'orbit';
+
+const concepts: { id: ConceptId; title: string; note: string }[] =
+  lang === 'ru'
+    ? [
+        {
+          id: 'deckpile',
+          title: 'Стопка',
+          note: 'Стопка сверху: каждая нижняя поверх, видны название и описание. Целая карта под следующей.',
+        },
+        {
+          id: 'backs',
+          title: 'Рубашки',
+          note: 'Все пункты видны: единая рубашка, текст поверх. Без гифок.',
+        },
+        {
+          id: 'peek',
+          title: 'Лента',
+          note: 'Соседние карты видны по краям — ясно, что листается.',
+        },
+        {
+          id: 'stack',
+          title: 'Список',
+          note: 'Как настройки iOS: строки, иконка-рубашка, chevron.',
+        },
+        {
+          id: 'orbit',
+          title: 'Стол',
+          note: 'Одна активная карта; остальные — крошечные точки выбора сверху.',
+        },
+      ]
+    : [
+        {
+          id: 'deckpile',
+          title: 'Deck pile',
+          note: 'Large backs: each lower card stacks on top; all titles visible. Tap to expand copy.',
+        },
+        {
+          id: 'backs',
+          title: 'Card backs',
+          note: 'All entries visible: shared back art, label on top. No motion.',
+        },
+        {
+          id: 'peek',
+          title: 'Peek rail',
+          note: 'Neighbors visible at the edges — clear swiping affordance.',
+        },
+        {
+          id: 'stack',
+          title: 'List',
+          note: 'iOS Settings style rows with back thumb and chevron.',
+        },
+        {
+          id: 'orbit',
+          title: 'Table',
+          note: 'One active card; others as compact chips in the header band.',
+        },
+      ];
+
+const intro =
+  lang === 'ru'
+    ? 'Черновики hub. Текущий /app не тронут. Выбери концепт и смотри на телефоне.'
+    : 'Hub drafts. Current /app unchanged. Pick a concept and preview on your phone.';
+---
+
+<div class="hub-proto" data-hub-proto>
+  <header class="hub-proto__bar">
+    <a class="hub-proto__back" href={appHref}>← {copy.back}</a>
+    <MagisterLogo class="hub-proto__logo" level width={120} height={52} />
+  </header>
+
+  <p class="hub-proto__intro">{intro}</p>
+
+  <div class="hub-proto__tabs" role="tablist">
+    {
+      concepts.map((c, i) => (
+        <button
+          type="button"
+          class:list={['hub-proto__tab', i === 0 && 'is-active']}
+          role="tab"
+          aria-selected={i === 0 ? 'true' : 'false'}
+          data-proto-tab={c.id}
+        >
+          {c.title}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    concepts.map((c, i) => (
+      <section
+        class:list={['hub-proto__screen', i === 0 && 'is-active']}
+        data-proto-screen={c.id}
+        role="tabpanel"
+        hidden={i !== 0}
+      >
+        <p class="hub-proto__note">{c.note}</p>
+
+        {c.id === 'deckpile' && (
+          <div class="hub-proto-deckpile-wrap">
+            <header class="hub-proto-deckpile__top">
+              <span class="hub-proto-deckpile__top-spacer" aria-hidden="true" />
+              <span class="hub-proto-deckpile__brand-wrap">
+                <MagisterLogo class="hub-proto-deckpile__brand" level width={168} height={74} />
+              </span>
+              <span class="hub-proto-deckpile__top-spacer" aria-hidden="true" />
+            </header>
+            <div class="hub-proto-deckpile" data-deckpile>
+              <div class="hub-proto-deckpile__rig">
+                <div
+                  class="hub-proto-deckpile__stack"
+                  style={`--pile-count: ${doors.length}`}
+                >
+                  {
+                    doors.map((door, idx) => {
+                      const rotPattern = [-0.78, 0.62, -0.55, 0.8, -0.68, 0.5];
+                      const shiftPattern = [-4, 3, -2, 3, -3, 2];
+                      const rot = rotPattern[idx % rotPattern.length] ?? 0;
+                      const shift = shiftPattern[idx % shiftPattern.length] ?? 0;
+                      return (
+                        <button
+                          type="button"
+                          class="hub-proto-deckpile__card"
+                          data-pile-index={idx}
+                          data-door={door.id}
+                          style={`--pile-i: ${idx}; --pile-rot: ${rot.toFixed(2)}deg; --pile-shift: ${shift.toFixed(1)}px`}
+                        >
+                          <span class="hub-proto-deckpile__frame">
+                            <img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
+                            <span class="hub-proto-deckpile__copy">
+                              <strong class="hub-proto-deckpile__title">{door.title}</strong>
+                              <span class="hub-proto-deckpile__blurb">{door.blurb}</span>
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {c.id === 'backs' && (
+          <div class="hub-proto-backs">
+            {
+              doors.map((door) => (
+                <button type="button" class="hub-proto-backs__cell">
+                  <span class="hub-proto-backs__art" aria-hidden="true">
+                    <img src="/media/card-back.jpg" alt="" width={280} height={392} decoding="async" />
+                  </span>
+                  <span class="hub-proto-backs__shade" aria-hidden="true" />
+                  <span class="hub-proto-backs__copy">
+                    <strong>{door.title}</strong>
+                    <span>{door.blurb}</span>
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        )}
+
+        {c.id === 'peek' && (
+          <div class="hub-proto-peek">
+            <h2 class="hub-proto-peek__title">{doors[0].title}</h2>
+            <div class="hub-proto-peek__rail" tabindex="0">
+              {
+                doors.map((door, idx) => (
+                  <article
+                    class:list={['hub-proto-peek__slide', idx === 0 && 'is-center']}
+                    data-blurb={door.blurb}
+                    data-cta={door.cta}
+                  >
+                    <div class="hub-proto-peek__card">
+                      <img src="/media/card-back.jpg" alt="" decoding="async" />
+                      <p class="hub-proto-peek__label">{door.title}</p>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+            <p class="hub-proto-peek__blurb">{doors[0].blurb}</p>
+            <button type="button" class="hub-proto-cta">{doors[0].cta}</button>
+          </div>
+        )}
+
+        {c.id === 'stack' && (
+          <ul class="hub-proto-stack">
+            {
+              doors.map((door) => (
+                <li>
+                  <button type="button" class="hub-proto-stack__row">
+                    <span class="hub-proto-stack__thumb" aria-hidden="true">
+                      <img src="/media/card-back.jpg" alt="" width={80} height={112} decoding="async" />
+                    </span>
+                    <span class="hub-proto-stack__text">
+                      <strong>{door.title}</strong>
+                      <span>{door.blurb}</span>
+                    </span>
+                    <span class="hub-proto-stack__chev" aria-hidden="true">›</span>
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        )}
+
+        {c.id === 'orbit' && (
+          <div class="hub-proto-orbit">
+            <div class="hub-proto-orbit__chips">
+              {
+                doors.map((door, idx) => (
+                  <button
+                    type="button"
+                    class:list={['hub-proto-orbit__chip', idx === 0 && 'is-active']}
+                  >
+                    {door.title}
+                  </button>
+                ))
+              }
+            </div>
+            <div class="hub-proto-orbit__hero">
+              <img src="/media/card-back.jpg" alt="" decoding="async" />
+            </div>
+            <div class="hub-proto-orbit__footer">
+              <p>{doors[0].blurb}</p>
+              <button type="button" class="hub-proto-cta hub-proto-cta--ghost">{doors[0].cta}</button>
+            </div>
+          </div>
+        )}
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  function mountHubProto(): void {
+    const root = document.querySelector<HTMLElement>('[data-hub-proto]');
+    if (!root || root.dataset.ready === '1') return;
+    root.dataset.ready = '1';
+
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-proto-tab]')];
+    const screens = [...root.querySelectorAll<HTMLElement>('[data-proto-screen]')];
+
+    function activate(id: string): void {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.protoTab === id;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      screens.forEach((screen) => {
+        const on = screen.dataset.protoScreen === id;
+        screen.classList.toggle('is-active', on);
+        screen.hidden = !on;
+      });
+    }
+
+    root.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const tab = target.closest<HTMLButtonElement>('[data-proto-tab]');
+      if (tab && root.contains(tab)) {
+        const id = tab.dataset.protoTab;
+        if (id) activate(id);
+      }
+    });
+
+    const pile = root.querySelector<HTMLElement>('[data-deckpile]');
+    pile?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const card = target.closest<HTMLButtonElement>('.hub-proto-deckpile__card');
+      if (!card || !pile.contains(card)) return;
+      pile.querySelectorAll('.hub-proto-deckpile__card').forEach((el) => {
+        el.classList.toggle('is-expanded', el === card);
+      });
+    });
+
+    const peek = root.querySelector<HTMLElement>('.hub-proto-peek__rail');
+    peek?.querySelectorAll<HTMLElement>('.hub-proto-peek__slide').forEach((slide, i) => {
+      slide.addEventListener('click', () => {
+        peek.querySelectorAll('.hub-proto-peek__slide').forEach((s, j) => {
+          s.classList.toggle('is-center', j === i);
+        });
+        const title = root.querySelector('.hub-proto-peek__title');
+        const blurb = root.querySelector('.hub-proto-peek__blurb');
+        const cta = root.querySelector<HTMLButtonElement>('.hub-proto-peek .hub-proto-cta');
+        const label = slide.querySelector('.hub-proto-peek__label')?.textContent ?? '';
+        if (title) title.textContent = label;
+        if (blurb) blurb.textContent = slide.dataset.blurb ?? blurb.textContent;
+        if (cta) cta.textContent = slide.dataset.cta ?? cta.textContent;
+      });
+    });
+  }
+
+  mountHubProto();
+</script>
+
+<style>
+  .hub-proto {
+    --proto-ground: #080d18;
+    --proto-panel: #111b2b;
+    --proto-parchment: #f0e7d5;
+    --proto-dim: #aaa9b5;
+    --proto-gold: #c7a36a;
+    --proto-gold-hot: #e8d4a3;
+    --proto-line: rgba(199, 163, 106, 0.28);
+    --proto-max: 26.75rem;
+    min-height: 100svh;
+    max-width: var(--proto-max);
+    margin: 0 auto;
+    padding:
+      max(0.5rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+    background: var(--proto-ground);
+    color: var(--proto-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+  }
+
+  .hub-proto__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .hub-proto__back {
+    color: var(--proto-dim);
+    font-size: 0.82rem;
+    text-decoration: none;
+  }
+
+  .hub-proto__back:hover {
+    color: var(--proto-gold-hot);
+  }
+
+  .hub-proto__logo {
+    width: 5.5rem;
+    height: auto;
+    opacity: 0.85;
+  }
+
+  .hub-proto__intro {
+    margin: 0 0 0.75rem;
+    color: var(--proto-dim);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .hub-proto__tabs {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .hub-proto__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hub-proto__tab {
+    appearance: none;
+    flex: 0 0 auto;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--proto-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--proto-dim);
+    font: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .hub-proto__tab.is-active {
+    border-color: var(--proto-gold);
+    background: rgba(199, 163, 106, 0.12);
+    color: var(--proto-gold-hot);
+  }
+
+  .hub-proto__note {
+    margin: 0 0 0.65rem;
+    color: var(--proto-gold);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .hub-proto-cta {
+    appearance: none;
+    width: 100%;
+    min-height: 2.85rem;
+    border: 1px solid rgba(199, 163, 106, 0.5);
+    border-radius: 0.65rem;
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.22), rgba(199, 163, 106, 0.06));
+    color: var(--proto-gold-hot);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .hub-proto-cta--ghost {
+    background: transparent;
+  }
+
+  .hub-proto__screen[data-proto-screen='deckpile'] .hub-proto__note {
+    display: none;
+  }
+
+  .hub-proto:has([data-proto-screen='deckpile']:not([hidden])) {
+    max-width: none;
+    overflow: visible;
+    background: radial-gradient(ellipse at 72% 24%, #9ee0e3 0%, #85ced1 42%, #2c8894 80%, #0b5563 100%);
+    padding-top: max(0.35rem, env(safe-area-inset-top));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .hub-proto:has([data-proto-screen='deckpile']:not([hidden])) .hub-proto__bar,
+  .hub-proto:has([data-proto-screen='deckpile']:not([hidden])) .hub-proto__intro,
+  .hub-proto:has([data-proto-screen='deckpile']:not([hidden])) .hub-proto__tabs {
+    display: none;
+  }
+
+  .hub-proto-deckpile-wrap {
+    --card-edge-lit: inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(175, 215, 235, 0.22);
+    --card-edge-thick: 0 1px 0 #9eb8c2, 0 2px 0 #5c7a89, 1px 2px 0 #486372;
+    --card-stack-shadow: 0 -5px 10px rgba(3, 12, 28, 0.85), 0 -2px 3px rgba(2, 8, 20, 0.95),
+      0 8px 18px rgba(4, 38, 46, 0.45);
+    --card-table-shadow: 0 16px 28px rgba(6, 52, 62, 0.5);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+  }
+
+  .hub-proto-deckpile__top {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0.5rem;
+  }
+
+  .hub-proto-deckpile__top-spacer {
+    min-width: 0;
+  }
+
+  .hub-proto-deckpile__brand-wrap {
+    position: relative;
+    justify-self: center;
+    display: inline-block;
+    line-height: 0;
+    margin-bottom: 0.35rem;
+  }
+
+  .hub-proto-deckpile__brand-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 22%,
+      rgba(4, 15, 35, 0.35) 100%
+    );
+    mask-image: url('/media/magister-logo.png');
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: 100% 100%;
+    -webkit-mask-image: url('/media/magister-logo.png');
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: 100% 100%;
+  }
+
+  .hub-proto-deckpile__brand-wrap :global(.hub-proto-deckpile__brand) {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: min(46vw, 9.25rem);
+    max-width: 9.25rem;
+    height: auto;
+    opacity: 0.98;
+    filter:
+      drop-shadow(0 -1px 1px rgba(255, 255, 255, 0.42))
+      drop-shadow(0 0 0 1px rgba(175, 215, 235, 0.26))
+      drop-shadow(0 1px 0 #9eb8c2)
+      drop-shadow(0 2px 0 #5c7a89)
+      drop-shadow(1px 2px 0 #486372)
+      drop-shadow(0 3px 0 rgba(133, 206, 209, 0.55))
+      drop-shadow(0 -5px 10px rgba(3, 12, 28, 0.85))
+      drop-shadow(0 -2px 3px rgba(2, 8, 20, 0.95))
+      drop-shadow(0 8px 18px rgba(4, 38, 46, 0.45))
+      drop-shadow(0 16px 28px rgba(6, 52, 62, 0.5));
+  }
+
+  /* —— Concept: deck pile (3D) —— */
+  .hub-proto-deckpile {
+    --pile-step: clamp(3.43rem, 8.8svh, 4.15rem);
+    --pile-card-w: min(100%, 22.5rem);
+    --pile-card-h: calc(var(--pile-card-w) * 1.42);
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hub-proto-deckpile__rig {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0 1.75rem;
+  }
+
+  .hub-proto-deckpile__stack {
+    position: relative;
+    width: var(--pile-card-w);
+    height: calc(var(--pile-card-h) + (var(--pile-count) - 1) * var(--pile-step));
+  }
+
+  .hub-proto-deckpile__card {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: calc(var(--pile-i) + 1);
+    display: block;
+    width: var(--pile-card-w);
+    height: var(--pile-card-h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.55rem;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(
+        calc(-50% + var(--pile-shift, 0px)),
+        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y))
+      )
+      rotate(var(--pile-rot, 0deg));
+    transform-origin: 50% 50%;
+    transition: transform 340ms cubic-bezier(0.25, 0.92, 0.35, 1);
+    --pile-lift-y: 0px;
+  }
+
+  .hub-proto-deckpile__card:first-child {
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+  }
+
+  .hub-proto-deckpile__card:hover,
+  .hub-proto-deckpile__card:focus-visible,
+  .hub-proto-deckpile__card.is-expanded {
+    --pile-lift-y: -8px;
+  }
+
+  .hub-proto-deckpile__card.is-expanded {
+    z-index: calc(var(--pile-count) + 5);
+    transform: translate(
+        calc(-50% + var(--pile-shift, 0px)),
+        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y))
+      )
+      rotate(0deg);
+  }
+
+  .hub-proto-deckpile__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: #0c1d55;
+    box-shadow: var(--card-edge-lit), var(--card-edge-thick);
+  }
+
+  .hub-proto-deckpile__card:first-child .hub-proto-deckpile__frame {
+    box-shadow:
+      var(--card-edge-lit),
+      var(--card-edge-thick),
+      0 3px 0 rgba(133, 206, 209, 0.55);
+  }
+
+  .hub-proto-deckpile__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 22%,
+      rgba(4, 15, 35, 0.35) 100%
+    );
+  }
+
+  .hub-proto-deckpile__frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hub-proto-deckpile__copy {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    box-sizing: border-box;
+    min-height: var(--pile-step);
+    padding: 0.58rem 0.72rem 0.62rem;
+    pointer-events: none;
+    background: transparent;
+  }
+
+  .hub-proto-deckpile__title {
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(0.99rem, 4.15vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: #f8f4e8;
+    letter-spacing: -0.035em;
+    text-shadow: 0 1px 2px rgba(2, 10, 24, 0.8);
+  }
+
+  .hub-proto-deckpile__blurb {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-family: Manrope, system-ui, sans-serif;
+    font-weight: 600;
+    color: rgba(248, 244, 232, 0.9);
+    font-size: clamp(0.78rem, 3.25vw, 0.86rem);
+    line-height: 1.35;
+    text-wrap: pretty;
+    text-shadow: 0 1px 2px rgba(2, 10, 24, 0.8);
+  }
+
+  .hub-proto-deckpile__card.is-expanded .hub-proto-deckpile__blurb {
+    -webkit-line-clamp: 4;
+    font-size: 0.9rem;
+    line-height: 1.42;
+  }
+
+  @media (max-height: 700px) {
+    .hub-proto-deckpile {
+      --pile-step: clamp(3.03rem, 7.85svh, 3.57rem);
+      --pile-chrome: 4.25rem;
+    }
+
+    .hub-proto-deckpile__blurb {
+      -webkit-line-clamp: 2;
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hub-proto-deckpile__card {
+      transition: none;
+    }
+
+    .hub-proto-deckpile__card:hover,
+    .hub-proto-deckpile__card:focus-visible,
+    .hub-proto-deckpile__card.is-expanded {
+      --pile-lift-y: 0px;
+    }
+  }
+
+  @media (hover: none) {
+    .hub-proto-deckpile__card:hover {
+      --pile-lift-y: 0px;
+    }
+
+    .hub-proto-deckpile__card.is-expanded,
+    .hub-proto-deckpile__card:focus-visible {
+      --pile-lift-y: -8px;
+    }
+  }
+
+  /* —— Concept A: uniform backs grid —— */
+  .hub-proto-backs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .hub-proto-backs__cell {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 6.2;
+    padding: 0;
+    border: 1px solid rgba(240, 231, 213, 0.1);
+    border-radius: 0.55rem;
+    background: var(--proto-panel);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .hub-proto-backs__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.92;
+  }
+
+  .hub-proto-backs__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 13, 24, 0.15) 20%, rgba(8, 13, 24, 0.88) 100%);
+  }
+
+  .hub-proto-backs__copy {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.55rem 0.5rem 0.6rem;
+  }
+
+  .hub-proto-backs__copy strong {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--proto-gold-hot);
+  }
+
+  .hub-proto-backs__copy span {
+    color: var(--proto-dim);
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  /* —— Concept B: peek carousel —— */
+  .hub-proto-peek__title {
+    margin: 0 0 0.45rem;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--proto-gold-hot);
+    text-align: center;
+  }
+
+  .hub-proto-peek__rail {
+    display: flex;
+    gap: 0.55rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.35rem calc(18% - 0.3rem) 0.5rem;
+    margin: 0 -0.25rem;
+    scrollbar-width: none;
+  }
+
+  .hub-proto-peek__rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hub-proto-peek__slide {
+    flex: 0 0 64%;
+    scroll-snap-align: center;
+    transform: scale(0.9);
+    opacity: 0.55;
+    transition:
+      transform 200ms ease,
+      opacity 200ms ease;
+  }
+
+  .hub-proto-peek__slide.is-center {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .hub-proto-peek__card {
+    position: relative;
+    aspect-ratio: 5 / 7.1;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(199, 163, 106, 0.35);
+    box-shadow: 0 0.75rem 1.35rem rgba(0, 0, 0, 0.45);
+  }
+
+  .hub-proto-peek__card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hub-proto-peek__label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 0.45rem;
+    background: linear-gradient(180deg, transparent, rgba(8, 13, 24, 0.92));
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .hub-proto-peek__blurb {
+    margin: 0.55rem 0 0.65rem;
+    color: var(--proto-parchment);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* —— Concept C: settings list —— */
+  .hub-proto-stack {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--proto-line);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: rgba(17, 27, 43, 0.65);
+  }
+
+  .hub-proto-stack__row {
+    appearance: none;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.65rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    border-bottom: 1px solid rgba(199, 163, 106, 0.12);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .hub-proto-stack li:last-child .hub-proto-stack__row {
+    border-bottom: 0;
+  }
+
+  .hub-proto-stack__thumb {
+    width: 2.35rem;
+    border-radius: 0.2rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .hub-proto-stack__thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hub-proto-stack__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .hub-proto-stack__text strong {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .hub-proto-stack__text span {
+    color: var(--proto-dim);
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .hub-proto-stack__chev {
+    color: var(--proto-dim);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  /* —— Concept D: chips + single hero —— */
+  .hub-proto-orbit__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .hub-proto-orbit__chip {
+    appearance: none;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--proto-line);
+    border-radius: 0.4rem;
+    background: rgba(17, 27, 43, 0.8);
+    color: var(--proto-dim);
+    font: inherit;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+  }
+
+  .hub-proto-orbit__chip.is-active {
+    border-color: var(--proto-gold);
+    color: var(--proto-gold-hot);
+    background: rgba(199, 163, 106, 0.14);
+  }
+
+  .hub-proto-orbit__hero {
+    aspect-ratio: 5 / 6.5;
+    max-height: 46svh;
+    margin: 0 auto 0.75rem;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    border: 1px solid rgba(199, 163, 106, 0.4);
+    box-shadow: 0 1rem 1.75rem rgba(0, 0, 0, 0.5);
+  }
+
+  .hub-proto-orbit__hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hub-proto-orbit__footer p {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

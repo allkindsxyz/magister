@@ -1,0 +1,36 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import AppHubPrototype from '../../../../components/AppHubPrototype.astro';
+import type { Lang } from '../../../../i18n/utils';
+import { getLocalizedPath } from '../../../../i18n/utils';
+
+export function getStaticPaths() {
+  const langs: Lang[] = ['en', 'ru', 'be', 'zh'];
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const { lang: langParam } = Astro.params;
+
+if (!langParam || !['en', 'ru', 'be', 'zh'].includes(langParam)) {
+  return Astro.redirect('/en/app/prototype');
+}
+
+const lang = langParam as Lang;
+const appHref = getLocalizedPath('/app', lang);
+---
+
+<Layout lang={lang} title="App hub — prototype" description="UX prototypes for Magister /app hub" noindex>
+  <script is:inline>
+    document.documentElement.classList.add('mag-app-active');
+  </script>
+  <main id="main-content">
+    <AppHubPrototype lang={lang} appHref={appHref} />
+  </main>
+</Layout>
+
+<style is:global>
+  body.mag-app-body,
+  body:has(.hub-proto) {
+    margin: 0;
+  }
+</style>

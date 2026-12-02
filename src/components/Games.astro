@@ -111,7 +111,7 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
       </header>
     )}
 
-    <div class="play-menu play-posters" role="list" hidden={isApp}>
+    <div class="play-menu play-posters" role="list" hidden={!isApp ? undefined : false}>
       <button class="poster" type="button" data-action="open" data-game="learn" aria-pressed="false">
         <span class="poster-title">{copy.menu.learn_title}</span>
         <span class="poster-stage">

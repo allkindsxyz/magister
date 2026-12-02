@@ -683,6 +683,7 @@ export function mountPlayGames(): void {
       recordSheet.hidden = true;
       document.documentElement.classList.remove('play-lock');
       setPressed(null);
+      if (isApp) openPlayMenu();
       window.dispatchEvent(new CustomEvent('magister:play-closed'));
     };
     if (reduceMotion) {
@@ -715,7 +716,26 @@ export function mountPlayGames(): void {
     back?.focus({ preventScroll: true });
   }
 
+  const playMenu = root.querySelector<HTMLElement>('.play-menu');
+  const isApp = root.dataset.playVariant === 'app';
+
+  function openPlayMenu(): void {
+    if (!isApp || !playMenu) return;
+    playMenu.hidden = false;
+    stage.hidden = true;
+    scrim.hidden = true;
+    screen = '';
+    document.documentElement.classList.remove('play-lock');
+    setPressed(null);
+  }
+
+  function hidePlayMenu(): void {
+    if (!isApp || !playMenu) return;
+    playMenu.hidden = true;
+  }
+
   function openGame(game: string): void {
+    hidePlayMenu();
     if (game === 'learn') {
       setPressed('learn');
       show('fw-threshold');
@@ -1989,4 +2009,8 @@ export function mountPlayGames(): void {
     const game = event.detail?.game;
     if (typeof game === 'string' && game) openGame(game);
   }) as EventListener);
+
+  window.addEventListener('magister:open-play-menu', () => {
+    openPlayMenu();
+  });
 }

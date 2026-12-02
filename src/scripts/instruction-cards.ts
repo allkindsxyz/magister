@@ -1,6 +1,6 @@
 export function mountInstructionCards(
   root: HTMLElement | null,
-): { show: () => void; reset: () => void } {
+): { show: () => void; reset: () => void; showAt: (index: number) => void } {
   const slides = root ? [...root.querySelectorAll<HTMLElement>('[data-instruction-card]')] : [];
   const prevBtn = root?.querySelector<HTMLButtonElement>('[data-instruction-prev]');
   const nextBtn = root?.querySelector<HTMLButtonElement>('[data-instruction-next]');
@@ -79,5 +79,5 @@ export function mountInstructionCards(
 
   paint();
 
-  return { show, reset };
+  return { show, reset, showAt: goTo };
 }
