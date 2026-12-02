@@ -1,6 +1,7 @@
 const AGE_COOKIE = 'magister_age_14';
 const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
-const BOOT_MIN_MS = 1200;
+const BOOT_MIN_MS = 480;
+const BOOT_FADE_MS = 280;
 import { mountInstructionCards } from './instruction-cards';
 import { parseRoomFromLocation } from './online-table';
 
@@ -349,20 +350,24 @@ export function mountAppShell(): void {
 
   });
 
-  const assets = (root.dataset.preload ?? '')
+  const bootAssets = (root.dataset.preload ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const prefetchAssets = (root.dataset.prefetch ?? '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
 
   const started = performance.now();
-  void preload(assets).then(async () => {
+  void preload(bootAssets).then(async () => {
     const wait = Math.max(0, BOOT_MIN_MS - (performance.now() - started));
     if (wait > 0 && !reduceMotion) await new Promise((resolve) => window.setTimeout(resolve, wait));
     if (boot) {
       boot.classList.add('is-done');
       window.setTimeout(() => {
         boot.hidden = true;
-      }, reduceMotion ? 0 : 420);
+      }, reduceMotion ? 0 : BOOT_FADE_MS);
     }
     if (hasAgeGate()) {
       showHub();
@@ -371,5 +376,15 @@ export function mountAppShell(): void {
       ageGate.hidden = false;
     }
     paintLocks();
+    if (prefetchAssets.length) {
+      const warmPanels = (): void => {
+        void preload(prefetchAssets);
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(warmPanels, { timeout: 4000 });
+      } else {
+        window.setTimeout(warmPanels, 200);
+      }
+    }
   });
 }
