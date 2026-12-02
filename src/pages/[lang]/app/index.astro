@@ -35,11 +35,16 @@ const copy = appCopy[lang];
     background: var(--paper);
   }
 
+  html.mag-app-active:has([data-app] [data-app-hub]:not([hidden])) {
+    background-color: #0b5563;
+  }
+
   body.mag-app-body:has([data-app] [data-app-hub]:not([hidden])) {
     background-color: #0b5563;
   }
 
   #main-content:has([data-app] [data-app-hub]:not([hidden])) {
-    background: transparent;
+    min-height: 100%;
+    background-color: #0b5563;
   }
 </style>
