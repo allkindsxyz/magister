@@ -35,15 +35,15 @@ const copy = appCopy[lang];
     background: var(--paper);
   }
 
-  html.mag-app-active:has([data-app] [data-app-hub]:not([hidden])) {
+  html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden])) {
     background-color: #0b5563;
   }
 
-  body.mag-app-body:has([data-app] [data-app-hub]:not([hidden])) {
+  body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden])) {
     background-color: #0b5563;
   }
 
-  #main-content:has([data-app] [data-app-hub]:not([hidden])) {
+  #main-content:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden])) {
     min-height: 100%;
     background-color: #0b5563;
   }

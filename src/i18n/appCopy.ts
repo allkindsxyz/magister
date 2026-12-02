@@ -15,6 +15,16 @@ export type DeckMenuCopy = {
   catalog: string;
 };
 
+export type SuitWorldId = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+
+export type SuitWorldCopy = {
+  id: SuitWorldId;
+  symbol: string;
+  title: string;
+  blurb: string;
+  image: string;
+};
+
 export type DeckTopicsCopy = {
   ranks_lead: string;
   ranks_numeric: string;
@@ -81,6 +91,7 @@ export type AppCopy = {
   deck_topics_ranks_title: string;
   deck_topics_courts_title: string;
   deck_intro: DeckIntroCopy;
+  suit_worlds: SuitWorldCopy[];
   lang_label: string;
   site: string;
 };
@@ -129,10 +140,10 @@ const en: AppCopy = {
   nav_cards: 'The deck',
   nav_cards_blurb: 'Browse every face of the deck.',
   deck_menu: {
-    suits: 'Suits',
-    ranks: 'Number ranks',
-    courts: 'Court cards',
-    catalog: 'All 54 cards',
+    suits: 'How to read the suits',
+    ranks: 'How to read number ranks',
+    courts: 'How to read court cards',
+    catalog: 'Browse all cards',
   },
   deck_topics_ranks_title: 'Number ranks',
   deck_topics_courts_title: 'Court cards',
@@ -153,6 +164,40 @@ const en: AppCopy = {
     ],
     signoff: 'Dr. Klein’s author deck',
   },
+  suit_worlds: [
+    {
+      id: 'hearts',
+      symbol: '♥',
+      title: 'Olympian Gods',
+      blurb:
+        'Desire, transformation, prophecy and fire. Hearts are classical myths where mortals contend with the gods over fate.',
+      image: '/cards/ace-hearts.webp',
+    },
+    {
+      id: 'diamonds',
+      symbol: '♦',
+      title: 'Keepers of Secrets',
+      blurb:
+        'Alchemists, heralds and secret orders. Diamonds are for those who hold knowledge that is not spoken aloud.',
+      image: '/cards/ace-diamonds.webp',
+    },
+    {
+      id: 'clubs',
+      symbol: '♣',
+      title: 'Templars',
+      blurb:
+        'The steel of the Crusades, treasure maps and the long shadow of the Order. Clubs are medieval intrigue from vow to legend.',
+      image: '/cards/ace-clubs.webp',
+    },
+    {
+      id: 'spades',
+      symbol: '♠',
+      title: 'Celebrities',
+      blurb:
+        'Myths of our time. Familiar faces become archetypes — spades are what happens when a public mask grows permanent.',
+      image: '/cards/ace-spades.webp',
+    },
+  ],
   hub_doors: {
     deck: {
       title: 'The deck',
@@ -239,10 +284,10 @@ const ru: AppCopy = {
   nav_cards: 'Колода',
   nav_cards_blurb: 'Листайте все карты колоды.',
   deck_menu: {
-    suits: 'Масти',
-    ranks: 'Числовые номиналы',
-    courts: 'Старшие карты',
-    catalog: 'Все 54 карты',
+    suits: 'Как определять масти',
+    ranks: 'Как определять числовые номиналы',
+    courts: 'Как определять старшие карты',
+    catalog: 'Смотреть все карты',
   },
   deck_topics_ranks_title: 'Числовые номиналы',
   deck_topics_courts_title: 'Старшие карты',
@@ -263,6 +308,40 @@ const ru: AppCopy = {
     ],
     signoff: 'Авторская колода Dr. Klein',
   },
+  suit_worlds: [
+    {
+      id: 'hearts',
+      symbol: '♥',
+      title: 'Олимпийские боги',
+      blurb:
+        'Желание, превращения, пророчества и огонь. Червы — античные мифы, в которых смертные спорят с богами о судьбе.',
+      image: '/cards/ace-hearts.webp',
+    },
+    {
+      id: 'diamonds',
+      symbol: '♦',
+      title: 'Носители тайн',
+      blurb:
+        'Алхимики, гонцы и тайные ордена. Бубны — о тех, кто владеет знанием, которое не произносят вслух.',
+      image: '/cards/ace-diamonds.webp',
+    },
+    {
+      id: 'clubs',
+      symbol: '♣',
+      title: 'Тамплиеры',
+      blurb:
+        'Сталь крестовых походов, карты сокровищ и долгая тень ордена. Трефы — средневековая интрига от клятвы до легенды.',
+      image: '/cards/ace-clubs.webp',
+    },
+    {
+      id: 'spades',
+      symbol: '♠',
+      title: 'Знаменитости',
+      blurb:
+        'Мифы нашего времени. Знакомые всем лица становятся архетипами — пики о том, что происходит, когда публичная маска прирастает навсегда.',
+      image: '/cards/ace-spades.webp',
+    },
+  ],
   hub_doors: {
     deck: {
       title: 'Карты Магистр',
@@ -352,10 +431,10 @@ const be: AppCopy = {
   nav_cards: 'Калода',
   nav_cards_blurb: 'Гартайце ўсе карты калоды.',
   deck_menu: {
-    suits: 'Масті',
-    ranks: 'Лічбавыя валанты',
-    courts: 'Старэйшыя карты',
-    catalog: 'Усе 54 карты',
+    suits: 'Як вызначаць масті',
+    ranks: 'Як вызначаць лічбавыя валанты',
+    courts: 'Як вызначаць старэйшыя карты',
+    catalog: 'Глядзець усе карты',
   },
   deck_topics_ranks_title: 'Лічбавыя валанты',
   deck_topics_courts_title: 'Старэйшыя карты',
@@ -376,6 +455,40 @@ const be: AppCopy = {
     ],
     signoff: 'Аўтарская калода Dr. Klein',
   },
+  suit_worlds: [
+    {
+      id: 'hearts',
+      symbol: '♥',
+      title: 'Алімпійскія багі',
+      blurb:
+        'Жаданне, ператварэнні, прароцтвы і агонь. Чырвы — антычныя міфы, у якіх смяротныя спрачаюцца з багамі пра лёс.',
+      image: '/cards/ace-hearts.webp',
+    },
+    {
+      id: 'diamonds',
+      symbol: '♦',
+      title: 'Носьбіты таямніц',
+      blurb:
+        'Алхімікі, ганцы і таемныя ордэны. Бубны — пра тых, хто валодае веданнем, якое не вымаўляюць услых.',
+      image: '/cards/ace-diamonds.webp',
+    },
+    {
+      id: 'clubs',
+      symbol: '♣',
+      title: 'Тампліеры',
+      blurb:
+        'Сталь крыжовых паходаў, карты скарбаў і доўгі цень ордэна. Трэфы — сярэднявечная інтрыга ад клятвы да легенды.',
+      image: '/cards/ace-clubs.webp',
+    },
+    {
+      id: 'spades',
+      symbol: '♠',
+      title: 'Знакамітасці',
+      blurb:
+        'Міфы нашага часу. Знаёмыя ўсім твары становяцца архетыпамі — пікі пра тое, што адбываецца, калі публічная маска прырастае назаўжды.',
+      image: '/cards/ace-spades.webp',
+    },
+  ],
   hub_doors: {
     deck: {
       title: 'Калода',
@@ -460,10 +573,10 @@ const zh: AppCopy = {
   nav_cards: '牌组',
   nav_cards_blurb: '浏览牌组每一张牌。',
   deck_menu: {
-    suits: '花色',
-    ranks: '数字点数',
-    courts: '人头牌',
-    catalog: '全部 54 张',
+    suits: '如何辨认花色',
+    ranks: '如何辨认数字点数',
+    courts: '如何辨认人头牌',
+    catalog: '查看全部牌',
   },
   deck_topics_ranks_title: '数字点数',
   deck_topics_courts_title: '人头牌',
@@ -483,6 +596,36 @@ const zh: AppCopy = {
     ],
     signoff: 'Dr. Klein 亲笔牌组',
   },
+  suit_worlds: [
+    {
+      id: 'hearts',
+      symbol: '♥',
+      title: '奥林匹斯诸神',
+      blurb: '欲望、变形、预言与火焰。红心是古代神话：凡人与众神争夺命运。',
+      image: '/cards/ace-hearts.webp',
+    },
+    {
+      id: 'diamonds',
+      symbol: '♦',
+      title: '秘密承载者',
+      blurb: '炼金术士、信使与秘密结社。方块属于那些掌握着不可言说之知识的人。',
+      image: '/cards/ace-diamonds.webp',
+    },
+    {
+      id: 'clubs',
+      symbol: '♣',
+      title: '圣殿骑士',
+      blurb: '十字军的钢铁、藏宝图与骑士团漫长的阴影。梅花承载着从誓言到传说的中世纪阴谋。',
+      image: '/cards/ace-clubs.webp',
+    },
+    {
+      id: 'spades',
+      symbol: '♠',
+      title: '名流',
+      blurb: '我们这个时代的神话。人人熟悉的面孔化为原型：黑桃追问，当公众面具再也摘不下时会怎样。',
+      image: '/cards/ace-spades.webp',
+    },
+  ],
   hub_doors: {
     deck: {
       title: '牌组',
