@@ -32,5 +32,14 @@ const copy = appCopy[lang];
   /* App owns chrome; keep Layout chrome minimal. */
   body.mag-app-body {
     margin: 0;
+    background: var(--paper);
+  }
+
+  body.mag-app-body:has([data-app] [data-app-hub]:not([hidden])) {
+    background-color: #0b5563;
+  }
+
+  #main-content:has([data-app] [data-app-hub]:not([hidden])) {
+    background: transparent;
   }
 </style>
