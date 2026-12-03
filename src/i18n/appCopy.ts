@@ -43,6 +43,15 @@ export type LearnTimedCopy = {
   play_blurb: string;
 };
 
+export type LearnClassicCopy = {
+  classic_title: string;
+  classic_body: string;
+  games: string[];
+  omen_title: string;
+  omen_body: string;
+  omen_fate: string;
+};
+
 export type SuitWorldId = 'hearts' | 'diamonds' | 'clubs' | 'spades';
 
 export type SuitWorldCopy = {
@@ -164,7 +173,7 @@ export type AppCopy = {
   learn_menu: LearnMenuCopy;
   learn_rules: LearnRulesCopy;
   learn_timed: LearnTimedCopy;
-  learn_stub_body: string;
+  learn_classic: LearnClassicCopy;
   deck_topics: DeckTopicsCopy;
   deck_topics_ranks_title: string;
   deck_topics_courts_title: string;
@@ -370,8 +379,8 @@ const en: AppCopy = {
       blurb: 'The card game rules.',
     },
     classic: {
-      title: 'Your own games',
-      blurb: 'Durak, Tysiacha, and any classic game.',
+      title: 'Other games',
+      blurb: 'What else you can play with Magister cards.',
     },
     timed: {
       title: 'Game “Four Worlds”',
@@ -402,7 +411,16 @@ const en: AppCopy = {
     play_title: 'Play Four Worlds online',
     play_blurb: 'Solve the whole deck in 5 minutes.',
   },
-  learn_stub_body: 'Copy for this card comes next.',
+  learn_classic: {
+    classic_title: 'Classic games',
+    classic_body:
+      'Magister cards are a classic 4-suit deck of 52 cards plus 2 jokers. As you get to know the cards, you can play classic games such as:',
+    games: ['Durak', 'I Doubt It', 'Thousand, and more'],
+    omen_title: 'Divination cards',
+    omen_body:
+      'Each Magister card is a story, characters, and a moral. Ask the Magister a question, draw a card, and get a hint.',
+    omen_fate: 'You can also find your Fate Card by your date of birth.',
+  },
   lang_label: 'Language',
   site: 'Shop',
 };
@@ -603,8 +621,8 @@ const ru: AppCopy = {
       blurb: 'Правила карточной игры.',
     },
     classic: {
-      title: 'Свои игры',
-      blurb: 'Дурак, Тысяча и любые классические.',
+      title: 'Другие игры',
+      blurb: 'Во что еще можно играть картами Магистр',
     },
     timed: {
       title: 'Игра «Четыре мира»',
@@ -635,7 +653,16 @@ const ru: AppCopy = {
     play_title: 'Играть в Четыре мира онлайн',
     play_blurb: 'Разгадай всю колоду за 5 минут.',
   },
-  learn_stub_body: 'Текст этой карты добавим следующим шагом.',
+  learn_classic: {
+    classic_title: 'Классические игры',
+    classic_body:
+      'Карты Магистр это классическая 4-х мастная колода из 52 карт и 2 джокеров. По мере знакомства с картами вы вполне сможете играть в такие классические карточные игры как:',
+    games: ['Дурак', 'Верю не верю', 'Тысяча и др.'],
+    omen_title: 'Карты предсказаний',
+    omen_body:
+      'Каждая карта Магистр — это история, персонажи и мораль. Задайте вопрос Магистру, вытяните карту и получите подсказку.',
+    omen_fate: 'Вы также можете узнать свою «Карту судьбы» по дате рождения.',
+  },
   lang_label: 'Язык',
   site: 'Магазин',
 };
@@ -833,8 +860,8 @@ const be: AppCopy = {
       blurb: 'Правілы картачнай гульні.',
     },
     classic: {
-      title: 'Свае гульні',
-      blurb: 'Дурак, Тысяча і любыя класічныя.',
+      title: 'Іншыя гульні',
+      blurb: 'У што яшчэ можна гуляць картамі Магістр',
     },
     timed: {
       title: 'Гульня «Чатыры светы»',
@@ -865,7 +892,16 @@ const be: AppCopy = {
     play_title: 'Гуляць у Чатыры светы анлайн',
     play_blurb: 'Разгадай усю калоду за 5 хвілін.',
   },
-  learn_stub_body: 'Тэкст гэтай карты дададзім наступным крокам.',
+  learn_classic: {
+    classic_title: 'Класічныя гульні',
+    classic_body:
+      'Карты Магістр — гэта класічная 4-масцевая калода з 52 карт і 2 джокераў. Па меры знаёмства з картамі вы цалкам зможаце гуляць у такія класічныя картачныя гульні як:',
+    games: ['Дурак', 'Веру не веру', 'Тысяча і інш.'],
+    omen_title: 'Карты прадказанняў',
+    omen_body:
+      'Кожная карта Магістр — гэта гісторыя, персанажы і мараль. Задайце пытанне Магістру, выцягніце карту і атрымайце падказку.',
+    omen_fate: 'Вы таксама можаце даведацца сваю «Карту лёсу» па даце нараджэння.',
+  },
   lang_label: 'Мова',
   site: 'Крама',
 };
@@ -1055,8 +1091,8 @@ const zh: AppCopy = {
       blurb: '纸牌游戏规则。',
     },
     classic: {
-      title: '自有玩法',
-      blurb: '杜拉克、千分及其他经典玩法。',
+      title: '其他玩法',
+      blurb: 'Magister 牌还能怎么玩',
     },
     timed: {
       title: '游戏「四世界」',
@@ -1087,7 +1123,16 @@ const zh: AppCopy = {
     play_title: '在线玩四世界',
     play_blurb: '5 分钟内解开整副牌。',
   },
-  learn_stub_body: '此卡文案下一步再补。',
+  learn_classic: {
+    classic_title: '经典玩法',
+    classic_body:
+      'Magister 是一副经典四花色牌组：52 张牌加 2 张王牌。熟悉这些牌之后，你完全可以用来玩这些经典纸牌游戏：',
+    games: ['杜拉克', '我怀疑', '千分等'],
+    omen_title: '预言牌',
+    omen_body:
+      '每张 Magister 牌都是一段故事、人物与寓意。向 Magister 提问、抽一张牌，即可得到提示。',
+    omen_fate: '你也可以按出生日期查出自己的「命运牌」。',
+  },
   lang_label: '语言',
   site: '商店',
 };
