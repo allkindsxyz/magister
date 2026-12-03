@@ -51,7 +51,6 @@ type Door = {
   artMotion?: string;
   artW?: number;
   artH?: number;
-  lockedUntil?: 'worlds';
   soon?: boolean;
   fit?: 'cover' | 'contain';
   /** Hub pile face (default: card back). */
@@ -131,6 +130,42 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
   .reverse()
   .map((suitId) => copy.suit_worlds.find((s) => s.id === suitId))
   .filter((s): s is SuitWorldCopy => s !== undefined);
+
+const pipValues = new Set(['2', '3', '4', '5', '6', '7', '8', '9', '10']);
+const suitSymbols: Record<string, string> = {
+  hearts: '♥',
+  diamonds: '♦',
+  clubs: '♣',
+  spades: '♠',
+};
+
+type CardJson = {
+  id: string;
+  value: string;
+  suit: string;
+  title: Record<Lang, string>;
+  image: string;
+};
+
+const cardJsonModules = import.meta.glob<{ default: CardJson }>('../content/cards/*.json', {
+  eager: true,
+});
+
+const pipQuizCards = Object.values(cardJsonModules)
+  .map((mod) => mod.default)
+  .filter((card) => pipValues.has(card.value))
+  .map((card) => ({
+    id: card.id,
+    value: card.value,
+    image: card.image,
+    title: card.title[lang],
+    label: `${card.value} ${suitSymbols[card.suit] ?? ''} — ${card.title[lang]}`,
+  }));
+
+const rankInstrExampleIds = ['6-diamonds', '4-hearts', '9-spades', '3-clubs', '8-diamonds', '5-hearts'];
+const rankInstrExamples = rankInstrExampleIds
+  .map((id) => pipQuizCards.find((card) => card.id === id))
+  .filter((card): card is (typeof pipQuizCards)[number] => card !== undefined);
 ---
 
 <div
@@ -176,22 +211,28 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
             type="button"
             class="mag-app-deckpile__back-text"
             data-app-action="deck-submenu-back"
-            data-deck-chrome
           >
             <span aria-hidden="true">←</span>
             {copy.back}
           </button>
         </div>
         <div class="mag-app-deckpile__top-center">
-          <span class="mag-app-deckpile__brand-wrap" data-hub-chrome aria-label="Magister">
-            <MagisterLogo class="mag-app-deckpile__brand" width={168} height={74} />
-          </span>
-          <p class="mag-app-deckpile__section-title" data-deck-chrome>
-            {copy.hub_doors.deck.title}
-          </p>
-          <p class="mag-app-deckpile__section-title" data-suits-chrome>
-            {copy.deck_menu.suits}
-          </p>
+          <div class="mag-app-deckpile__chrome-rig">
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--hub" data-chrome-track="hub">
+              <span class="mag-app-deckpile__brand-wrap" aria-label="Magister">
+                <MagisterLogo class="mag-app-deckpile__brand" width={168} height={74} />
+              </span>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--deck" data-chrome-track="deck">
+              <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.deck.title}</h1>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--suits" data-chrome-track="suits">
+              <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.suits}</h1>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--ranks" data-chrome-track="ranks">
+              <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.ranks}</h1>
+            </div>
+          </div>
         </div>
         <div class="mag-app-deckpile__top-end">
           <div class="mag-app-lang" data-hub-chrome>
@@ -242,11 +283,9 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
                       type="button"
                       class:list={[
                         'mag-app-deckpile__card',
-                        door.lockedUntil && 'is-locked',
                         door.soon && 'is-soon',
                       ]}
                       data-door={door.id}
-                      data-locked-until={door.lockedUntil}
                       data-soon={door.soon ? '1' : undefined}
                       style={`--pile-i: ${idx}; --pile-rot: ${rot.toFixed(2)}deg; --pile-shift: ${shift.toFixed(1)}px`}
                       aria-label={door.title}
@@ -359,6 +398,96 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
                     );
                   })
               }
+            </div>
+          </div>
+          <script
+            id="magister-ranks-quiz-pool"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(pipQuizCards)}
+          />
+          <script
+            id="magister-ranks-pile-copy"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(copy.ranks_pile)}
+          />
+          <script
+            id="magister-ranks-instr-examples"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(rankInstrExamples)}
+          />
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--ranks" data-pile-track="ranks">
+            <div
+              class="mag-app-deckpile__stack mag-app-deckpile__stack--ranks"
+              data-pile-stack="ranks"
+              style="--pile-count: 2"
+            >
+              <button
+                type="button"
+                class="mag-app-deckpile__card mag-app-deckpile__card--ranks-quiz"
+                data-ranks-quiz
+                style={`--pile-i: 0; --pile-rot: ${(deckSubRotPattern[0] ?? 0).toFixed(2)}deg; --pile-shift: ${(deckSubShiftPattern[0] ?? 0).toFixed(1)}px`}
+                aria-label={copy.ranks_pile.quiz_cover}
+                aria-expanded="false"
+              >
+                <span class="mag-app-ranks-quiz">
+                  <span class="mag-app-ranks-quiz__flip">
+                    <span class="mag-app-ranks-quiz__face mag-app-ranks-quiz__face--cover">
+                      <span class="mag-app-deckpile__frame">
+                        <img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
+                        <span class="mag-app-deckpile__copy">
+                          <strong class="mag-app-deckpile__title">{copy.ranks_pile.quiz_cover}</strong>
+                        </span>
+                      </span>
+                    </span>
+                    <span class="mag-app-ranks-quiz__face mag-app-ranks-quiz__face--play">
+                      <span class="mag-app-deckpile__frame mag-app-deckpile__frame--face mag-app-deckpile__frame--ranks-play">
+                        <img data-ranks-quiz-img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
+                      </span>
+                      <span class="mag-app-ranks-quiz__panel">
+                        <p class="mag-app-ranks-quiz__prompt" data-ranks-quiz-prompt hidden>
+                          {copy.ranks_pile.quiz_prompt}
+                        </p>
+                        <div class="mag-app-ranks-quiz__dial" data-ranks-quiz-dial hidden></div>
+                        <div class="mag-app-ranks-quiz__reply" data-ranks-quiz-reply hidden>
+                          <p class="mag-app-ranks-quiz__reply-line" data-ranks-quiz-line></p>
+                          <button class="mag-app-ranks-quiz__next" type="button" data-ranks-quiz-next hidden>
+                            {copy.ranks_pile.next_card}
+                          </button>
+                        </div>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+              <div
+                class="mag-app-deckpile__card mag-app-deckpile__card--ranks-instr"
+                data-ranks-instruction
+                style={`--pile-i: 1; --pile-rot: ${(deckSubRotPattern[1] ?? 0).toFixed(2)}deg; --pile-shift: ${(deckSubShiftPattern[1] ?? 0).toFixed(1)}px`}
+              >
+                <span class="mag-app-deckpile__frame mag-app-deckpile__frame--ranks-instr">
+                  <figure class="mag-app-ranks-instr__sample">
+                    <img
+                      data-ranks-instr-img
+                      src={rankInstrExamples[0]?.image ?? '/cards/6-diamonds.webp'}
+                      alt=""
+                      width={280}
+                      height={400}
+                      decoding="async"
+                      draggable="false"
+                    />
+                    <figcaption class="mag-app-ranks-instr__caption" data-ranks-instr-caption>
+                      {rankInstrExamples[0]?.label ?? ''}
+                    </figcaption>
+                  </figure>
+                  <p class="mag-app-ranks-instr__text">{copy.ranks_pile.instruction_primary}</p>
+                  <p class="mag-app-ranks-instr__text mag-app-ranks-instr__text--muted">
+                    {copy.ranks_pile.instruction_secondary}
+                  </p>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -573,23 +702,12 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     </div>
   </section>
 
-  <div class="mag-app-lock" data-app-lock hidden>
-    <button class="mag-app-lock__scrim" type="button" data-app-action="lock-close" aria-label={copy.back}></button>
-    <div class="mag-app-lock__card" role="dialog" aria-modal="true" aria-labelledby="mag-app-lock-title">
-      <h2 id="mag-app-lock-title" data-app-lock-title tabindex="-1">{copy.lock_title}</h2>
-      <p>{copy.lock_body}</p>
-      <div class="mag-app-lock__actions">
-        <button class="mag-app-btn" type="button" data-app-action="lock-close">{copy.back}</button>
-        <button class="mag-app-btn mag-app-btn--accent" type="button" data-app-action="lock-play">
-          {copy.lock_cta}
-        </button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script>
   import { mountAppShell } from '../scripts/app-shell';
+  import { mountRanksPile } from '../scripts/ranks-pile';
+  mountRanksPile();
   mountAppShell();
 </script>
 
@@ -881,6 +999,9 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     --pile-gutter: clamp(1rem, 4.8vw, 1.55rem);
     --deck-card-w-effective: 22.5rem;
     --pile-title-size: clamp(0.92rem, calc(var(--deck-card-w-effective) * 0.069), 1.68rem);
+    --chrome-title-size: clamp(1.32rem, calc(var(--deck-card-w-effective) * 0.084), 2.15rem);
+    --chrome-ink: #0a1a42;
+    --chrome-ink-deep: #06122e;
     --pile-blurb-size: clamp(0.68rem, calc(var(--deck-card-w-effective) * 0.036), 0.92rem);
     --pile-copy-pad-y: 1rem;
     --pile-copy-pad-x: 1.24rem;
@@ -905,7 +1026,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     z-index: 30;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem var(--pile-gutter) calc(var(--pile-gutter) * 2);
@@ -914,52 +1035,130 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
   .mag-app-deckpile__top-start,
   .mag-app-deckpile__top-end {
     min-width: 0;
+    grid-row: 1;
   }
 
   .mag-app-deckpile__top-start {
+    position: relative;
     grid-column: 1;
     justify-self: start;
     align-self: center;
+    z-index: 2;
   }
 
   .mag-app-deckpile__top-center {
-    grid-column: 2;
+    grid-column: 1 / -1;
+    grid-row: 1;
     justify-self: center;
+    align-self: center;
+    width: min(100%, calc(var(--deck-card-w-effective) * 1.12));
+    max-width: 100%;
     min-width: 0;
     text-align: center;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
   }
 
   .mag-app-deckpile__top-end {
     position: relative;
-    z-index: 50;
+    z-index: 2;
     justify-self: end;
     grid-column: 3;
   }
 
-  [data-deck-chrome],
-  [data-suits-chrome] {
-    display: none;
+  .mag-app-deckpile__chrome-rig {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    justify-items: center;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding-bottom: max(0.85rem, calc(var(--deck-card-w-effective) * 0.04));
+  }
+
+  .mag-app-deckpile__chrome {
+    grid-row: 1;
+    grid-column: 1;
+    width: 100%;
+    transform: translateX(108%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--pile-slide-dur) var(--carousel-ease),
+      opacity calc(var(--pile-slide-dur) * 0.85) ease;
+    will-change: transform;
+  }
+
+  .mag-app-deckpile__chrome--hub {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__chrome--hub {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu)
+    .mag-app-deckpile__chrome--deck {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--deck {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--suits {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--suits {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--ranks {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu--instant .mag-app-deckpile__chrome,
+  .mag-app-deckpile-wrap.is-deck-submenu--instant .mag-app-deckpile__back-text,
+  .mag-app-deckpile-wrap.is-deck-submenu--instant [data-hub-chrome] {
+    transition: none;
+  }
+
+  .mag-app-deckpile__top-end [data-hub-chrome] {
+    transition:
+      transform var(--pile-slide-dur) var(--carousel-ease),
+      opacity calc(var(--pile-slide-dur) * 0.85) ease;
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu [data-hub-chrome] {
-    display: none;
-  }
-
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu) [data-deck-chrome] {
-    display: block;
-  }
-
-  .mag-app-deckpile-wrap.is-suits-submenu [data-deck-chrome] {
-    display: none;
-  }
-
-  .mag-app-deckpile-wrap.is-suits-submenu [data-suits-chrome] {
-    display: block;
+    transform: translateX(108%);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .mag-app-deckpile__back-text {
     appearance: none;
-    display: none;
+    display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     margin: 0;
@@ -974,38 +1173,76 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     letter-spacing: 0.01em;
     cursor: pointer;
     text-shadow: 0 1px 2px rgba(2, 8, 18, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--pile-slide-dur) var(--carousel-ease),
+      opacity calc(var(--pile-slide-dur) * 0.85) ease;
+  }
+
+  .mag-app-deckpile-wrap:not(.is-deck-submenu) .mag-app-deckpile__back-text {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(calc(-108% - 0.2rem), -50%);
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text {
-    display: inline-flex;
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text,
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__section-title {
-    color: #0a1218;
-    text-shadow: none;
+  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text {
+    color: color-mix(in srgb, var(--chrome-ink) 88%, #1e3a7a);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:hover,
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:focus-visible {
-    color: #000;
+    color: var(--chrome-ink-deep);
   }
 
   .mag-app-deckpile__section-title {
     margin: 0;
-    font-family: Inter, Manrope, system-ui, sans-serif;
-    font-size: clamp(1.02rem, calc(var(--deck-card-w-effective) * 0.045), 1.38rem);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    color: #e9e1cf;
+    font-family: var(--display);
+    font-size: var(--chrome-title-size);
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.02;
+    letter-spacing: -0.022em;
+    color: var(--chrome-ink);
+    text-wrap: balance;
     text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.62),
-      0 2px 3px rgba(2, 8, 18, 0.48);
+      0 1px 0 rgba(255, 255, 255, 0.55),
+      0 2px 0 rgba(255, 255, 255, 0.18),
+      0 3px 10px rgba(6, 18, 46, 0.22),
+      0 0 1px rgba(12, 29, 85, 0.85);
+  }
+
+  .mag-app-deckpile__chrome--deck .mag-app-deckpile__section-title,
+  .mag-app-deckpile__chrome--suits .mag-app-deckpile__section-title,
+  .mag-app-deckpile__chrome--ranks .mag-app-deckpile__section-title {
+    color: var(--chrome-ink-deep);
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.62),
+      0 2px 0 rgba(255, 255, 255, 0.22),
+      0 4px 12px rgba(6, 18, 46, 0.28),
+      0 0 1px rgba(199, 163, 106, 0.35);
   }
 
   .mag-app-deckpile__brand-wrap {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
     line-height: 0;
+    pointer-events: auto;
     -webkit-filter: var(--logo-material-filter);
     filter: var(--logo-material-filter);
   }
@@ -1015,7 +1252,8 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     width: min(calc(var(--deck-card-w-effective) * 0.496), 7.4rem);
     max-width: 100%;
     height: auto;
-    margin-inline: auto;
+    object-fit: contain;
+    object-position: center;
   }
 
   .mag-app-hub--deckpile .mag-app-lang {
@@ -1035,8 +1273,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     color: #e9e1cf;
     font: inherit;
     cursor: pointer;
-    -webkit-filter: var(--logo-material-filter);
-    filter: var(--logo-material-filter);
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.4);
   }
 
   .mag-app-deckpile__float-mark {
@@ -1072,9 +1309,43 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     z-index: 1;
     display: flex;
     flex: 1 1 auto;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
+    min-height: 0;
     width: 100%;
+    padding-top: clamp(0.25rem, 1vh, 0.75rem);
+  }
+
+  @media (max-width: 720px) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+      justify-content: safe center;
+    }
+  }
+
+  @media (max-height: 720px) and (max-width: 720px) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) {
+      gap: 0;
+    }
+
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile__top {
+      padding-bottom: calc(var(--pile-gutter) * 1.25);
+    }
+
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+      justify-content: flex-start;
+      padding-top: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine), (min-width: 721px) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) {
+      justify-content: flex-start;
+    }
+
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+      justify-content: flex-start;
+      padding-top: clamp(0.35rem, 1.5vh, 1rem);
+    }
   }
 
   .mag-app-deckpile__rig {
@@ -1089,48 +1360,57 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     box-sizing: border-box;
   }
 
-  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-suits-submenu) {
+  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-suits-submenu),
+  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-ranks-submenu) {
     min-height: 100svh;
     height: auto;
     overflow: visible;
   }
 
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
-  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)) {
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
+  :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)) {
     height: auto;
     min-height: 100%;
     overflow-y: auto;
   }
 
-  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)) {
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)) {
     min-height: 100%;
     height: auto;
     overflow: visible;
   }
 
-  .mag-app:has(.mag-app-deckpile-wrap.is-suits-submenu) {
+  .mag-app:has(.mag-app-deckpile-wrap.is-suits-submenu),
+  .mag-app:has(.mag-app-deckpile-wrap.is-ranks-submenu) {
     min-height: 100svh;
     height: auto;
     overflow-x: clip;
     overflow-y: visible;
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu {
+  .mag-app-deckpile-wrap.is-suits-submenu,
+  .mag-app-deckpile-wrap.is-ranks-submenu {
     flex: 0 0 auto;
     min-height: auto;
     overflow: visible;
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile {
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile,
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile {
     flex: 0 0 auto;
     min-height: min-content;
     overflow: visible;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     width: 100%;
+    padding-top: clamp(0.15rem, 0.8vh, 0.55rem);
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__rig {
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__rig,
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__rig {
     flex: 0 0 auto;
     align-items: center;
     justify-items: center;
@@ -1174,7 +1454,8 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     pointer-events: auto;
   }
 
-  .mag-app-deckpile__track--suits {
+  .mag-app-deckpile__track--suits,
+  .mag-app-deckpile__track--ranks {
     transform: translateX(108%);
     opacity: 0;
     pointer-events: none;
@@ -1193,6 +1474,20 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--suits {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--hub,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--suits {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--ranks {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1299,6 +1594,209 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
 
   .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:nth-last-child(1) {
     box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+  }
+
+  .mag-app-deckpile__stack[data-pile-stack='ranks'] {
+    --pile-step: max(
+      calc(var(--deck-card-w-effective) * 0.132),
+      calc(var(--pile-title-size) * 1.02 + var(--pile-blurb-size) * 1.45 + 0.52rem),
+      2.65rem
+    );
+  }
+
+  .mag-app-deckpile__card--ranks-instr {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile__frame--ranks-instr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.78rem 0.82rem 0.92rem;
+    background: linear-gradient(180deg, #faf6ee 0%, #f1e9db 100%);
+    color: #121820;
+    border-color: rgba(18, 24, 32, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      var(--card-edge-thick);
+  }
+
+  .mag-app-deckpile__frame--ranks-instr::after {
+    opacity: 0;
+  }
+
+  .mag-app-ranks-instr__sample {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 5.1rem) minmax(0, 1fr);
+    gap: 0.55rem;
+    align-items: start;
+  }
+
+  .mag-app-ranks-instr__sample img {
+    display: block;
+    width: 100%;
+    border-radius: 0.35rem;
+    border: 1px solid rgba(18, 24, 32, 0.16);
+    box-shadow: 0 3px 8px rgba(18, 24, 32, 0.14);
+    aspect-ratio: 5 / 7.1;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .mag-app-ranks-instr__caption {
+    margin: 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-blurb-size) * 0.98);
+    font-weight: 700;
+    line-height: 1.35;
+    color: rgba(18, 24, 32, 0.92);
+    text-wrap: pretty;
+  }
+
+  .mag-app-ranks-instr__text {
+    margin: 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: var(--pile-blurb-size);
+    font-weight: 600;
+    line-height: 1.38;
+    color: rgba(18, 24, 32, 0.9);
+    text-wrap: pretty;
+  }
+
+  .mag-app-ranks-instr__text--muted {
+    color: rgba(18, 24, 32, 0.72);
+  }
+
+  .mag-app-ranks-quiz {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mag-app-ranks-quiz__flip {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 560ms var(--carousel-ease);
+  }
+
+  .mag-app-ranks-quiz__flip.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .mag-app-ranks-quiz__face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .mag-app-ranks-quiz__face--play {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mag-app-deckpile__frame--ranks-play {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: block;
+  }
+
+  .mag-app-deckpile__frame--ranks-play img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .mag-app-ranks-quiz__panel {
+    position: relative;
+    z-index: 4;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.45rem 0.55rem 0.55rem;
+    background: linear-gradient(180deg, rgba(4, 15, 35, 0.02) 0%, rgba(4, 15, 35, 0.72) 100%);
+  }
+
+  .mag-app-ranks-quiz__prompt {
+    margin: 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-blurb-size) * 0.96);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #f0e7d5;
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.45);
+  }
+
+  .mag-app-ranks-quiz__dial {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+  }
+
+  .mag-app-ranks-quiz__pick {
+    appearance: none;
+    min-width: 1.85rem;
+    padding: 0.24rem 0.38rem;
+    border-radius: 0.35rem;
+    border: 1px solid rgba(236, 208, 155, 0.42);
+    background: rgba(12, 29, 85, 0.82);
+    color: #f0e7d5;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-blurb-size) * 0.92);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mag-app-ranks-quiz__pick:hover:not(:disabled) {
+    border-color: rgba(236, 208, 155, 0.8);
+    background: rgba(18, 40, 96, 0.92);
+  }
+
+  .mag-app-ranks-quiz__pick.is-hit {
+    border-color: #9dd04a;
+    background: rgba(70, 118, 31, 0.85);
+  }
+
+  .mag-app-ranks-quiz__pick.is-miss {
+    border-color: #e08b74;
+    background: rgba(112, 37, 28, 0.88);
+  }
+
+  .mag-app-ranks-quiz__reply-line {
+    margin: 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-blurb-size) * 0.9);
+    font-weight: 600;
+    line-height: 1.32;
+    color: #f0e7d5;
+  }
+
+  .mag-app-ranks-quiz__next {
+    appearance: none;
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.34rem 0.62rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(236, 208, 155, 0.55);
+    background: rgba(199, 163, 106, 0.22);
+    color: #f8edd2;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-blurb-size) * 0.88);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mag-app-deckpile__card--ranks-quiz.is-answered .mag-app-ranks-quiz__dial {
+    opacity: 0.72;
   }
 
   .mag-app-deckpile__frame {
@@ -1462,6 +1960,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     .mag-app-deckpile-wrap {
       --deck-card-w-effective: 30rem;
       --pile-title-size: clamp(1rem, calc(var(--deck-card-w-effective) * 0.069), 2.08rem);
+      --chrome-title-size: clamp(1.48rem, calc(var(--deck-card-w-effective) * 0.084), 2.35rem);
       --pile-blurb-size: clamp(0.74rem, calc(var(--deck-card-w-effective) * 0.036), 1.14rem);
     }
   }
@@ -1471,6 +1970,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
       --pile-gutter: clamp(0.75rem, 3.2vw, 1rem);
       --deck-card-w-effective: min(19rem, 88vw);
       --pile-title-size: clamp(0.9rem, calc(var(--deck-card-w-effective) * 0.069), 1.45rem);
+      --chrome-title-size: clamp(1.22rem, calc(var(--deck-card-w-effective) * 0.084), 1.72rem);
       --pile-blurb-size: clamp(0.66rem, calc(var(--deck-card-w-effective) * 0.036), 0.88rem);
     }
   }
@@ -1520,8 +2020,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
 
   .mag-app-age__title,
   .mag-app-panel__title,
-  .mag-app-stub h3,
-  .mag-app-lock__card h2 {
+  .mag-app-stub h3 {
     font-family: var(--display);
     font-weight: 400;
     letter-spacing: -0.03em;
@@ -1534,8 +2033,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
 
   .mag-app-age__lead,
   .mag-app-stub p,
-  .mag-app-buy__blurb,
-  .mag-app-lock__card p {
+  .mag-app-buy__blurb {
     color: var(--app-dim);
     line-height: 1.5;
   }
@@ -2224,6 +2722,10 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     width: min(100%, 42rem);
   }
 
+  .mag-app-panel[hidden] {
+    display: none !important;
+  }
+
   .mag-app-panel--cards,
   .mag-app-panel--play,
   .mag-app-panel--guide,
@@ -2233,7 +2735,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     padding: 0;
   }
 
-  .mag-app-panel--online {
+  .mag-app-panel--online:not([hidden]) {
     position: fixed;
     inset: 0;
     z-index: 44;
@@ -2243,6 +2745,10 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     display: flex;
     flex-direction: column;
     background: #080d18;
+  }
+
+  .mag-app-panel--online[hidden] {
+    display: none !important;
   }
 
   .mag-app-panel__bar--online {
@@ -2544,47 +3050,6 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     font-family: var(--display);
     font-size: 1.75rem;
     color: var(--app-gold-hot);
-  }
-
-  .mag-app-lock {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: grid;
-    place-items: end center;
-    padding: 1rem;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-
-  .mag-app-lock__scrim {
-    position: absolute;
-    inset: 0;
-    border: 0;
-    background: rgba(0, 0, 0, 0.62);
-    cursor: pointer;
-  }
-
-  .mag-app-lock__card {
-    position: relative;
-    z-index: 1;
-    width: min(100%, 24rem);
-    padding: 1.25rem;
-    border: 1px solid var(--app-line);
-    background: var(--app-panel);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .mag-app-lock__card h2 {
-    font-size: 1.55rem;
-  }
-
-  .mag-app-lock__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-top: 0.35rem;
   }
 
   @media (hover: hover) and (pointer: fine) {

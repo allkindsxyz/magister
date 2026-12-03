@@ -9,8 +9,6 @@ export function mountAppGuide(
     onBackToHub: () => void;
     onBackToAppHub: () => void;
     onGo: (target: GuideGoTarget) => void;
-    onOpenLock: () => void;
-    worldsCleared: () => boolean;
   },
 ): { resetGuide: () => void; showGuide: () => void } {
   let currentView: GuideViewId = 'hub';
@@ -60,11 +58,6 @@ export function mountAppGuide(
     if (go && guideRoot.contains(go)) {
       const action = go.dataset.guideGo as GuideGoTarget | undefined;
       if (!action) return;
-      const locked = go.dataset.guideLocked === 'worlds';
-      if (locked && !options.worldsCleared()) {
-        options.onOpenLock();
-        return;
-      }
       options.onGo(action);
       return;
     }

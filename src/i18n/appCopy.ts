@@ -34,6 +34,16 @@ export type DeckTopicsCopy = {
   box_note: string;
 };
 
+export type RanksPileCopy = {
+  instruction_primary: string;
+  instruction_secondary: string;
+  quiz_cover: string;
+  quiz_prompt: string;
+  next_card: string;
+  correct: string[];
+  wrong: string[];
+};
+
 export type HubDoorCopy = {
   title: string;
   blurb: string;
@@ -92,6 +102,7 @@ export type AppCopy = {
   deck_topics_courts_title: string;
   deck_intro: DeckIntroCopy;
   suit_worlds: SuitWorldCopy[];
+  ranks_pile: RanksPileCopy;
   lang_label: string;
   site: string;
 };
@@ -163,6 +174,17 @@ const en: AppCopy = {
       'Each card holds its own riddle. Suits and ranks are not marked with familiar symbols — they are hidden in the images.',
     ],
     signoff: 'Dr. Klein’s author deck',
+  },
+  ranks_pile: {
+    instruction_primary:
+      'A card’s number rank is the count of figures in the painting. Count every character you can see.',
+    instruction_secondary:
+      'Sometimes the scene is not enough — you need the card’s story before the rank becomes clear.',
+    quiz_cover: 'Check yourself',
+    quiz_prompt: 'Which number rank is this card?',
+    next_card: 'Next card',
+    correct: ['Correct.', 'Yes — that rank fits.', 'You counted it right.'],
+    wrong: ['Not quite — count again.', 'Another try on the next card.', 'Look closer at the figures.'],
   },
   suit_worlds: [
     {
@@ -307,6 +329,17 @@ const ru: AppCopy = {
       'В каждой карте — своя загадка. Масти и ранги не обозначены привычными символами — они спрятаны в изображениях.',
     ],
     signoff: 'Авторская колода Dr. Klein',
+  },
+  ranks_pile: {
+    instruction_primary:
+      'Номинал карты определяется количеством персонажей. Пересчитай каждую фигуру на картине.',
+    instruction_secondary:
+      'Иногда картины недостаточно — нужно узнать историю карты, и только тогда номинал становится ясен.',
+    quiz_cover: 'Проверить себя',
+    quiz_prompt: 'Какой числовой номинал у этой карты?',
+    next_card: 'Следующая карта',
+    correct: ['Верно.', 'Да, этот номинал подходит.', 'Ты посчитал правильно.'],
+    wrong: ['Не совсем — пересчитай.', 'Попробуем на следующей карте.', 'Присмотрись к фигурам.'],
   },
   suit_worlds: [
     {
@@ -455,6 +488,17 @@ const be: AppCopy = {
     ],
     signoff: 'Аўтарская калода Dr. Klein',
   },
+  ranks_pile: {
+    instruction_primary:
+      'Лічбавы валант карты — гэта колькасць персанажаў на карціне. Пералічы кожную фігуру.',
+    instruction_secondary:
+      'Іногда адной карціны мало — трэба ведаць гісторыю карты, і толькі тады валант становіцца зразумелым.',
+    quiz_cover: 'Праверыць сябе',
+    quiz_prompt: 'Які лічбавы валант у гэтай карты?',
+    next_card: 'Наступная карта',
+    correct: ['Верна.', 'Так, гэты валант падыходзіць.', 'Ты пасочыў правільна.'],
+    wrong: ['Не зусім — пералічы яшчэ раз.', 'Спробуем на наступнай карце.', 'Прыглядзіся да фігур.'],
+  },
   suit_worlds: [
     {
       id: 'hearts',
@@ -595,6 +639,15 @@ const zh: AppCopy = {
       '每一张牌都有自己的谜。花色与点数没有用惯常的符号标出——它们藏在画面里。',
     ],
     signoff: 'Dr. Klein 亲笔牌组',
+  },
+  ranks_pile: {
+    instruction_primary: '数字点数等于画面中人物的数量。请数清画中的每一个人物。',
+    instruction_secondary: '有时只看画面不够——需要了解这张牌的故事，点数才会明朗。',
+    quiz_cover: '检验一下',
+    quiz_prompt: '这张牌的数字点数是几？',
+    next_card: '下一张牌',
+    correct: ['正确。', '是的，这个点数对。', '你数对了。'],
+    wrong: ['还不太对——再数一次。', '下一张再试。', '请更仔细地看人物。'],
   },
   suit_worlds: [
     {

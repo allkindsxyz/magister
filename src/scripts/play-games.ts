@@ -528,10 +528,6 @@ export function mountPlayGames(): void {
     return copy.menu.learn_title;
   }
 
-  function worldsCleared(): boolean {
-    return save.worlds === true;
-  }
-
   function markWorldsCleared(): void {
     if (save.worlds) return;
     save.worlds = true;
@@ -541,18 +537,11 @@ export function mountPlayGames(): void {
   }
 
   function paintMenuLocks(): void {
-    const open = worldsCleared();
     root?.querySelectorAll<HTMLElement>('.play-menu [data-game]').forEach((button) => {
-      const game = button.dataset.game;
-      const gated = game === 'lore' || game === 'oracle' || game === 'birthday';
-      const locked = gated && !open;
-      button.classList.toggle('is-locked', locked);
-      button.toggleAttribute('aria-disabled', locked);
+      button.classList.remove('is-locked');
+      button.removeAttribute('aria-disabled');
       const lock = button.querySelector<HTMLElement>('.play-lock');
-      if (lock && gated) {
-        lock.hidden = !locked;
-        if (locked) lock.textContent = copy.menu.birth_lock;
-      }
+      if (lock) lock.hidden = true;
     });
   }
 
@@ -565,15 +554,6 @@ export function mountPlayGames(): void {
       recordsBest.textContent = fill(copy.learn.local_best, { time: formatTime(save.bestMs) });
     }
     paintMenuLocks();
-  }
-
-  function showWorldsGate(): void {
-    setPressed(null);
-    const title = must(root, '#play-soon-title');
-    const body = must(root, '#play-soon-body');
-    title.textContent = copy.soon.title;
-    body.textContent = copy.locked.worlds_gate;
-    show('soon');
   }
 
   function recordBest(ms: number): void {
@@ -742,28 +722,16 @@ export function mountPlayGames(): void {
       return;
     }
     if (game === 'lore') {
-      if (!worldsCleared()) {
-        showWorldsGate();
-        return;
-      }
       setPressed('lore');
       show('lore-threshold');
       return;
     }
     if (game === 'birthday') {
-      if (!worldsCleared()) {
-        showWorldsGate();
-        return;
-      }
       setPressed('birthday');
       show('birthday');
       return;
     }
     if (game === 'oracle' && oracle) {
-      if (!worldsCleared()) {
-        showWorldsGate();
-        return;
-      }
       setPressed('oracle');
       show('oracle');
       oracle.enter();
