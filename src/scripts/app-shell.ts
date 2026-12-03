@@ -52,56 +52,12 @@ export function mountAppShell(): void {
   const mqDesktop = window.matchMedia('(hover: hover) and (pointer: fine), (min-width: 721px)');
   const mqPhone = window.matchMedia('(max-width: 720px)');
   const mqShortPhone = window.matchMedia('(max-width: 720px) and (max-height: 720px)');
-  const STAGE_CENTER_MIN_SLACK = 24;
-
   let stageSyncFrame = 0;
 
-  function readStageSlackThreshold(): number {
-    if (!pileWrap) return STAGE_CENTER_MIN_SLACK;
-    const raw = getComputedStyle(pileWrap).getPropertyValue('--hub-stage-slack').trim();
-    const parsed = Number.parseFloat(raw);
-    return Number.isFinite(parsed) ? parsed : STAGE_CENTER_MIN_SLACK;
-  }
-
   function syncDeckpileStage(): void {
-    if (!pileWrap || !pileRig || hub?.hidden) return;
-
-    const inLessonSubmenu =
-      pileWrap.classList.contains('is-suits-submenu') ||
-      pileWrap.classList.contains('is-ranks-submenu') ||
-      pileWrap.classList.contains('is-courts-submenu') ||
-      pileWrap.classList.contains('is-catalog-submenu');
-
-    const forceTop = mqDesktop.matches || inLessonSubmenu;
-
-    if (forceTop) {
-      pileWrap.classList.add('is-stage-top');
-      pileWrap.classList.remove('is-stage-centered');
-      return;
-    }
-
-    if (!mqPhone.matches) {
-      pileWrap.classList.add('is-stage-top');
-      pileWrap.classList.remove('is-stage-centered');
-      return;
-    }
-
-    const viewportH = window.visualViewport?.height ?? window.innerHeight;
-    const topRect = chromeTop?.getBoundingClientRect();
-    const stageTop = topRect?.bottom ?? 0;
-    const stageBottom = viewportH;
-    const available = Math.max(0, stageBottom - stageTop);
-    const contentH = pileRig.getBoundingClientRect().height;
-    const slack = available - contentH;
-    const threshold = readStageSlackThreshold();
-
-    if (slack >= threshold) {
-      pileWrap.classList.add('is-stage-centered');
-      pileWrap.classList.remove('is-stage-top');
-    } else {
-      pileWrap.classList.add('is-stage-top');
-      pileWrap.classList.remove('is-stage-centered');
-    }
+    if (!pileWrap || hub?.hidden) return;
+    pileWrap.classList.add('is-stage-top');
+    pileWrap.classList.remove('is-stage-centered');
   }
 
   function scheduleDeckpileStageSync(): void {
