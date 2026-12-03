@@ -136,16 +136,10 @@ export function mountAppShell(): void {
 
   type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
 
-  const HUB_SURFACE_PANELS: readonly PanelId[] = ['deck', 'deck-ranks', 'deck-courts', 'online'];
-
   function syncHubSurface(): void {
     if (!hubSurface) return;
-    const hubOpen = Boolean(hub && !hub.hidden);
-    const themedPanelOpen = HUB_SURFACE_PANELS.some((id) => {
-      const panel = panels[id];
-      return Boolean(panel && !panel.hidden);
-    });
-    hubSurface.hidden = !(hubOpen || themedPanelOpen);
+    const hideForAge = ageModalOpen() || Boolean(ageBlocked && !ageBlocked.hidden);
+    hubSurface.hidden = hideForAge;
     hubSurface.setAttribute('aria-hidden', hubSurface.hidden ? 'true' : 'false');
   }
 

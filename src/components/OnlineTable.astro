@@ -1197,19 +1197,20 @@ const copy = onlineCopy[lang];
 
   .mag-online-mid--lobby-wait {
     align-content: start;
-    align-items: start;
+    align-items: center;
     justify-items: center;
     row-gap: 0.35rem;
+    margin-inline: auto;
   }
 
-  .mag-app-panel--online .mag-online-table-zone:has(.mag-online-mid--lobby-wait) {
+  .mag-app-panel--online .mag-online-table-zone:has(.mag-online-lobby-field:not([hidden])) {
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: center;
     min-height: 0;
     padding-top: 0.15rem;
   }
 
-  .mag-app-panel--online .mag-online-table:has(.mag-online-mid--lobby-wait) .mag-online-opponents {
+  .mag-app-panel--online .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-opponents {
     margin-bottom: 0.35rem;
   }
 

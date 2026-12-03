@@ -29,7 +29,7 @@ const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LI
 const bootPreload = [
   '/media/magister-logo.png',
   '/media/card-back.jpg',
-  '/media/hub-aqua-splash-texture.jpg',
+  '/media/app-hub-fabric-texture.jpg',
   '/cards/joker-1.webp',
   '/cards/joker-2.webp',
 ].join(',');
@@ -44,7 +44,7 @@ const prefetch = [
   '/media/hub-online-golden-signal.gif',
   '/media/poster-ask-magister.webp',
   '/media/deck-lifestyle.jpg',
-  '/media/hub-aqua-splash-texture.jpg',
+  '/media/app-hub-fabric-texture.jpg',
 ].join(',');
 
 type Door = {
@@ -1217,15 +1217,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   :global(html.mag-app-active:has([data-app])) {
     min-height: 100%;
-    background-color: #0b5563;
+    background-color: var(--app-hub-fabric-fill, #0b5563);
   }
 
-  :global(body.mag-app-body) {
-    background-color: #0b5563;
-  }
-
-  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]), [data-app] [data-panel="online"]:not([hidden]))) {
+  :global(body.mag-app-body:has([data-app])) {
     min-height: 100%;
+    background-color: var(--app-hub-fabric-fill, #0b5563);
   }
 
   :global(#main-content:has([data-app])) {
@@ -1237,53 +1234,19 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     padding: 0;
   }
 
-  :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]))),
-  :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
-  :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-  :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
-  :global(html.mag-app-active:has([data-app] [data-panel='online']:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-panel='online']:not([hidden]))) {
-    --hub-surface-end: #0b5563;
-    background-color: var(--hub-surface-end);
-    background-image:
-      radial-gradient(ellipse 95% 62% at 18% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 58%),
-      radial-gradient(ellipse 80% 48% at 88% 22%, rgba(146, 228, 232, 0.52) 0%, transparent 55%),
-      radial-gradient(ellipse 70% 42% at 42% 78%, rgba(20, 110, 120, 0.42) 0%, transparent 62%),
-      radial-gradient(ellipse 110% 58% at 72% 6%, #9ee0e3 0%, #85ced1 40%, rgba(44, 136, 148, 0) 76%),
-      linear-gradient(
-        180deg,
-        #85ced1 0%,
-        #6ec9d3 14%,
-        #2c8894 32%,
-        #257f8c 48%,
-        #1a737f 62%,
-        #126772 76%,
-        #0c5a66 88%,
-        var(--hub-surface-end) 96%,
-        var(--hub-surface-end) 100%
-      );
-    background-repeat: no-repeat;
-    background-position: top center;
-    background-attachment: scroll;
-    background-size: 100% 100vh;
-    background-size: 100% 100svh;
-  }
-
   .mag-app-hub-surface {
+    --app-hub-fabric-fill: #0b5563;
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-color: #0b5563;
+    background-color: var(--app-hub-fabric-fill);
     background-image:
       radial-gradient(ellipse 95% 62% at 18% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 58%),
       radial-gradient(ellipse 80% 48% at 88% 22%, rgba(146, 228, 232, 0.48) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 42% at 42% 78%, rgba(20, 110, 120, 0.42) 0%, transparent 62%),
       radial-gradient(ellipse 110% 58% at 72% 6%, rgba(158, 224, 227, 0.75) 0%, transparent 72%),
-      url('/media/hub-aqua-splash-texture.jpg'),
+      url('/media/app-hub-fabric-texture.jpg'),
       linear-gradient(
         180deg,
         #85ced1 0%,
@@ -1297,10 +1260,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
         #0b5563 100%
       );
     background-repeat: no-repeat;
-    background-position: top center;
+    background-position: center top;
     background-size: 100% 100vh;
     background-size: 100% 100svh;
-    background-blend-mode: normal, normal, soft-light, multiply, normal;
+    background-blend-mode: normal, normal, normal, soft-light, multiply, normal;
   }
 
   .mag-app-hub-surface[hidden] {
@@ -1312,11 +1275,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     z-index: 1;
   }
 
-  :global(#main-content:has([data-app] [data-app-hub]:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck']:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck-courts']:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='online']:not([hidden]))) {
+  :global(#main-content:has([data-app])) {
     background-color: transparent;
     background-image: none;
   }
@@ -1325,27 +1284,9 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     .mag-app-hub-surface {
       background-attachment: fixed;
     }
-
-    :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]))),
-    :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
-    :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-    :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
-    :global(html.mag-app-active:has([data-app] [data-panel='online']:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-panel='online']:not([hidden]))) {
-      background-attachment: fixed;
-    }
   }
 
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel='deck']:not([hidden])),
-      :has([data-panel='deck-ranks']:not([hidden])),
-      :has([data-panel='deck-courts']:not([hidden]))
-    ) {
+  .mag-app:has(.mag-app-hub-surface:not([hidden])) {
     overflow: visible;
     overflow-x: visible;
     min-height: max(100dvh, 100%);
@@ -1353,12 +1294,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     background-image: none;
   }
 
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel='deck']:not([hidden])),
-      :has([data-panel='deck-ranks']:not([hidden])),
-      :has([data-panel='deck-courts']:not([hidden]))
-    )::before {
+  .mag-app:has(.mag-app-hub-surface:not([hidden]))::before {
     opacity: 0;
   }
 
