@@ -1,7 +1,6 @@
-const AGE_COOKIE = 'magister_age_14';
+const AGE_COOKIE = 'magister_age_16';
+const LEGACY_AGE_COOKIE = 'magister_age_14';
 const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
-const BOOT_MIN_MS = 480;
-const BOOT_FADE_MS = 280;
 const SUIT_STACK_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
 import { mountInstructionCards } from './instruction-cards';
 import { parseRoomFromLocation } from './online-table';
@@ -17,7 +16,7 @@ function writeCookie(name: string, value: string, maxAge: number): void {
 }
 
 function hasAgeGate(): boolean {
-  return readCookie(AGE_COOKIE) === '1';
+  return readCookie(AGE_COOKIE) === '1' || readCookie(LEGACY_AGE_COOKIE) === '1';
 }
 
 function preload(urls: string[]): Promise<void> {
@@ -39,7 +38,6 @@ export function mountAppShell(): void {
   if (!root || root.dataset.ready === '1') return;
   root.dataset.ready = '1';
 
-  const boot = root.querySelector<HTMLElement>('[data-app-boot]');
   const ageGate = root.querySelector<HTMLElement>('[data-app-age]');
   const ageBlocked = root.querySelector<HTMLElement>('[data-app-age-blocked]');
   const hub = root.querySelector<HTMLElement>('[data-app-hub]');
@@ -138,7 +136,7 @@ export function mountAppShell(): void {
 
   type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
 
-  const HUB_SURFACE_PANELS: readonly PanelId[] = ['deck', 'deck-ranks', 'deck-courts'];
+  const HUB_SURFACE_PANELS: readonly PanelId[] = ['deck', 'deck-ranks', 'deck-courts', 'online'];
 
   function syncHubSurface(): void {
     if (!hubSurface) return;
@@ -170,7 +168,6 @@ export function mountAppShell(): void {
 
   document.documentElement.classList.add('mag-app-active');
   document.body.classList.add('mag-app-body');
-  syncHubSurface();
 
   function resetPile(): void {
     const suitsStack = getSuitsStack();
@@ -440,7 +437,7 @@ export function mountAppShell(): void {
   const PILE_TAP_LIFT_MS = 340;
 
   function runPileNavigate(card: HTMLElement, run: () => void): void {
-    if (card.dataset.soon === '1') return;
+    if (card.dataset.soon === '1' || card.dataset.hubStub === '1') return;
     if (reduceMotion) {
       run();
       return;
@@ -455,6 +452,18 @@ export function mountAppShell(): void {
     Object.values(panels).forEach((panel) => {
       if (panel) panel.hidden = true;
     });
+    syncHubSurface();
+  }
+
+  function ageModalOpen(): boolean {
+    return Boolean(ageGate && !ageGate.hidden);
+  }
+
+  function showAgeGate(): void {
+    hidePanels();
+    if (hub) hub.hidden = true;
+    if (ageBlocked) ageBlocked.hidden = true;
+    if (ageGate) ageGate.hidden = false;
     syncHubSurface();
   }
 
@@ -695,6 +704,7 @@ export function mountAppShell(): void {
       return;
     }
     if (card.dataset.door) {
+      if (card.dataset.hubStub === '1') return;
       runPileNavigate(card, () => activateDoor(card));
       return;
     }
@@ -709,6 +719,10 @@ export function mountAppShell(): void {
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (ageModalOpen() || (ageBlocked && !ageBlocked.hidden)) {
+        event.preventDefault();
+        return;
+      }
       if (langMenu && !langMenu.hidden) {
         event.preventDefault();
         closeLangMenu();
@@ -759,31 +773,23 @@ export function mountAppShell(): void {
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const started = performance.now();
-  void preload(bootAssets).then(async () => {
-    const wait = Math.max(0, BOOT_MIN_MS - (performance.now() - started));
-    if (wait > 0 && !reduceMotion) await new Promise((resolve) => window.setTimeout(resolve, wait));
-    if (boot) {
-      boot.classList.add('is-done');
-      window.setTimeout(() => {
-        boot.hidden = true;
-      }, reduceMotion ? 0 : BOOT_FADE_MS);
+  if (hasAgeGate()) {
+    showHub();
+    openOnlineFromInviteLink();
+  } else {
+    showAgeGate();
+  }
+  syncHubSurface();
+
+  void preload(bootAssets);
+  if (prefetchAssets.length) {
+    const warmPanels = (): void => {
+      void preload(prefetchAssets);
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(warmPanels, { timeout: 4000 });
+    } else {
+      window.setTimeout(warmPanels, 200);
     }
-    if (hasAgeGate()) {
-      showHub();
-      openOnlineFromInviteLink();
-    } else if (ageGate) {
-      ageGate.hidden = false;
-    }
-    if (prefetchAssets.length) {
-      const warmPanels = (): void => {
-        void preload(prefetchAssets);
-      };
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(warmPanels, { timeout: 4000 });
-      } else {
-        window.setTimeout(warmPanels, 200);
-      }
-    }
-  });
+  }
 }

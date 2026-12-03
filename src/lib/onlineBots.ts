@@ -9,7 +9,7 @@ import {
   type RoomState,
 } from './onlineGame';
 import type { PlayCard, PlaySuit } from './onlineDeck';
-import { BOT_TOKEN_PREFIX } from './onlineConstants';
+import { BOT_TOKEN_PREFIX, BOT_TURN_DELAY_MS } from './onlineConstants';
 
 /** Dev/testing: auto-fill empty seats with bots when the host creates a table. */
 export const AUTO_FILL_BOTS = true;
@@ -96,6 +96,8 @@ export function runBotTurns(room: RoomState, maxSteps = 64): void {
       const seat = room.pendingSuitSeat;
       const token = room.seats[seat]?.token;
       if (!token || !isBotToken(token)) return;
+      const eligibleAt = (room.turnStartedAt ?? 0) + BOT_TURN_DELAY_MS;
+      if (Date.now() < eligibleAt) return;
       const res = chooseSuit(room, token, pickSuitForBot(room, seat));
       if (!res.ok) return;
       continue;
@@ -105,6 +107,9 @@ export function runBotTurns(room: RoomState, maxSteps = 64): void {
     if (turn === null) return;
     const token = room.seats[turn]?.token;
     if (!token || !isBotToken(token)) return;
+
+    const eligibleAt = (room.turnStartedAt ?? 0) + BOT_TURN_DELAY_MS;
+    if (Date.now() < eligibleAt) return;
 
     const top = room.discardTop;
     if (!top) return;

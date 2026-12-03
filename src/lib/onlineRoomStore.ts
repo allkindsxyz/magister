@@ -12,11 +12,15 @@ function prune(): void {
   }
 }
 
-export function createOnlineRoom(lang: string, hintsEnabled = true): RoomState {
+export function createOnlineRoom(
+  lang: string,
+  hintsEnabled = true,
+  turnTimeSec?: number,
+): RoomState {
   prune();
   let id = createRoomId();
   while (rooms.has(id)) id = createRoomId();
-  const room = newRoom(id, lang, hintsEnabled);
+  const room = newRoom(id, lang, hintsEnabled, turnTimeSec);
   rooms.set(id, room);
   return room;
 }
@@ -33,6 +37,8 @@ export function getOnlineRoom(id: string): RoomState | undefined {
     }
   }
   if (room && room.hintsEnabled === undefined) room.hintsEnabled = true;
+  if (room && room.turnTimeSec === undefined) room.turnTimeSec = 60;
+  if (room && room.turnStartedAt === undefined) room.turnStartedAt = null;
   if (room && !room.pendingMidGameJoins) room.pendingMidGameJoins = [];
   if (room && room.rematchAtTable === undefined) room.rematchAtTable = [];
   if (room && room.rematchGathering === undefined) room.rematchGathering = false;

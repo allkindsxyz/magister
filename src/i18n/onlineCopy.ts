@@ -51,6 +51,10 @@ export type OnlineCopy = {
   hints_mode_label: string;
   hints_with: string;
   hints_without: string;
+  turn_time_label: string;
+  turn_time_15: string;
+  turn_time_30: string;
+  turn_time_60: string;
   discard_zoom_open: string;
   discard_zoom_close: string;
   mid_game_join_one: string;
@@ -113,6 +117,10 @@ const ru: OnlineCopy = {
   hints_mode_label: 'Режим игры',
   hints_with: 'С подсказками',
   hints_without: 'Без подсказок',
+  turn_time_label: 'Время на ход',
+  turn_time_15: '15 с',
+  turn_time_30: '30 с',
+  turn_time_60: '60 с',
   discard_zoom_open: 'Увеличить карту в центре',
   discard_zoom_close: 'Закрыть',
   mid_game_join_one: '{name} зашёл за стол',
@@ -175,6 +183,10 @@ const en: OnlineCopy = {
   hints_mode_label: 'Game mode',
   hints_with: 'With hints',
   hints_without: 'No hints',
+  turn_time_label: 'Turn time',
+  turn_time_15: '15 s',
+  turn_time_30: '30 s',
+  turn_time_60: '60 s',
   discard_zoom_open: 'Enlarge center card',
   discard_zoom_close: 'Close',
   mid_game_join_one: '{name} joined the table',
@@ -218,6 +230,9 @@ const be: OnlineCopy = {
   start_game: 'Пачаць',
   seat_empty: 'Вольна',
   max_seats: 4,
+  new_game_hint: 'Стварыце стол і запрасіце да 3 сяброў. Ці гуляйце з ботамі.',
+  join_table: 'Увайсці за стол',
+  join_invite_hint: 'Увядзіце імя і націсніце «Увайсці за стол».',
 };
 
 const zh: OnlineCopy = {
@@ -252,6 +267,8 @@ const zh: OnlineCopy = {
   start_game: '开始',
   seat_empty: '空位',
   max_seats: 4,
+  new_game_hint: '创建牌桌，最多邀请 3 位好友，或与机器人对战。',
+  join_invite_hint: '输入名字并点击「加入牌桌」。',
 };
 
 export const onlineCopy: Record<Lang, OnlineCopy> = { ru, en, be, zh };

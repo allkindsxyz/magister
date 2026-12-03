@@ -11,9 +11,13 @@ import {
   resolveMidGameJoin,
   restartRoom,
   seatForToken,
+  applyTurnTimeouts,
+  normalizeTurnTimeSec,
   setRoomHints,
+  setRoomTurnTime,
   touchPresence,
   toClientView,
+  type RoomState,
 } from '../../../lib/onlineGame';
 import { addOneBot, runBotTurns } from '../../../lib/onlineBots';
 import {
@@ -28,6 +32,15 @@ import { getSiteUrl } from '../../../lib/site';
 export const prerender = false;
 
 const suits: PlaySuit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
+
+function tickRoom(room: RoomState): void {
+  for (let i = 0; i < 8; i += 1) {
+    const v = room.version;
+    applyTurnTimeouts(room);
+    runBotTurns(room);
+    if (room.version === v) break;
+  }
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -65,7 +78,8 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (action === 'create') {
     const lang = typeof body.lang === 'string' ? body.lang : 'ru';
     const hintsEnabled = body.hintsEnabled !== false && body.hintsEnabled !== 'false';
-    const room = createOnlineRoom(lang, hintsEnabled);
+    const turnTimeSec = normalizeTurnTimeSec(body.turnTimeSec);
+    const room = createOnlineRoom(lang, hintsEnabled, turnTimeSec);
     const token = playerToken(body) ?? crypto.randomUUID();
     const name = typeof body.name === 'string' ? body.name : 'Host';
     const join = tryJoinRoom(room.id, token, name);
@@ -93,7 +107,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     const name = typeof body.name === 'string' ? body.name : '';
     const result = tryJoinRoom(roomId, token, name);
     if (!result.ok) return json({ ok: false, error: result.error }, result.error === 'full' ? 409 : 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({
@@ -106,7 +120,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 
   if (action === 'state') {
     const token = playerToken(body);
-    runBotTurns(room);
+    tickRoom(room);
     if (token) touchPresence(room, token);
     saveRoom(room);
     return json({
@@ -133,7 +147,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!token) return json({ ok: false, error: 'no_token' }, 400);
     const result = drawCard(room, token);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({ ok: true, room: toClientView(room, token) });
@@ -146,7 +160,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!cardId) return json({ ok: false, error: 'no_card' }, 400);
     const result = playCard(room, token, cardId);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({ ok: true, needSuit: result.needSuit, room: toClientView(room, token) });
@@ -193,7 +207,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     }
     const result = addOneBot(room);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({ ok: true, room: toClientView(room, token) });
@@ -207,7 +221,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!mode) return json({ ok: false, error: 'bad_mode' }, 400);
     const result = resolveMidGameJoin(room, token, mode);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({ ok: true, room: toClientView(room, token) });
@@ -218,6 +232,17 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!token) return json({ ok: false, error: 'no_token' }, 400);
     const hintsEnabled = body.hintsEnabled !== false && body.hintsEnabled !== 'false';
     const result = setRoomHints(room, token, hintsEnabled);
+    if (!result.ok) return json({ ok: false, error: result.error }, 400);
+    touchPresence(room, token);
+    saveRoom(room);
+    return json({ ok: true, room: toClientView(room, token) });
+  }
+
+  if (action === 'setTurnTime') {
+    const token = playerToken(body);
+    if (!token) return json({ ok: false, error: 'no_token' }, 400);
+    const turnTimeSec = normalizeTurnTimeSec(body.turnTimeSec);
+    const result = setRoomTurnTime(room, token, turnTimeSec);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
     touchPresence(room, token);
     saveRoom(room);
@@ -251,7 +276,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     }
     const result = chooseSuit(room, token, suit as PlaySuit);
     if (!result.ok) return json({ ok: false, error: result.error }, 400);
-    runBotTurns(room);
+    tickRoom(room);
     touchPresence(room, token);
     saveRoom(room);
     return json({ ok: true, room: toClientView(room, token) });
@@ -266,7 +291,7 @@ export const GET: APIRoute = async ({ url }) => {
   if (!roomId) return json({ ok: false, error: 'no_room' }, 400);
   const room = getOnlineRoom(roomId);
   if (!room) return json({ ok: false, error: 'missing' }, 404);
-  runBotTurns(room);
+  tickRoom(room);
   saveRoom(room);
   return json({
     ok: true,

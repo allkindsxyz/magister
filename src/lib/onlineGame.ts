@@ -1,10 +1,12 @@
 import { ONLINE_DECK, shuffle, type PlayCard, type PlaySuit } from './onlineDeck';
 import {
   BOT_TOKEN_PREFIX,
+  DEFAULT_TURN_TIME_SEC,
   HAND_SIZE,
   MIN_PLAYERS,
   ONLINE_PRESENCE_MS,
   SEATS,
+  TURN_TIME_OPTIONS,
 } from './onlineConstants';
 
 export { HAND_SIZE, MIN_PLAYERS, SEATS } from './onlineConstants';
@@ -101,6 +103,10 @@ export type RoomState = {
   wins: number[];
   /** Highlight playable cards in hand; when false, player picks without hints. */
   hintsEnabled: boolean;
+  /** Per-turn limit in seconds (lobby setting). */
+  turnTimeSec: number;
+  /** When the current turn (or suit choice) started — for timeouts and UI. */
+  turnStartedAt: number | null;
   /** Seat indices that joined mid-hand until the table chooses an outcome. */
   pendingMidGameJoins: number[];
 };
@@ -114,7 +120,24 @@ export function createRoomId(): string {
   return out;
 }
 
-export function newRoom(id: string, lang: string, hintsEnabled = true): RoomState {
+export function normalizeTurnTimeSec(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number.parseInt(String(value), 10);
+  if ((TURN_TIME_OPTIONS as readonly number[]).includes(n)) return n;
+  return DEFAULT_TURN_TIME_SEC;
+}
+
+function markTurnStarted(room: RoomState): void {
+  if (room.phase === 'playing') {
+    room.turnStartedAt = Date.now();
+  }
+}
+
+export function newRoom(
+  id: string,
+  lang: string,
+  hintsEnabled = true,
+  turnTimeSec = DEFAULT_TURN_TIME_SEC,
+): RoomState {
   return {
     id,
     createdAt: Date.now(),
@@ -132,6 +155,8 @@ export function newRoom(id: string, lang: string, hintsEnabled = true): RoomStat
     events: [],
     wins: [0, 0, 0, 0],
     hintsEnabled,
+    turnTimeSec: normalizeTurnTimeSec(turnTimeSec),
+    turnStartedAt: null,
     pendingMidGameJoins: [],
   };
 }
@@ -142,6 +167,7 @@ function crownWinner(room: RoomState, seat: number): void {
   room.rematchGathering = false;
   room.rematchAtTable = [];
   room.pendingSuitSeat = null;
+  room.turnStartedAt = null;
   if (room.wins.length < SEATS) {
     room.wins = [...room.wins, ...Array(SEATS - room.wins.length).fill(0)];
   }
@@ -373,6 +399,7 @@ export function startGame(room: RoomState, firstTurnSeat?: number): boolean {
   room.pendingSuitSeat = null;
   room.winnerSeat = null;
   room.phase = 'playing';
+  markTurnStarted(room);
   bump(room);
   return true;
 }
@@ -444,6 +471,7 @@ function returnRoomToLobby(room: RoomState): void {
   room.phase = 'lobby';
   room.rematchGathering = false;
   room.rematchAtTable = [];
+  room.turnStartedAt = null;
   clearTableForLobby(room);
   room.winnerSeat = null;
   bump(room);
@@ -512,6 +540,47 @@ export function setRoomHints(
   return { ok: true };
 }
 
+/** Lobby only — any seated human can set turn time before the deal. */
+export function setRoomTurnTime(
+  room: RoomState,
+  token: string,
+  turnTimeSec: number,
+): { ok: boolean; error?: string } {
+  if (!isPreGameTable(room)) return { ok: false, error: 'not_lobby' };
+  const seat = seatForToken(room, token);
+  if (seat === null) return { ok: false, error: 'not_in_room' };
+  const self = room.seats[seat];
+  if (!self || isBotToken(self.token)) return { ok: false, error: 'not_in_room' };
+  room.turnTimeSec = normalizeTurnTimeSec(turnTimeSec);
+  bump(room);
+  return { ok: true };
+}
+
+/** Auto-draw (or auto-suit on joker) when the active human exceeds the turn limit. */
+export function applyTurnTimeouts(room: RoomState): void {
+  if (room.phase !== 'playing') return;
+  const limitMs = (room.turnTimeSec ?? DEFAULT_TURN_TIME_SEC) * 1000;
+  if (room.turnStartedAt == null) {
+    markTurnStarted(room);
+    return;
+  }
+  if (Date.now() - room.turnStartedAt < limitMs) return;
+
+  if (room.pendingSuitSeat !== null) {
+    const seat = room.pendingSuitSeat;
+    const token = room.seats[seat]?.token;
+    if (!token || isBotToken(token)) return;
+    chooseSuit(room, token, pickRandomSuit());
+    return;
+  }
+
+  const turn = room.turnSeat;
+  if (turn === null) return;
+  const token = room.seats[turn]?.token;
+  if (!token || isBotToken(token)) return;
+  drawCard(room, token);
+}
+
 export function isPreGameTable(room: RoomState): boolean {
   return room.phase === 'lobby' || (room.phase === 'finished' && room.rematchGathering === true);
 }
@@ -539,6 +608,7 @@ function nextTurn(room: RoomState): void {
   for (let step = 0; step < SEATS; step += 1) {
     if (room.seats[seat] && seatInCurrentHand(room, seat)) {
       room.turnSeat = seat;
+      markTurnStarted(room);
       return;
     }
     seat = (seat + 1) % SEATS;
@@ -596,6 +666,7 @@ export function playCard(
   if (card.suit === 'joker') {
     room.discardTop = { ...card, chosenSuit: null };
     room.pendingSuitSeat = seat;
+    markTurnStarted(room);
     bump(room);
     pushAction(room, 'play', seat, card.image);
     if (hand.length === 0) {
@@ -674,6 +745,10 @@ export type ClientRoomView = {
   pendingMidGameJoins: { seat: number; name: string }[];
   youWaitingNextHand: boolean;
   needsMidGameJoinChoice: boolean;
+  turnTimeSec: number;
+  turnStartedAt: number | null;
+  turnDeadlineAt: number | null;
+  serverNow: number;
 };
 
 export function toClientView(room: RoomState, token: string | null): ClientRoomView {
@@ -738,5 +813,12 @@ export function toClientView(room: RoomState, token: string | null): ClientRoomV
     pendingMidGameJoins: pending,
     youWaitingNextHand,
     needsMidGameJoinChoice,
+    turnTimeSec: normalizeTurnTimeSec(room.turnTimeSec),
+    turnStartedAt: room.turnStartedAt,
+    turnDeadlineAt:
+      room.phase === 'playing' && room.turnStartedAt != null
+        ? room.turnStartedAt + normalizeTurnTimeSec(room.turnTimeSec) * 1000
+        : null,
+    serverNow: now,
   };
 }

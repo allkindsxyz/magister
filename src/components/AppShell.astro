@@ -25,12 +25,13 @@ const shopHref = getLocalizedPath('/artifacts/deck', lang);
 const siteHref = getLocalizedPath('/', lang);
 const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LINKS[0];
 
-/** Boot waits only for hub pile; panels load in the background. */
+/** Warm critical hub assets in the background (no boot screen). */
 const bootPreload = [
   '/media/magister-logo.png',
   '/media/card-back.jpg',
   '/media/hub-aqua-splash-texture.jpg',
   '/cards/joker-1.webp',
+  '/cards/joker-2.webp',
 ].join(',');
 const prefetch = [
   '/media/hub-cards-floral-orbit-still.jpg',
@@ -66,6 +67,9 @@ type Door = {
 const deckLink = `${getLocalizedPath('/', lang)}#deck`;
 
 const hubOrder: HubDoorId[] = ['deck', 'learn', 'online', 'play', 'lore', 'buy'];
+/** Hub pile: only these doors navigate for now; the rest are visible stubs. */
+const hubNavDoorIds: HubDoorId[] = ['deck', 'online'];
+const hubNavEnabled = new Set<HubDoorId>(hubNavDoorIds);
 
 const doorDefaults: Record<
   HubDoorId,
@@ -106,7 +110,13 @@ const doorDefaults: Record<
     artH: 439,
     fit: 'cover',
   },
-  buy: { art: '/media/deck-lifestyle.jpg', artW: 1024, artH: 672, fit: 'cover' },
+  buy: {
+    art: '/media/deck-lifestyle.jpg',
+    artW: 1024,
+    artH: 672,
+    fit: 'cover',
+    pileArt: '/cards/joker-2.webp',
+  },
 };
 
 const doors: Door[] = hubOrder.map((id) => {
@@ -238,31 +248,35 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   data-shop-link={shopHref}
 >
   <div class="mag-app-hub-surface" data-hub-surface hidden aria-hidden="true"></div>
-  <div class="mag-app-boot" data-app-boot>
-    <div class="mag-app-boot__mark">
-      <MagisterLogo class="mag-app-boot__logo" level width={200} height={88} />
-    </div>
-    <p class="mag-app-boot__cue">{copy.boot_cue}</p>
-  </div>
-
-  <section class="mag-app-age" data-app-age hidden>
-    <MagisterLogo class="mag-app-age__logo" level width={168} height={74} />
-    <h1 class="mag-app-age__title">{copy.age_title}</h1>
-    <p class="mag-app-age__lead">{copy.age_body}</p>
-    <div class="mag-app-age__actions">
-      <button class="mag-app-btn mag-app-btn--accent" type="button" data-app-action="age-yes">
-        {copy.age_confirm}
-      </button>
-      <button class="mag-app-btn" type="button" data-app-action="age-no">
-        {copy.age_deny}
-      </button>
+  <section
+    class="mag-app-age"
+    data-app-age
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mag-app-age-title"
+  >
+    <div class="mag-app-age__dialog">
+      <MagisterLogo class="mag-app-age__logo" level width={168} height={74} />
+      <h1 class="mag-app-age__title" id="mag-app-age-title">{copy.age_title}</h1>
+      <p class="mag-app-age__lead">{copy.age_body}</p>
+      <div class="mag-app-age__actions">
+        <button class="mag-app-btn mag-app-btn--accent" type="button" data-app-action="age-yes">
+          {copy.age_confirm}
+        </button>
+        <button class="mag-app-btn" type="button" data-app-action="age-no">
+          {copy.age_deny}
+        </button>
+      </div>
     </div>
   </section>
 
-  <section class="mag-app-age mag-app-age--blocked" data-app-age-blocked hidden>
-    <MagisterLogo class="mag-app-age__logo" level width={168} height={74} />
-    <h1 class="mag-app-age__title">{copy.age_blocked}</h1>
-    <a class="mag-app-btn" href={siteHref}>{copy.site}</a>
+  <section class="mag-app-age mag-app-age--blocked" data-app-age-blocked hidden role="dialog" aria-modal="true">
+    <div class="mag-app-age__dialog">
+      <MagisterLogo class="mag-app-age__logo" level width={168} height={74} />
+      <h1 class="mag-app-age__title">{copy.age_blocked}</h1>
+      <a class="mag-app-btn" href={siteHref}>{copy.site}</a>
+    </div>
   </section>
 
   <div class="mag-app-hub mag-app-hub--deckpile" data-app-hub hidden>
@@ -350,17 +364,22 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                 [...doors].reverse().map((door, idx) => {
                   const rot = pileRotPattern[idx % pileRotPattern.length] ?? 0;
                   const shift = pileShiftPattern[idx % pileShiftPattern.length] ?? 0;
+                  const navEnabled = hubNavEnabled.has(door.id);
                   return (
                     <button
                       type="button"
                       class:list={[
                         'mag-app-deckpile__card',
                         door.soon && 'is-soon',
+                        !navEnabled && 'is-hub-stub',
                       ]}
                       data-door={door.id}
                       data-soon={door.soon ? '1' : undefined}
+                      data-hub-stub={navEnabled ? undefined : '1'}
+                      tabindex={navEnabled ? undefined : -1}
                       style={`--pile-i: ${idx}; --pile-rot: ${rot.toFixed(2)}deg; --pile-shift: ${shift.toFixed(1)}px`}
                       aria-label={door.title}
+                      aria-disabled={navEnabled ? undefined : 'true'}
                       aria-expanded="false"
                     >
                       <span
@@ -1015,39 +1034,48 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   <InstructionCards lang={lang} backLabel={copy.back} />
 
   <section class="mag-app-panel mag-app-panel--online" data-panel="online" hidden>
-    <header class="mag-app-panel__bar mag-app-panel__bar--online">
-      <button class="mag-app-back mag-app-back--pill" type="button" data-app-action="back">
-        <span aria-hidden="true">←</span>
-        {copy.back}
-      </button>
-      <div class="mag-app-panel__brand">
-        <MagisterLogo class="mag-app-panel__logo mag-app-panel__logo--online" level width={108} height={47} />
-      </div>
-      <div class="mag-app-online-menu" data-app-online-menu>
-        <button
-          class="mag-app-online-menu__toggle"
-          type="button"
-          data-app-online-menu-toggle
-          aria-expanded="false"
-          aria-haspopup="menu"
-          aria-label={onlineMenu.menu_open}
-        >
-          <span aria-hidden="true">⋯</span>
-        </button>
-        <div class="mag-app-online-menu__panel" data-app-online-menu-panel role="menu" hidden>
-          <button type="button" role="menuitem" data-app-online-menu-copy>
-            {onlineMenu.menu_copy}
-          </button>
-          <button type="button" role="menuitem" data-app-online-menu-bot>
-            {onlineMenu.menu_add_bot}
-          </button>
-          <button type="button" role="menuitem" data-app-online-menu-close>
-            {onlineMenu.menu_close}
+    <div class="mag-app-online-shell">
+      <header class="mag-app-deckpile__top mag-app-online-chrome">
+        <div class="mag-app-deckpile__top-start">
+          <button type="button" class="mag-app-deckpile__back-text" data-app-action="back">
+            <span aria-hidden="true">←</span>
+            {copy.back}
           </button>
         </div>
-      </div>
-    </header>
-    <OnlineTable lang={lang} backLabel={copy.back} initialRoom={null} />
+        <div class="mag-app-deckpile__top-center">
+          <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.online.title}</h1>
+        </div>
+        <div class="mag-app-deckpile__top-end">
+          <div class="mag-app-online-menu" data-app-online-menu>
+            <button
+              class="mag-app-deckpile__float mag-app-online-menu__toggle"
+              type="button"
+              data-app-online-menu-toggle
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label={onlineMenu.menu_open}
+            >
+              <span class="mag-app-deckpile__float-mark" aria-hidden="true">⋯</span>
+            </button>
+            <div class="mag-app-online-menu__panel" data-app-online-menu-panel role="menu" hidden>
+              <button type="button" role="menuitem" data-app-online-menu-create>
+                {onlineMenu.create}
+              </button>
+              <button type="button" role="menuitem" data-app-online-menu-copy>
+                {onlineMenu.menu_copy}
+              </button>
+              <button type="button" role="menuitem" data-app-online-menu-bot>
+                {onlineMenu.menu_add_bot}
+              </button>
+              <button type="button" role="menuitem" data-app-online-menu-close>
+                {onlineMenu.menu_close}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <OnlineTable lang={lang} backLabel={copy.back} initialRoom={null} />
+    </div>
   </section>
 
   <section class="mag-app-panel" data-panel="buy" hidden>
@@ -1160,61 +1188,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     display: none !important;
   }
 
-  .mag-app-boot {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    display: grid;
-    place-content: center;
-    gap: 1.5rem;
-    background: var(--app-ground);
-    transition: opacity 400ms ease, visibility 400ms ease;
-  }
-
-  .mag-app-boot.is-done {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .mag-app-boot__mark {
-    display: grid;
-    place-items: center;
-  }
-
-  .mag-app-boot__logo {
-    width: min(58vw, 12.5rem);
-    height: auto;
-    animation: mag-app-breathe 2.4s ease-in-out infinite;
-  }
-
-  @keyframes mag-app-breathe {
-    0%,
-    100% {
-      opacity: 0.72;
-      transform: rotate(calc(var(--brand-wordmark-rotate-design) * -1)) scale(0.98);
-    }
-    50% {
-      opacity: 1;
-      transform: rotate(calc(var(--brand-wordmark-rotate-design) * -1)) scale(1.02);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mag-app-boot__logo {
-      animation: none;
-      opacity: 1;
-    }
-  }
-
-  .mag-app-boot__cue {
-    text-align: center;
-    color: var(--app-dim);
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
-  }
-
-  .mag-app-age,
   .mag-app-hub,
   .mag-app-panel {
     width: min(100%, 34rem);
@@ -1251,7 +1224,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     background-color: #0b5563;
   }
 
-  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]))) {
+  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]), [data-app] [data-panel="online"]:not([hidden]))) {
     min-height: 100%;
   }
 
@@ -1268,10 +1241,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
   :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
   :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+  :global(html.mag-app-active:has([data-app] [data-panel='online']:not([hidden]))),
   :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
   :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
   :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
+  :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+  :global(body.mag-app-body:has([data-app] [data-panel='online']:not([hidden]))) {
     --hub-surface-end: #0b5563;
     background-color: var(--hub-surface-end);
     background-image:
@@ -1337,33 +1312,30 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     z-index: 1;
   }
 
-  .mag-app-boot {
-    z-index: 80;
+  :global(#main-content:has([data-app] [data-app-hub]:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck']:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='online']:not([hidden]))) {
+    background-color: transparent;
+    background-image: none;
   }
 
   @media (min-width: 721px) {
     .mag-app-hub-surface {
       background-attachment: fixed;
     }
-  }
 
-  :global(#main-content:has([data-app] [data-app-hub]:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck']:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-  :global(#main-content:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
-    background-color: transparent;
-    background-image: none;
-  }
-
-  @media (min-width: 721px) {
     :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]))),
     :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
     :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
     :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+    :global(html.mag-app-active:has([data-app] [data-panel='online']:not([hidden]))),
     :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
     :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
     :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
-    :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
+    :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+    :global(body.mag-app-body:has([data-app] [data-panel='online']:not([hidden]))) {
       background-attachment: fixed;
     }
   }
@@ -2138,6 +2110,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     --pile-lift-y: -4px;
   }
 
+  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card.is-hub-stub {
+    cursor: default;
+  }
+
   .mag-app-deckpile__card.is-expanded {
     --pile-lift-y: calc(var(--pile-step) * -0.85);
     transform: translate(
@@ -2319,6 +2295,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   @media (max-width: 720px) {
+    .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__pick {
+      min-height: 2.55rem;
+      padding-inline: 0.2rem;
+      font-size: clamp(1.05rem, 6.2vw, 1.45rem);
+    }
+
     .mag-app-ranks-lesson--catalog {
       gap: clamp(0.45rem, 1.6vh, 0.75rem);
     }
@@ -2804,11 +2786,21 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__dial {
     justify-content: center;
-    flex-wrap: wrap;
-    width: auto;
-    max-width: 100%;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: min(100%, calc(var(--pile-card-w) * 1.12));
     margin-inline: auto;
-    gap: 0.45rem;
+    gap: clamp(0.28rem, 2.2vw, 0.45rem);
+  }
+
+  .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__pick {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
+  [data-pile-stack='courts'] .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__dial {
+    flex-wrap: nowrap;
   }
 
   [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz {
@@ -3220,12 +3212,34 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-age {
-    min-height: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    background: rgba(8, 13, 24, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .mag-app-age__dialog {
+    width: min(100%, 22rem);
+    margin: 0;
+    padding: clamp(1.25rem, 4.5vw, 1.75rem) clamp(1.1rem, 4vw, 1.5rem);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 1rem;
+    align-items: center;
+    gap: 0.85rem;
     text-align: center;
+    border: 1px solid rgba(199, 163, 106, 0.38);
+    border-radius: 0.75rem;
+    background: linear-gradient(165deg, #142238 0%, #0d1524 55%, #080d18 100%);
+    box-shadow:
+      0 1.25rem 2.5rem rgba(2, 8, 18, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   }
 
   .mag-app-age__logo {
@@ -3951,6 +3965,18 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     padding: 0;
   }
 
+  .mag-app-panel--online {
+    --pile-gutter: clamp(1rem, 4.8vw, 1.55rem);
+    --deck-card-w-effective: 22.5rem;
+    --pile-title-size: clamp(0.92rem, calc(var(--deck-card-w-effective) * 0.069), 1.68rem);
+    --chrome-bar-h: max(1.85rem, calc(var(--pile-title-size) * 1.1));
+    --chrome-top-pad: clamp(0.9rem, 2.5vh, 1.35rem);
+    --card-stack-shadow: 0 -5px 10px rgba(3, 12, 28, 0.85), 0 -2px 3px rgba(2, 8, 20, 0.95),
+      0 8px 18px rgba(4, 38, 46, 0.45);
+    --card-table-shadow: 0 16px 28px rgba(6, 52, 62, 0.5);
+    --surface-shell: min(100%, 30rem);
+  }
+
   .mag-app-panel--online:not([hidden]) {
     position: fixed;
     inset: 0;
@@ -3960,121 +3986,55 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: #080d18;
+    background: transparent;
+    color: rgba(233, 225, 207, 0.94);
   }
 
   .mag-app-panel--online[hidden] {
     display: none !important;
   }
 
-  .mag-app-panel__bar--online {
-    position: relative;
-    z-index: 50;
+  .mag-app-online-shell {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding:
-      max(0.55rem, env(safe-area-inset-top))
-      max(0.75rem, env(safe-area-inset-right))
-      0.35rem
-      max(0.75rem, env(safe-area-inset-left));
-    background: rgba(8, 13, 24, 0.88);
-    backdrop-filter: blur(10px);
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
   }
 
-  .mag-app-panel__bar--online .mag-app-back {
-    position: relative;
-    z-index: 2;
+  .mag-app-panel--online .mag-app-online-chrome {
     flex: 0 0 auto;
+    background: transparent;
   }
 
-  .mag-app-panel__bar--online .mag-app-back.mag-app-back--pill {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.42rem 0.9rem;
-    font: inherit;
-    font-size: 0.82rem;
-    letter-spacing: 0.02em;
-    cursor: pointer;
+  .mag-app-panel--online .mag-app-deckpile__back-text {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
   }
 
-  .mag-app-panel__bar--online .mag-app-panel__brand {
-    position: absolute;
-    left: 50%;
-    top: max(0.55rem, env(safe-area-inset-top));
-    bottom: 0.35rem;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .mag-app-panel__logo--online {
-    display: block;
-    height: clamp(2rem, 7vw, 2.35rem);
-    width: auto;
-  }
-
-  .mag-app-back--pill {
-    border: 1px solid rgba(201, 169, 108, 0.45);
-    border-radius: 1.25rem;
-    padding: 0.42rem 0.85rem;
-    min-height: 2.35rem;
-    background: rgba(23, 35, 51, 0.92);
-    color: #e8d5ac;
-    font-size: 0.82rem;
-    letter-spacing: 0.02em;
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease;
-  }
-
-  .mag-app-back--pill:hover,
-  .mag-app-back--pill:focus-visible {
-    border-color: #ecd09b;
-    background: rgba(31, 45, 62, 0.95);
+  .mag-app-panel--online .mag-app-deckpile__back-text:hover,
+  .mag-app-panel--online .mag-app-deckpile__back-text:focus-visible {
+    color: rgba(255, 255, 255, 0.88);
   }
 
   .mag-app-panel--online .mag-app-online-menu {
     position: relative;
-    flex: 0 0 auto;
-    z-index: 2;
+    z-index: 60;
   }
 
-  .mag-app-panel__bar--online .mag-app-back.mag-app-back--pill,
-  .mag-app-panel__bar--online .mag-app-online-menu__toggle {
-    box-sizing: border-box;
-    min-height: 2.35rem;
-    border: 1px solid rgba(201, 169, 108, 0.45);
-    border-radius: 1.25rem;
-    background: rgba(23, 35, 51, 0.92);
-    color: #e8d5ac;
-    box-shadow: 0 0.35rem 0.85rem rgba(0, 0, 0, 0.25);
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease;
-  }
-
-  .mag-app-online-menu__toggle {
-    appearance: none;
-    display: inline-grid;
-    place-items: center;
-    min-width: 2.35rem;
-    padding: 0.42rem 0.65rem;
-    font-size: 1.1rem;
+  .mag-app-panel--online .mag-app-online-menu__toggle {
+    font-size: 1.15rem;
     line-height: 1;
-    cursor: pointer;
-  }
-
-  .mag-app-panel__bar--online .mag-app-online-menu__toggle:hover,
-  .mag-app-panel__bar--online .mag-app-online-menu__toggle:focus-visible {
-    border-color: #ecd09b;
-    background: rgba(31, 45, 62, 0.95);
+    letter-spacing: 0;
   }
 
   .mag-app-online-menu__panel {
@@ -4083,10 +4043,11 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     right: 0;
     min-width: 11.5rem;
     padding: 0.35rem;
-    border: 1px solid rgba(201, 169, 108, 0.35);
-    border-radius: 0.65rem;
-    background: rgba(14, 22, 36, 0.98);
-    box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: rgba(12, 29, 85, 0.97);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+    z-index: 200;
   }
 
   .mag-app-online-menu__panel[hidden] {
@@ -4100,19 +4061,21 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     margin: 0;
     padding: 0.55rem 0.75rem;
     border: 0;
-    border-radius: 0.45rem;
+    border-radius: 0.4rem;
     background: transparent;
-    color: #e8dfd0;
+    color: rgba(226, 218, 200, 0.92);
     font: inherit;
+    font-family: Manrope, system-ui, sans-serif;
     font-size: 0.82rem;
+    font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
 
   .mag-app-online-menu__panel button:hover,
   .mag-app-online-menu__panel button:focus-visible {
-    background: rgba(201, 169, 108, 0.12);
-    color: #ecd09b;
+    background: rgba(175, 215, 235, 0.12);
+    color: #e9e1cf;
   }
 
   .mag-app-panel--cards .play-games {

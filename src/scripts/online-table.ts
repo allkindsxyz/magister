@@ -5,12 +5,19 @@ import {
   onlineFullCardImage,
   type PlaySuit,
 } from '../lib/onlineDeck';
-import { HAND_SIZE, SEATS } from '../lib/onlineConstants';
+import {
+  DEFAULT_TURN_TIME_SEC,
+  HAND_SIZE,
+  SEATS,
+  TURN_TIME_OPTIONS,
+} from '../lib/onlineConstants';
 import type { ClientRoomView, RoomActionEvent } from '../lib/onlineGame';
+import { normalizeTurnTimeSec } from '../lib/onlineGame';
 
 const PLAYER_KEY = 'magister-online-player';
 const DISPLAY_NAME_KEY = 'magister-online-display-name';
 const HINTS_PREF_KEY = 'magister-online-hints';
+const TURN_TIME_PREF_KEY = 'magister-online-turn-time';
 const MOTION_SCALE = 1.5;
 
 type Suit = PlaySuit;
@@ -296,7 +303,6 @@ export function mountOnlineTable(
   const discardZoomSheet = root.querySelector<HTMLButtonElement>('[data-online-discard-zoom-sheet]');
   const turnEl = root.querySelector<HTMLElement>('[data-online-turn]');
   const handShell = root.querySelector<HTMLElement>('[data-online-hand-shell]');
-  const handFrame = root.querySelector<HTMLElement>('[data-online-hand-frame]');
   const handNameEl = root.querySelector<HTMLElement>('[data-online-hand-name]');
   const flyLayer = root.querySelector<HTMLElement>('[data-online-fly-layer]') ?? document.body;
   const endPanel = root.querySelector<HTMLElement>('[data-online-end]');
@@ -314,11 +320,11 @@ export function mountOnlineTable(
   const joinFinishBtn = root.querySelector<HTMLButtonElement>('[data-online-join-finish]');
   const endFireworks = root.querySelector<HTMLElement>('[data-online-end-fireworks]');
 
-  let playerToken = localStorage.getItem(PLAYER_KEY) ?? '';
+  let playerToken = localStorage.getItem(PLAYER_KEY)?.trim() ?? '';
   let createBusy = false;
   let joinBusy = false;
   let endRevealTimer: number | null = null;
-  if (!playerToken) {
+  if (playerToken.length < 8 || playerToken.length > 64) {
     playerToken = crypto.randomUUID();
     localStorage.setItem(PLAYER_KEY, playerToken);
   }
@@ -339,6 +345,9 @@ export function mountOnlineTable(
   let discardRenderHold = 0;
   let roomPaintBusy = false;
   let queuedRoomView: ClientRoomView | null = null;
+  let clockSkewMs = 0;
+  let turnCountdownTimer: number | null = null;
+  let turnTimeRadiosSyncSilent = false;
   let displayedCenterImage: string | null = null;
   let handPlayHintsEnabled = false;
   const CARD_BACK = ONLINE_CARD_BACK;
@@ -445,12 +454,12 @@ export function mountOnlineTable(
   }
 
   function applyRoomFromServer(room: ClientRoomView, options?: { force?: boolean }): void {
-    if (!options?.force && room.version < lastVersion) return;
+    if (room.version < lastVersion) return;
     view = room;
-    if (options?.force || room.version > lastVersion) {
-      lastVersion = room.version;
-      paint();
-    }
+    updateClockSkew(room);
+    const versionAdvanced = room.version > lastVersion;
+    if (versionAdvanced) lastVersion = room.version;
+    if (versionAdvanced || options?.force) paint();
   }
 
   function pendingOpponentEvents(room: ClientRoomView = view!): RoomActionEvent[] {
@@ -523,7 +532,39 @@ export function mountOnlineTable(
     });
   }
 
+  let tableStatusTimer: number | null = null;
+
+  function restoreTableLobbyPrompt(): void {
+    if (!view || !table || table.hidden || view.phase !== 'lobby' || view.youSeat === null) {
+      hideTablePrompt();
+      return;
+    }
+    if (view.readyToStart) hideTablePrompt();
+    else showWaitingPlayersPrompt();
+  }
+
+  function showTableStatus(text: string, temporary = true): void {
+    if (!tablePrompt || !text) return;
+    if (tableStatusTimer !== null) {
+      window.clearTimeout(tableStatusTimer);
+      tableStatusTimer = null;
+    }
+    tablePrompt.textContent = text;
+    tablePrompt.classList.remove('mag-online-table-prompt--waiting');
+    tablePrompt.hidden = false;
+    if (temporary) {
+      tableStatusTimer = window.setTimeout(() => {
+        tableStatusTimer = null;
+        restoreTableLobbyPrompt();
+      }, 2800);
+    }
+  }
+
   function setStatus(text: string): void {
+    if (text && table && !table.hidden) {
+      showTableStatus(text);
+      return;
+    }
     if (!statusEl) return;
     if (text) {
       statusEl.removeAttribute('hidden');
@@ -547,6 +588,8 @@ export function mountOnlineTable(
     lastTurnSeat = null;
     dealIntroPlayed = false;
     view = null;
+    clockSkewMs = 0;
+    stopTurnCountdownTick();
   }
 
   function seatWins(seatIdx: number): number {
@@ -624,7 +667,6 @@ export function mountOnlineTable(
       suitPicker.classList.remove('is-closing');
     }
     setHandPlayHintsEnabled(false);
-    handFrame?.classList.remove('is-active');
 
     showLobby(false);
     if (handEl) handEl.innerHTML = '';
@@ -675,8 +717,9 @@ export function mountOnlineTable(
     discardRenderHold = 0;
     displayedCenterImage = null;
     showLobby(true);
+    showCreateLobbyUi();
     if (message) setStatus(message);
-    else setStatus(opts.copy.need_players);
+    else setStatus('');
     hideEndScreen();
     if (joinAlertPanel) joinAlertPanel.hidden = true;
     table?.classList.remove('is-finished');
@@ -850,6 +893,7 @@ export function mountOnlineTable(
       window.clearInterval(pollTimer);
       pollTimer = null;
     }
+    stopTurnCountdownTick();
     pollGeneration += 1;
   }
 
@@ -898,10 +942,9 @@ export function mountOnlineTable(
   }
 
   function hidePrejoinLobby(): void {
-    pendingInviteRoom = null;
     joinBtn?.setAttribute('hidden', '');
-    createBtn?.setAttribute('hidden', '');
     lobbyCodeRow?.setAttribute('hidden', '');
+    createBtn?.removeAttribute('hidden');
   }
 
   async function enterSeatedRoom(room: ClientRoomView, invite?: string): Promise<void> {
@@ -1085,6 +1128,121 @@ export function mountOnlineTable(
     syncHintsRadiosFromView();
   }
 
+  function turnTimeIsAllowed(sec: number): sec is (typeof TURN_TIME_OPTIONS)[number] {
+    return (TURN_TIME_OPTIONS as readonly number[]).includes(sec);
+  }
+
+  function readTurnTimePreference(): number {
+    const raw = localStorage.getItem(TURN_TIME_PREF_KEY);
+    const parsed = raw ? Number.parseInt(raw, 10) : DEFAULT_TURN_TIME_SEC;
+    return turnTimeIsAllowed(parsed) ? parsed : DEFAULT_TURN_TIME_SEC;
+  }
+
+  function persistTurnTimePreference(sec: number): void {
+    localStorage.setItem(TURN_TIME_PREF_KEY, String(normalizeTurnTimeSec(sec)));
+  }
+
+  function turnTimeFieldset(): HTMLElement | null {
+    return lobbyField?.querySelector<HTMLElement>('[data-online-turn-time-mode]') ?? null;
+  }
+
+  function readTurnTimeFromUi(): number {
+    const checked = turnTimeFieldset()?.querySelector<HTMLInputElement>(
+      '[data-online-turn-time-value]:checked',
+    );
+    if (checked) return normalizeTurnTimeSec(checked.value);
+    return readTurnTimePreference();
+  }
+
+  function syncTurnTimeRadiosFromView(): void {
+    const sec = view ? normalizeTurnTimeSec(view.turnTimeSec) : readTurnTimePreference();
+    const fieldset = turnTimeFieldset();
+    if (!fieldset) return;
+    turnTimeRadiosSyncSilent = true;
+    fieldset.querySelectorAll<HTMLInputElement>('[data-online-turn-time-value]').forEach((input) => {
+      const v = Number.parseInt(input.value, 10);
+      input.checked = v === sec;
+    });
+    turnTimeRadiosSyncSilent = false;
+  }
+
+  function updateClockSkew(room: ClientRoomView): void {
+    if (room.serverNow != null && Number.isFinite(room.serverNow)) {
+      clockSkewMs = room.serverNow - Date.now();
+    }
+  }
+
+  function serverNowMs(): number {
+    return Date.now() + clockSkewMs;
+  }
+
+  function activeTurnTimerSeat(room: ClientRoomView): number | null {
+    if (room.phase !== 'playing') return null;
+    if (room.pendingSuitSeat !== null) return room.pendingSuitSeat;
+    return room.turnSeat;
+  }
+
+  function turnCountdownSec(room: ClientRoomView): number | null {
+    if (room.phase !== 'playing' || room.turnDeadlineAt == null) return null;
+    const ms = room.turnDeadlineAt - serverNowMs();
+    return Math.max(0, Math.ceil(ms / 1000) - 1);
+  }
+
+  function setNameTimerEl(nameRoot: HTMLElement | null, active: boolean, sec: number | null): void {
+    if (!nameRoot) return;
+    const timer =
+      nameRoot.querySelector<HTMLElement>('[data-seat-turn-timer]') ??
+      nameRoot.querySelector<HTMLElement>('[data-hand-turn-timer]');
+    if (!timer) return;
+    if (active && sec !== null) {
+      timer.hidden = false;
+      timer.textContent = String(sec);
+    } else {
+      timer.hidden = true;
+      timer.textContent = '';
+    }
+  }
+
+  function paintTurnCountdownTimers(): void {
+    if (!view) return;
+    const seat = activeTurnTimerSeat(view);
+    const sec = turnCountdownSec(view);
+    const show = seat !== null && sec !== null;
+
+    root
+      .querySelectorAll<HTMLElement>('[data-online-left], [data-online-center], [data-online-right]')
+      .forEach((el) => {
+        const seatRaw = el.dataset.seatIndex;
+        const seatIdx = seatRaw !== undefined ? Number.parseInt(seatRaw, 10) : NaN;
+        const nameRoot = el.querySelector<HTMLElement>('[data-seat-name]');
+        const active = show && Number.isInteger(seatIdx) && seat === seatIdx;
+        setNameTimerEl(nameRoot, active, sec);
+      });
+
+    const youSeat = view.youSeat;
+    const handActive = show && youSeat !== null && seat === youSeat;
+    setNameTimerEl(handNameEl, handActive, sec);
+  }
+
+  function stopTurnCountdownTick(): void {
+    if (turnCountdownTimer !== null) {
+      window.clearInterval(turnCountdownTimer);
+      turnCountdownTimer = null;
+    }
+    paintTurnCountdownTimers();
+  }
+
+  function ensureTurnCountdownTick(): void {
+    if (view?.phase === 'playing') {
+      paintTurnCountdownTimers();
+      if (turnCountdownTimer === null) {
+        turnCountdownTimer = window.setInterval(() => paintTurnCountdownTimers(), 250);
+      }
+      return;
+    }
+    stopTurnCountdownTick();
+  }
+
   function setHandPlayHintsEnabled(enabled: boolean): void {
     handPlayHintsEnabled = enabled;
     refreshHandPlayableState();
@@ -1206,11 +1364,8 @@ export function mountOnlineTable(
       const label = seat ? `${seat.name}: ${handCountOverride}` : '';
       syncOpponentStackCount(stack, handCountOverride, label);
     }
-    if (stack) {
-      const isTurn = view.phase === 'playing' && activeTurnSeat === seatIdx;
-      stack.classList.toggle('is-active', isTurn);
-      el.classList.toggle('is-turn-seat', isTurn);
-    }
+    stack?.classList.remove('is-active');
+    el.classList.remove('is-turn-seat');
   }
 
   function paintActiveTurn(turnSeat: number | null, updateHandHints = true): void {
@@ -1224,7 +1379,6 @@ export function mountOnlineTable(
       !view.needChooseSuit;
     const yourSuitPick = view.phase === 'playing' && turnSeat === you && view.needChooseSuit;
 
-    handFrame?.classList.toggle('is-active', yourTurn || yourSuitPick);
     if (deckBtn) {
       deckBtn.disabled = !yourTurn;
       deckBtn.classList.toggle('is-ready', yourTurn);
@@ -1247,6 +1401,7 @@ export function mountOnlineTable(
       'mag-online-table--turn-right',
       playing && seatIdxForVisualSlot('right') === turnSeat,
     );
+    paintTurnCountdownTimers();
   }
 
   function captureHandCardRects(): Map<HTMLElement, DOMRect> {
@@ -1497,9 +1652,8 @@ export function mountOnlineTable(
     lastHandKey = '';
     clearCenterDiscard();
     clearFlyLayer();
-    paintAllOpponents(null, () => 0);
+    paintAllOpponents(null, (seatIdx) => (view?.seats[seatIdx] ? 1 : 0));
     paintHandHeader();
-    handFrame?.classList.remove('is-active');
 
     const ready = view?.readyToStart ?? false;
     const filled = view?.seatedCount ?? 0;
@@ -1514,6 +1668,7 @@ export function mountOnlineTable(
     }
     if (lobbyAddBotBtn) lobbyAddBotBtn.disabled = filled >= max;
     syncHintsRadiosFromView();
+    syncTurnTimeRadiosFromView();
 
     if (ready) {
       hideTablePrompt();
@@ -2208,6 +2363,8 @@ export function mountOnlineTable(
       }
       hideTablePrompt();
       showLobby(true);
+      showInviteJoinUi(view.id);
+      fillSavedName();
       const filled = view.seatedCount;
       const max = view.maxSeats;
       setStatus(`${opts.copy.waiting} (${filled}/${max})`);
@@ -2288,6 +2445,7 @@ export function mountOnlineTable(
     }
 
     paintMidGameJoinAlert();
+    ensureTurnCountdownTick();
     } finally {
       roomPaintBusy = false;
       if (view?.phase === 'finished') paintEndScreen();
@@ -2367,7 +2525,6 @@ export function mountOnlineTable(
 
   function endYourTurnChrome(): void {
     setHandPlayHintsEnabled(false);
-    handFrame?.classList.remove('is-active');
     if (deckBtn) {
       deckBtn.classList.remove('is-active', 'is-ready');
       deckBtn.disabled = true;
@@ -2384,16 +2541,11 @@ export function mountOnlineTable(
     deckBtn.disabled = !isTurn;
     deckBtn.classList.toggle('is-ready', isTurn);
     deckBtn.classList.toggle('is-active', isTurn);
-    handFrame?.classList.toggle(
-      'is-active',
-      view.phase === 'playing' &&
-        view.youSeat !== null &&
-        (view.turnSeat === view.youSeat || view.needChooseSuit),
-    );
   }
 
   async function createRoom(): Promise<void> {
     if (createBusy) return;
+    stopPoll();
     const name = nameInput?.value?.trim() ?? '';
     if (!name) {
       setStatus(opts.copy.enter_name);
@@ -2404,7 +2556,12 @@ export function mountOnlineTable(
     try {
       localStorage.setItem(DISPLAY_NAME_KEY, name);
       setStatus('…');
-      const res = await api('create', { hintsEnabled: readHintsPreference() });
+      const turnTimeSec = readTurnTimePreference();
+      persistTurnTimePreference(turnTimeSec);
+      const res = await api('create', {
+        hintsEnabled: readHintsPreference(),
+        turnTimeSec,
+      });
       const data = (await res.json()) as {
         ok?: boolean;
         roomId?: string;
@@ -2445,7 +2602,7 @@ export function mountOnlineTable(
   function showCreateLobbyUi(): void {
     createBtn?.removeAttribute('hidden');
     joinBtn?.setAttribute('hidden', '');
-    if (lobbyHint) lobbyHint.textContent = opts.copy.join_hint;
+    if (lobbyHint) lobbyHint.setAttribute('hidden', '');
     root.querySelector<HTMLElement>('[data-online-lobby]')?.setAttribute('data-lobby-mode', 'create');
     if (lobbyIntro) lobbyIntro.textContent = opts.copy.new_game_hint;
     lobbyCodeRow?.setAttribute('hidden', '');
@@ -2456,11 +2613,15 @@ export function mountOnlineTable(
     const upper = code.toUpperCase();
     pendingInviteRoom = upper;
     roomId = upper;
-    createBtn?.setAttribute('hidden', '');
+    createBtn?.removeAttribute('hidden');
     joinBtn?.removeAttribute('hidden');
     if (joinBtn) joinBtn.disabled = false;
     root.querySelector<HTMLElement>('[data-online-lobby]')?.setAttribute('data-lobby-mode', 'invite');
-    if (lobbyIntro) lobbyIntro.textContent = opts.copy.join_invite_hint;
+    if (lobbyIntro) lobbyIntro.textContent = opts.copy.new_game_hint;
+    if (lobbyHint) {
+      lobbyHint.textContent = opts.copy.join_invite_hint;
+      lobbyHint.removeAttribute('hidden');
+    }
     lobbyCodeRow?.setAttribute('hidden', '');
     setStatus('');
     const saved = localStorage.getItem(DISPLAY_NAME_KEY);
@@ -2528,8 +2689,11 @@ export function mountOnlineTable(
     }
   }
 
-  createBtn?.addEventListener('click', () => void createRoom());
-
+  const onCreateClick = () => {
+    fillSavedName();
+    void createRoom();
+  };
+  createBtn?.addEventListener('click', onCreateClick);
   joinBtn?.addEventListener('click', () => {
     const code = inviteRoomCode();
     if (!code) {
@@ -2637,16 +2801,47 @@ export function mountOnlineTable(
     }, 2200);
   }
 
+  function canAddBotAtTable(): boolean {
+    if (!roomId || !view || view.youSeat === null) return false;
+    return view.phase === 'lobby';
+  }
+
   async function addBotToRoom(): Promise<void> {
-    if (!roomId) return;
-    const res = await api('addBot');
-    const data = (await res.json()) as { ok?: boolean; room?: ClientRoomView; error?: string };
-    if (data.room) {
-      applyRoomFromServer(data.room, { force: true });
-    } else if (data.error === 'full') {
-      setStatus(opts.copy.room_full);
-    } else {
+    if (!roomId) {
       setStatus(opts.copy.error_generic);
+      return;
+    }
+    if (!view || view.youSeat === null) {
+      await refresh();
+    }
+    if (!canAddBotAtTable()) {
+      setStatus(opts.copy.error_generic);
+      return;
+    }
+    if (lobbyAddBotBtn) lobbyAddBotBtn.disabled = true;
+    try {
+      const res = await api('addBot');
+      const data = (await res.json()) as { ok?: boolean; room?: ClientRoomView; error?: string };
+      if (data.room && data.room.version >= lastVersion) {
+        applyRoomFromServer(data.room, { force: true });
+      }
+      if (data.ok && data.room) {
+        await whenPainted();
+        paintLobbyAtTable();
+        setStatus('');
+        return;
+      }
+      if (data.error === 'full') setStatus(opts.copy.room_full);
+      else if (data.error === 'not_lobby') setStatus(opts.copy.error_generic);
+      else setStatus(opts.copy.error_generic);
+    } catch {
+      setStatus(opts.copy.error_generic);
+    } finally {
+      if (lobbyAddBotBtn && view?.phase === 'lobby') {
+        const max = view.maxSeats ?? opts.copy.max_seats;
+        const filled = view.seatedCount ?? 0;
+        lobbyAddBotBtn.disabled = filled >= max;
+      }
     }
   }
 
@@ -2687,6 +2882,12 @@ export function mountOnlineTable(
     if (!inMenu) closeTableMenu();
   });
 
+  document.querySelector('[data-app-online-menu-create]')?.addEventListener('click', () => {
+    fillSavedName();
+    void createRoom();
+    closeTableMenu();
+  });
+
   document.querySelector('[data-app-online-menu-copy]')?.addEventListener('click', () => {
     void copyInviteLink();
     closeTableMenu();
@@ -2713,14 +2914,41 @@ export function mountOnlineTable(
     })();
   });
 
+  turnTimeFieldset()?.addEventListener('change', () => {
+    if (turnTimeRadiosSyncSilent) return;
+    const sec = readTurnTimeFromUi();
+    persistTurnTimePreference(sec);
+    syncTurnTimeRadiosFromView();
+    if (!roomId || view?.phase !== 'lobby') return;
+    void (async () => {
+      const res = await api('setTurnTime', { turnTimeSec: sec });
+      const data = (await res.json()) as { ok?: boolean; room?: ClientRoomView; error?: string };
+      if (data.ok && data.room) {
+        applyRoomFromServer(data.room);
+        return;
+      }
+      syncTurnTimeRadiosFromView();
+      setStatus(opts.copy.error_generic);
+    })();
+  });
+
   if (lobbyCopyBtn) {
     lobbyCopyBtn.dataset.defaultLabel = lobbyCopyBtn.textContent?.trim() ?? opts.copy.menu_copy;
-    lobbyCopyBtn.addEventListener('click', () => {
+    lobbyCopyBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       void copyInviteFromLobbyButton(lobbyCopyBtn);
     });
   }
 
-  lobbyAddBotBtn?.addEventListener('click', () => {
+  lobbyField?.addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) return;
+    event.stopPropagation();
+  });
+
+  lobbyAddBotBtn?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     void addBotToRoom();
   });
 
@@ -3034,6 +3262,7 @@ export function mountOnlineTable(
     showLobby(true);
     showCreateLobbyUi();
     syncHintsRadiosFromView();
+    syncTurnTimeRadiosFromView();
     fillSavedName();
   })();
 

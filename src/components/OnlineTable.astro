@@ -15,15 +15,15 @@ const copy = onlineCopy[lang];
 
 <section class="mag-online" data-online-root data-lang={lang} data-site-origin={getSiteUrl()}>
   <div class="mag-online-lobby" data-online-lobby data-lobby-mode="create">
-    <p class="mag-online-lobby-intro" data-online-lobby-intro>{copy.new_game_hint}</p>
+    <p class="mag-online-lobby-intro mag-app-deck-intro__line" data-online-lobby-intro>{copy.new_game_hint}</p>
     <label class="mag-online-field">
-      <span>{copy.your_name}</span>
+      <span class="mag-online-field__label mag-app-deck-intro__line">{copy.your_name}</span>
       <input type="text" data-online-name maxlength="24" autocomplete="nickname" />
     </label>
-    <button class="btn btn-accent mag-online-create" type="button" data-online-create>
+    <button class="mag-app-btn mag-app-btn--accent mag-online-create" type="button" data-online-create>
       {copy.create}
     </button>
-    <button class="btn btn-accent mag-online-join" type="button" data-online-join hidden>
+    <button class="mag-app-btn mag-app-btn--accent mag-online-join" type="button" data-online-join hidden>
       {copy.join_table}
     </button>
     <p class="mag-online-hint" data-online-hint hidden>{copy.join_hint}</p>
@@ -32,7 +32,7 @@ const copy = onlineCopy[lang];
       <span>{copy.room_code}</span>
       <strong data-online-room-code>—</strong>
     </p>
-    <button class="btn fw-title-timed" type="button" data-online-copy hidden>
+    <button class="mag-app-btn" type="button" data-online-copy hidden>
       {copy.copy_link}
     </button>
   </div>
@@ -47,6 +47,7 @@ const copy = onlineCopy[lang];
         <p class="mag-online-seat-name" data-seat-name>
           <span class="mag-online-online-dot" data-seat-online hidden aria-hidden="true"></span>
           <span data-seat-name-text>—</span>
+          <span class="mag-online-turn-timer" data-seat-turn-timer hidden aria-hidden="true"></span>
           <button
             type="button"
             class="mag-online-bot-remove"
@@ -58,6 +59,7 @@ const copy = onlineCopy[lang];
           </button>
         </p>
         <div class="mag-online-mini-stack" data-seat-stack>
+          <span class="mag-online-opp-pile" aria-hidden="true"></span>
           <div class="mag-online-opp-hand" data-seat-cards role="img" aria-label=""></div>
         </div>
       </div>
@@ -65,6 +67,7 @@ const copy = onlineCopy[lang];
         <p class="mag-online-seat-name" data-seat-name>
           <span class="mag-online-online-dot" data-seat-online hidden aria-hidden="true"></span>
           <span data-seat-name-text>—</span>
+          <span class="mag-online-turn-timer" data-seat-turn-timer hidden aria-hidden="true"></span>
           <button
             type="button"
             class="mag-online-bot-remove"
@@ -76,6 +79,7 @@ const copy = onlineCopy[lang];
           </button>
         </p>
         <div class="mag-online-mini-stack" data-seat-stack>
+          <span class="mag-online-opp-pile" aria-hidden="true"></span>
           <div class="mag-online-opp-hand" data-seat-cards role="img" aria-label=""></div>
         </div>
       </div>
@@ -83,6 +87,7 @@ const copy = onlineCopy[lang];
         <p class="mag-online-seat-name" data-seat-name>
           <span class="mag-online-online-dot" data-seat-online hidden aria-hidden="true"></span>
           <span data-seat-name-text>—</span>
+          <span class="mag-online-turn-timer" data-seat-turn-timer hidden aria-hidden="true"></span>
           <button
             type="button"
             class="mag-online-bot-remove"
@@ -94,6 +99,7 @@ const copy = onlineCopy[lang];
           </button>
         </p>
         <div class="mag-online-mini-stack" data-seat-stack>
+          <span class="mag-online-opp-pile" aria-hidden="true"></span>
           <div class="mag-online-opp-hand" data-seat-cards role="img" aria-label=""></div>
         </div>
       </div>
@@ -109,9 +115,11 @@ const copy = onlineCopy[lang];
           aria-label={copy.discard_zoom_open}
           aria-expanded="false"
         >
+          <span class="mag-online-discard-pile" aria-hidden="true"></span>
           <div class="mag-online-discard" data-online-discard></div>
         </div>
         <div class="mag-online-lobby-field" data-online-lobby-field hidden>
+          <p class="mag-online-table-prompt" data-online-table-prompt hidden></p>
           <fieldset class="mag-online-hints-mode mag-online-hints-mode--table" data-online-hints-mode>
             <legend class="mag-online-hints-mode__label">{copy.hints_mode_label}</legend>
             <div class="mag-online-hints-segment" role="radiogroup" aria-label={copy.hints_mode_label}>
@@ -125,14 +133,31 @@ const copy = onlineCopy[lang];
               </label>
             </div>
           </fieldset>
+          <fieldset class="mag-online-hints-mode mag-online-hints-mode--table" data-online-turn-time-mode>
+            <legend class="mag-online-hints-mode__label">{copy.turn_time_label}</legend>
+            <div class="mag-online-hints-segment mag-online-hints-segment--triple" role="radiogroup" aria-label={copy.turn_time_label}>
+              <label class="mag-online-hints-segment__opt">
+                <input type="radio" name="online-turn-time-table" value="15" data-online-turn-time-value="15" />
+                <span>{copy.turn_time_15}</span>
+              </label>
+              <label class="mag-online-hints-segment__opt">
+                <input type="radio" name="online-turn-time-table" value="30" data-online-turn-time-value="30" />
+                <span>{copy.turn_time_30}</span>
+              </label>
+              <label class="mag-online-hints-segment__opt">
+                <input type="radio" name="online-turn-time-table" value="60" checked data-online-turn-time-value="60" />
+                <span>{copy.turn_time_60}</span>
+              </label>
+            </div>
+          </fieldset>
           <div class="mag-online-lobby-actions" data-online-lobby-actions>
-            <button class="btn btn-accent mag-online-lobby-field__btn" type="button" data-online-lobby-copy>
+            <button class="mag-app-btn mag-app-btn--accent mag-online-lobby-field__btn" type="button" data-online-lobby-copy>
               {copy.menu_copy}
             </button>
-            <button class="btn btn-accent mag-online-lobby-field__btn" type="button" data-online-lobby-add-bot>
+            <button class="mag-app-btn mag-app-btn--accent mag-online-lobby-field__btn" type="button" data-online-lobby-add-bot>
               {copy.menu_add_bot}
             </button>
-            <button class="btn btn-accent mag-online-lobby-field__btn" type="button" data-online-lobby-start hidden>
+            <button class="mag-app-btn mag-app-btn--accent mag-online-lobby-field__btn" type="button" data-online-lobby-start hidden>
               {copy.start_game}
             </button>
           </div>
@@ -145,7 +170,6 @@ const copy = onlineCopy[lang];
         >
           <img src="/media/card-back-600.webp" alt="" width={220} height={308} decoding="async" />
         </button>
-        <p class="mag-online-table-prompt" data-online-table-prompt hidden></p>
       </div>
     </section>
 
@@ -172,6 +196,7 @@ const copy = onlineCopy[lang];
         <p class="mag-online-hand-name" data-online-hand-name>
           <span class="mag-online-online-dot" data-hand-online hidden aria-hidden="true"></span>
           <span data-hand-name-text></span>
+          <span class="mag-online-turn-timer" data-hand-turn-timer hidden aria-hidden="true"></span>
         </p>
         <div class="mag-online-hand-frame" data-online-hand-frame>
           <div class="mag-online-hand" data-online-hand role="list"></div>
@@ -206,10 +231,10 @@ const copy = onlineCopy[lang];
         <p class="mag-online-join-alert-hint" data-online-join-alert-hint>{copy.mid_game_join_hint}</p>
         <p class="mag-online-join-alert-wait" data-online-join-alert-wait hidden></p>
         <div class="mag-online-join-alert-actions" data-online-join-alert-actions>
-          <button type="button" class="btn btn-accent" data-online-join-restart>
+          <button type="button" class="mag-app-btn mag-app-btn--accent" data-online-join-restart>
             {copy.mid_game_join_restart}
           </button>
-          <button type="button" class="btn fw-title-timed" data-online-join-finish>
+          <button type="button" class="mag-app-btn" data-online-join-finish>
             {copy.mid_game_join_wait}
           </button>
         </div>
@@ -223,10 +248,10 @@ const copy = onlineCopy[lang];
         <p class="mag-online-end-title" data-online-end-title></p>
         <p class="mag-online-end-wins" data-online-end-wins hidden></p>
         <div class="mag-online-end-actions">
-          <button type="button" class="btn btn-accent" data-online-rematch>
+          <button type="button" class="mag-app-btn mag-app-btn--accent" data-online-rematch>
             {copy.play_again}
           </button>
-          <button type="button" class="btn fw-title-timed" data-online-new-game>
+          <button type="button" class="mag-app-btn" data-online-new-game>
             {copy.new_game}
           </button>
         </div>
@@ -254,8 +279,8 @@ const copy = onlineCopy[lang];
   .mag-app-panel--online {
     display: flex;
     flex-direction: column;
-    background: #070b12;
-    color: #f2e9d8;
+    background: transparent;
+    color: rgba(233, 225, 207, 0.94);
   }
 
   .mag-app-panel--online .mag-online {
@@ -263,12 +288,19 @@ const copy = onlineCopy[lang];
     min-height: 0;
   }
 
+  .mag-app-panel--online .mag-online-card-shell {
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: #0c1d55;
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+  }
+
   .mag-online {
     display: flex;
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    font-family: Inter, 'Manrope', system-ui, sans-serif;
+    font-family: Manrope, system-ui, sans-serif;
   }
 
   .mag-online .u-sr-only {
@@ -288,16 +320,20 @@ const copy = onlineCopy[lang];
     flex-direction: column;
     align-items: center;
     gap: 0.85rem;
-    padding: max(1rem, env(safe-area-inset-top)) 1rem 1.5rem;
+    width: var(--surface-shell, min(100%, 30rem));
+    max-width: 100%;
+    margin-inline: auto;
+    padding:
+      0.35rem max(0.75rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
     text-align: center;
+    box-sizing: border-box;
   }
 
-  .mag-online-lobby-intro {
-    max-width: 18rem;
+  .mag-online-lobby-intro.mag-app-deck-intro__line {
+    max-width: 19rem;
     margin: 0 0 0.15rem;
-    color: #e8dfd0;
-    font-size: 0.95rem;
-    line-height: 1.45;
+    color: rgba(226, 218, 200, 0.92);
   }
 
   .mag-online-lobby[data-lobby-mode='create'] .mag-online-hint,
@@ -306,10 +342,19 @@ const copy = onlineCopy[lang];
     display: none !important;
   }
 
-  .mag-online-lobby[data-lobby-mode='invite'] .mag-online-hint,
   .mag-online-lobby[data-lobby-mode='invite'] .mag-online-status,
   .mag-online-lobby[data-lobby-mode='invite'] .mag-online-code {
     display: none !important;
+  }
+
+  .mag-online-lobby[data-lobby-mode='invite'] .mag-online-hint {
+    max-width: 19rem;
+    margin: 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: clamp(0.85rem, calc(var(--surface-shell, 19rem) * 0.032), 0.95rem);
+    line-height: 1.4;
+    color: rgba(200, 220, 224, 0.88);
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.35);
   }
 
   .mag-online-hints-mode {
@@ -334,9 +379,10 @@ const copy = onlineCopy[lang];
     grid-template-columns: 1fr 1fr;
     gap: 0.15rem;
     padding: 0.22rem;
-    border: 1px solid rgba(199, 163, 106, 0.45);
-    border-radius: 0.35rem;
-    background: rgba(17, 27, 43, 0.88);
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: rgba(12, 29, 85, 0.84);
+    box-shadow: var(--surface-card-lit), var(--surface-card-edge);
   }
 
   .mag-online-hints-segment__opt {
@@ -384,14 +430,33 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-hints-segment__opt input:checked + span {
-    background: rgba(201, 169, 108, 0.22);
-    color: #ecd09b;
-    box-shadow: inset 0 0 0 1px rgba(201, 169, 108, 0.45);
+    background: rgba(175, 215, 235, 0.18);
+    color: #e9e1cf;
+    box-shadow: inset 0 0 0 1px rgba(175, 215, 235, 0.42);
   }
 
   .mag-online-hints-segment__opt input:focus-visible + span {
     outline: 2px solid #ecd09b;
     outline-offset: 1px;
+  }
+
+  .mag-online-hints-segment--triple {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .mag-online-turn-timer {
+    flex: 0 0 auto;
+    min-width: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.92em;
+    font-weight: 600;
+    line-height: 1;
+    color: #9ed4a8;
+    text-shadow: 0 0 10px rgba(111, 184, 111, 0.4);
+  }
+
+  .mag-online-turn-timer[hidden] {
+    display: none !important;
   }
 
   .mag-online-lobby[hidden],
@@ -405,16 +470,38 @@ const copy = onlineCopy[lang];
     gap: 0.35rem;
     width: min(100%, 18rem);
     text-align: left;
-    font-size: 0.88rem;
+  }
+
+  .mag-online-field__label {
+    margin: 0;
+    text-align: center;
+    text-wrap: pretty;
   }
 
   .mag-online-field input {
     min-height: 2.75rem;
     padding: 0.5rem 0.65rem;
-    border: 1px solid rgba(199, 163, 106, 0.45);
-    background: #111b2b;
-    color: #f0e7d5;
-    font: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 0.55rem;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.92);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: clamp(0.9rem, calc(var(--surface-shell, 19rem) * 0.034), 1rem);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.38);
+    box-shadow: none;
+  }
+
+  .mag-online-field input::placeholder {
+    color: rgba(226, 218, 200, 0.45);
+  }
+
+  .mag-online-field input:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.45);
+    outline-offset: 2px;
+    border-color: rgba(255, 255, 255, 0.42);
   }
 
   .mag-online-hint {
@@ -444,25 +531,78 @@ const copy = onlineCopy[lang];
     min-height: 0;
     overflow: hidden;
     padding:
-      max(0.35rem, env(safe-area-inset-top))
+      0.2rem
       max(0.85rem, env(safe-area-inset-right))
       max(0.65rem, env(safe-area-inset-bottom))
       max(0.85rem, env(safe-area-inset-left));
-    background:
-      radial-gradient(ellipse at 50% 43%, rgba(44, 76, 99, 0.27), transparent 46%),
-      radial-gradient(ellipse at 50% 0%, rgba(183, 145, 83, 0.12), transparent 35%),
-      linear-gradient(180deg, #101a28 0%, #0c1521 47%, #080e18 100%);
+    background: transparent;
   }
 
-  .mag-online-table::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.17;
-    background-image: radial-gradient(#d5bc8b 0.55px, transparent 0.55px);
-    background-size: 17px 17px;
-    mask-image: linear-gradient(180deg, black, transparent 82%);
+  @media (max-width: 720px) {
+    .mag-app-panel--online .mag-online-table {
+      --online-center-w: min(19rem, 88vw);
+      --online-center-h: calc(var(--online-center-w) * 1.42);
+      --online-deck-w: clamp(3.15rem, 24vw, 4rem);
+      --online-deck-h: calc(var(--online-deck-w) * 1.42);
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 0;
+      row-gap: 0.6rem;
+      width: min(100%, var(--online-center-w));
+      max-width: var(--online-center-w);
+      margin-inline: auto;
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait)
+      .mag-online-discard-shell {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) .mag-online-deck-hit {
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: center;
+      margin-left: 0;
+      margin-top: 0.25rem;
+      transform: translateX(calc((var(--online-center-w) - var(--online-deck-w)) / 2));
+    }
+  }
+
+  @media (min-width: 721px) {
+    .mag-app-panel--online .mag-online-table {
+      --online-center-w: min(19rem, 24vw);
+      --online-center-h: calc(var(--online-center-w) * 1.42);
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) {
+      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: clamp(0.55rem, 1.1vw, 1rem);
+      row-gap: 0.55rem;
+      width: 100%;
+      max-width: min(100%, calc(var(--online-center-w) + var(--online-deck-w) + 5rem));
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait)
+      .mag-online-discard-shell {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) .mag-online-deck-hit {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: start;
+      align-self: center;
+      margin-left: 0;
+      margin-top: 0;
+      transform: none;
+    }
   }
 
   @media (min-width: 768px) {
@@ -472,8 +612,6 @@ const copy = onlineCopy[lang];
       margin-inline: auto;
       --online-card-w: clamp(4.85rem, 5.8vw, 6.15rem);
       --online-deck-w: clamp(3.45rem, 4.2vw, 4.55rem);
-      --online-center-w: calc(var(--online-card-w) * 1.85);
-      --online-center-h: calc(var(--online-card-h) * 1.85);
     }
 
     .mag-app-panel--online .mag-online-opponents {
@@ -500,10 +638,6 @@ const copy = onlineCopy[lang];
       max-width: min(100%, 44rem);
     }
 
-    .mag-app-panel--online .mag-online-table-zone::before {
-      width: 88%;
-      height: 82%;
-    }
   }
 
   .mag-online-fly-layer {
@@ -519,8 +653,9 @@ const copy = onlineCopy[lang];
     top: 0;
     width: var(--fly-w, var(--online-card-w));
     height: var(--fly-h, var(--online-card-h));
-    border-radius: var(--fly-r, 0.45rem);
-    box-shadow: 0 0.65rem 1.5rem rgba(0, 0, 0, 0.55);
+    border-radius: var(--fly-r, 0.55rem);
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
     object-fit: cover;
     transform-origin: top left;
     will-change: transform, opacity;
@@ -549,11 +684,12 @@ const copy = onlineCopy[lang];
     inset: 0;
     width: 100%;
     height: 100%;
-    border-radius: 0.4rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
     object-fit: cover;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 0.55rem 1.35rem rgba(0, 0, 0, 0.5);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-online-fly-draw__face--front {
@@ -596,11 +732,12 @@ const copy = onlineCopy[lang];
     inset: 0;
     width: 100%;
     height: 100%;
-    border-radius: 0.45rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
     object-fit: cover;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 0.65rem 1.5rem rgba(0, 0, 0, 0.55);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-online-fly-starter__face--front {
@@ -795,8 +932,35 @@ const copy = onlineCopy[lang];
       filter 0.2s ease;
   }
 
+  .mag-online-opp-pile {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 0.55rem;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(0.14rem, 0.18rem) rotate(1deg);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 48%),
+      url('/media/card-back-600.webp') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    pointer-events: none;
+  }
+
+  .mag-online-opp-pile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(-0.12rem, -0.1rem) rotate(-0.75deg);
+    background: url('/media/card-back-600.webp') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.72);
+    z-index: -1;
+  }
+
   .mag-online-opp-hand {
     position: relative;
+    z-index: 1;
     height: var(--online-deck-h);
     min-width: var(--online-deck-w);
   }
@@ -806,19 +970,10 @@ const copy = onlineCopy[lang];
     top: 0;
     width: var(--online-deck-w);
     height: var(--online-deck-h);
-    border-radius: 0.45rem;
-    border: 0;
-    background: url('/media/card-back-600.webp') center / cover no-repeat;
-    box-shadow: 0 0.28rem 0.65rem rgba(0, 0, 0, 0.4);
-  }
-
-  .mag-online-mini-stack.is-active .mag-online-opp-hand__card:last-child {
-    filter: brightness(1.06);
-  }
-
-  .mag-online-player.is-turn-seat .mag-online-seat-name {
-    color: #b8e8b8;
-    text-shadow: 0 0 12px rgba(111, 184, 111, 0.45);
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: #0c1d55 url('/media/card-back-600.webp') center / cover no-repeat;
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-online-mini-stack.is-receiving {
@@ -836,19 +991,6 @@ const copy = onlineCopy[lang];
     padding: 0.35rem 0 0.75rem;
   }
 
-  .mag-online-table-zone::before {
-    content: '';
-    position: absolute;
-    width: 90%;
-    height: 77%;
-    border-radius: 50%;
-    border: 1px solid rgba(177, 151, 104, 0.12);
-    box-shadow:
-      0 0 0 12px rgba(177, 151, 104, 0.025),
-      inset 0 0 45px rgba(34, 62, 82, 0.15);
-    pointer-events: none;
-  }
-
   .mag-online-mid {
     position: relative;
     display: grid;
@@ -863,9 +1005,14 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-discard-shell {
+    position: relative;
     grid-column: 2;
     grid-row: 1;
     justify-self: center;
+    display: grid;
+    place-items: center;
+    width: var(--online-center-w);
+    min-height: var(--online-center-h);
     transition: opacity 0.35s ease, visibility 0.35s ease;
   }
 
@@ -873,21 +1020,29 @@ const copy = onlineCopy[lang];
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
+    z-index: 0;
+  }
+
+  .mag-online-mid:has(.mag-online-lobby-field:not([hidden])) .mag-online-discard-shell,
+  .mag-online-mid:has(.mag-online-lobby-field:not([hidden])) .mag-online-deck-hit {
+    pointer-events: none !important;
+    z-index: 0;
   }
 
   .mag-online-deck-hit {
     grid-column: 3;
     grid-row: 1;
     justify-self: start;
-    margin-left: clamp(1rem, 5vw, 2.25rem);
+    align-self: center;
+    margin-left: clamp(0.55rem, 2vw, 1rem);
     appearance: none;
     position: relative;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
-    border-radius: 0.45rem;
-    box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.5);
+    border-radius: 0.55rem;
+    box-shadow: none;
     transition:
       transform 0.15s ease,
       filter 0.15s ease,
@@ -906,18 +1061,22 @@ const copy = onlineCopy[lang];
 
   .mag-online-lobby-field {
     --online-lobby-w: 18rem;
+    position: relative;
     grid-column: 2;
     grid-row: 1;
-    z-index: 4;
+    z-index: 12;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.65rem;
+    gap: 0.55rem;
     box-sizing: border-box;
     width: min(100%, var(--online-lobby-w));
     max-width: min(100%, var(--online-lobby-w));
     min-width: 0;
     justify-self: center;
+    align-self: start;
+    pointer-events: auto;
+    isolation: isolate;
   }
 
   @media (min-width: 640px) {
@@ -949,20 +1108,42 @@ const copy = onlineCopy[lang];
     color: #c7a36a;
   }
 
+  .mag-online-lobby-field .mag-online-table-prompt {
+    grid-column: unset;
+    grid-row: unset;
+    margin: 0 0 0.15rem;
+    padding: 0 0.15rem;
+    max-width: 100%;
+    pointer-events: none;
+    font-family: var(--font-display, 'Cormorant Garamond', serif);
+    font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ecd09b;
+    text-shadow: 0 0 18px rgba(236, 208, 155, 0.35);
+  }
+
+  .mag-online-lobby-field .mag-online-table-prompt[hidden] {
+    display: none !important;
+  }
+
   .mag-online-lobby-actions {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
     width: 100%;
     box-sizing: border-box;
+    pointer-events: auto;
   }
 
   .mag-online-lobby-actions[hidden] {
     display: none !important;
   }
 
-  .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent {
+  .mag-online-lobby-field .mag-online-lobby-field__btn.mag-app-btn {
     display: flex;
     width: 100%;
     max-width: 100%;
@@ -970,52 +1151,17 @@ const copy = onlineCopy[lang];
     margin: 0;
     box-sizing: border-box;
     align-self: stretch;
-    min-height: 2.75rem;
-    padding: 0.62rem 0.5rem;
-    border: 1px solid var(--online-gold);
-    border-color: var(--online-gold);
-    background: var(--online-gold);
-    color: #fdf8ef;
-    font-size: 0.74rem;
-    line-height: 1.2;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    border-radius: 0.35rem;
-    box-shadow: 0 0.35rem 0.85rem rgba(0, 0, 0, 0.28);
-    transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      color 0.15s ease;
+    border-radius: 0.55rem;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
   }
 
-  @media (min-width: 640px) {
-    .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent {
-      min-height: 2.85rem;
-      padding: 0.68rem 0.85rem;
-      font-size: 0.8rem;
-      letter-spacing: 0.03em;
-    }
-  }
-
-  .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent:hover,
-  .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent:focus-visible {
-    border-color: var(--online-gold2);
-    background: var(--online-gold2);
-    color: #111b2b;
-  }
-
-  .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent:active:not(:disabled) {
-    border-color: var(--online-gold2);
-    background: var(--online-gold2);
-    color: #111b2b;
-    transform: translateY(1px);
-    box-shadow: 0 0.2rem 0.45rem rgba(0, 0, 0, 0.22);
-  }
-
-  .mag-online-lobby-field .mag-online-lobby-field__btn.btn.btn-accent:disabled {
+  .mag-online-lobby-field .mag-online-lobby-field__btn.mag-app-btn:disabled {
     opacity: 0.72;
     cursor: default;
-    color: #fdf8ef;
   }
 
   .mag-online-bot-remove {
@@ -1049,37 +1195,22 @@ const copy = onlineCopy[lang];
     background: rgba(36, 52, 72, 0.98);
   }
 
-  .mag-online-table-prompt {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: center;
-    margin: 0;
-    max-width: min(92%, 22rem);
-    text-align: center;
-    font-size: 0.92rem;
-    color: #ecd09b;
-    text-shadow: 0 0 18px rgba(236, 208, 155, 0.35);
-    pointer-events: none;
+  .mag-online-mid--lobby-wait {
+    align-content: start;
+    align-items: start;
+    justify-items: center;
+    row-gap: 0.35rem;
   }
 
-  .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-table-prompt {
-    display: none;
+  .mag-app-panel--online .mag-online-table-zone:has(.mag-online-mid--lobby-wait) {
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 0;
+    padding-top: 0.15rem;
   }
 
-  .mag-online-mid--lobby-wait .mag-online-table-prompt {
-    display: block;
-    grid-column: 1 / -1;
-    grid-row: 1;
-    z-index: 5;
-    font-family: var(--font-display, 'Cormorant Garamond', serif);
-    font-size: clamp(1.1rem, 4.5vw, 1.45rem);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #ecd09b;
-  }
-
-  .mag-online-mid--lobby-wait .mag-online-lobby-field {
-    grid-row: 2;
+  .mag-app-panel--online .mag-online-table:has(.mag-online-mid--lobby-wait) .mag-online-opponents {
+    margin-bottom: 0.35rem;
   }
 
   .mag-online-table-prompt--waiting {
@@ -1167,19 +1298,47 @@ const copy = onlineCopy[lang];
     display: block;
     width: var(--online-deck-w);
     height: var(--online-deck-h);
-    border-radius: 0.45rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
     object-fit: cover;
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-online-discard-shell {
-    padding: 0.2rem;
-    border-radius: 0.75rem;
-    background: linear-gradient(145deg, #d9c18e, #846b42);
-    box-shadow:
-      0 1.1rem 2.4rem rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(238, 216, 170, 0.4);
-    transform: rotate(-1deg);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
     transition: opacity 0.2s ease;
+    cursor: default;
+  }
+
+  .mag-online-discard-pile {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 0.55rem;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(0.22rem, 0.28rem) rotate(1.2deg);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 45%),
+      url('/media/card-back.jpg') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.72);
+    pointer-events: none;
+  }
+
+  .mag-online-discard-pile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(-0.18rem, -0.15rem) rotate(-0.85deg);
+    background: url('/media/card-back.jpg') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.65);
+    z-index: -1;
   }
 
   .mag-online-discard-shell:not(:has(.mag-online-discard:empty)) {
@@ -1187,15 +1346,11 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-discard-shell:not(:has(.mag-online-discard:empty)):focus-visible {
-    outline: 2px solid #ecd09b;
+    outline: 2px solid rgba(175, 215, 235, 0.75);
     outline-offset: 3px;
   }
 
   .mag-online-discard-shell:has(.mag-online-discard:empty) {
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    transform: none;
     pointer-events: none;
     cursor: default;
   }
@@ -1250,10 +1405,9 @@ const copy = onlineCopy[lang];
     height: auto;
     max-width: min(94vw, 26rem);
     max-height: min(78vh, 36rem);
-    border-radius: 0.65rem;
-    box-shadow:
-      0 1.25rem 3rem rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(236, 208, 155, 0.35);
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
     object-fit: contain;
   }
 
@@ -1263,18 +1417,20 @@ const copy = onlineCopy[lang];
 
   .mag-online-discard {
     position: relative;
+    z-index: 1;
     width: var(--online-center-w);
     min-height: var(--online-center-h);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.65rem;
-    overflow: hidden;
+    border-radius: 0.55rem;
+    overflow: visible;
   }
 
   .mag-online-discard:empty {
-    min-height: 0;
-    width: 0;
+    min-height: var(--online-center-h);
+    width: var(--online-center-w);
+    pointer-events: none;
   }
 
   .mag-online-discard:not(:empty) {
@@ -1288,9 +1444,19 @@ const copy = onlineCopy[lang];
     display: block;
     width: var(--online-center-w);
     height: var(--online-center-h);
-    border-radius: 0.5rem;
+    border-radius: 0.55rem;
     object-fit: cover;
-    box-shadow: none;
+  }
+
+  .mag-online-discard .mag-online-card__face--top {
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+    background: #0c1d55;
+  }
+
+  .mag-online-discard .mag-online-card__face--under {
+    box-shadow: var(--card-stack-shadow);
   }
 
   .mag-online-discard .mag-online-card__face--under {
@@ -1355,9 +1521,10 @@ const copy = onlineCopy[lang];
     display: block;
     width: var(--online-card-w);
     height: var(--online-card-h);
-    border-radius: 0.35rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
     background: url('/media/card-back-600.webp') center / cover no-repeat;
-    box-shadow: 0 0.35rem 0.85rem rgba(0, 0, 0, 0.45);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-online-suit-picker {
@@ -1366,8 +1533,8 @@ const copy = onlineCopy[lang];
     overflow: hidden;
     padding: 0.65rem 0.5rem 0.5rem;
     text-align: center;
-    border-top: 1px solid rgba(199, 163, 106, 0.25);
-    background: rgba(8, 13, 24, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
     opacity: 1;
     transition:
       max-height calc(0.28s * var(--online-motion, 1)) ease,
@@ -1470,38 +1637,11 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-hand-frame {
-    border: 1px solid rgba(199, 163, 106, 0.38);
-    border-radius: 0.75rem;
-    padding: 0.4rem 0.45rem 0.35rem;
-    background: rgba(8, 13, 24, 0.42);
-    box-shadow: inset 0 0 0 1px rgba(255, 240, 205, 0.06);
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .mag-online-hand-frame.is-active {
-    border-color: var(--online-turn-green);
-    animation: mag-online-hand-turn-glow calc(1.4s * var(--online-motion, 1)) ease-in-out infinite;
-    box-shadow:
-      inset 0 0 0 1px rgba(111, 184, 111, 0.35),
-      0 0 0 3px rgba(111, 184, 111, 0.28),
-      0 0 1rem rgba(111, 184, 111, 0.2);
-  }
-
-  @keyframes mag-online-hand-turn-glow {
-    0%,
-    100% {
-      box-shadow:
-        inset 0 0 0 1px rgba(111, 184, 111, 0.3),
-        0 0 0 2px rgba(111, 184, 111, 0.18);
-    }
-    50% {
-      box-shadow:
-        inset 0 0 0 1px rgba(111, 184, 111, 0.45),
-        0 0 0 3px rgba(143, 212, 143, 0.35),
-        0 0 1.1rem rgba(111, 184, 111, 0.28);
-    }
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .mag-online-hand-name {
@@ -1533,14 +1673,14 @@ const copy = onlineCopy[lang];
   .mag-online-hand-card {
     appearance: none;
     flex: 0 0 auto;
-    padding: 0.2rem;
+    padding: 0;
     margin: 0;
-    border: 1px solid #bda77b;
-    border-radius: 0.5rem;
-    background: #d4c29e;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: #0c1d55;
     cursor: pointer;
     scroll-snap-align: center;
-    box-shadow: 0 0.35rem 0.75rem rgba(0, 0, 0, 0.35);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
     transition:
       transform 0.28s cubic-bezier(0.22, 0.92, 0.28, 1),
       filter 0.18s ease,
@@ -1554,15 +1694,16 @@ const copy = onlineCopy[lang];
     display: block;
     width: var(--online-card-w);
     height: var(--online-card-h);
-    border-radius: 0.35rem;
+    border-radius: calc(0.55rem - 1px);
     object-fit: cover;
     box-shadow: none;
+    background: #0c1d55;
   }
 
   .mag-online-hand-card--deal {
     perspective: 900px;
-    padding: 0.2rem;
-    background: #d4c29e;
+    padding: 0;
+    background: #0c1d55;
   }
 
   .mag-online-hand-card__flip {
@@ -1585,11 +1726,11 @@ const copy = onlineCopy[lang];
     inset: 0;
     width: 100%;
     height: 100%;
-    border-radius: 0.35rem;
+    border-radius: calc(0.55rem - 1px);
     object-fit: cover;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 0.28rem 0.65rem rgba(0, 0, 0, 0.32);
+    box-shadow: none;
   }
 
   .mag-online-hand-card__face--front {
@@ -1638,11 +1779,12 @@ const copy = onlineCopy[lang];
   .mag-online-hand-card.is-playable:not(:disabled):focus-visible {
     transform: translateY(-0.35rem);
     z-index: 2;
-    outline: 2px solid var(--online-gold2);
-    border-color: #fff0c9;
+    outline: 2px solid rgba(175, 215, 235, 0.75);
+    outline-offset: 2px;
     box-shadow:
-      0 0.55rem 1.25rem rgba(0, 0, 0, 0.5),
-      0 0 0 4px rgba(201, 169, 108, 0.15);
+      var(--card-stack-shadow),
+      0 18px 40px rgba(2, 8, 18, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.12);
   }
 
   @media (min-width: 720px) {
@@ -1673,17 +1815,19 @@ const copy = onlineCopy[lang];
     padding: 1.1rem 1rem 1rem;
     text-align: center;
     border-radius: 0.55rem;
-    border: 1px solid rgba(199, 163, 106, 0.5);
-    background: linear-gradient(180deg, rgba(28, 40, 58, 0.98), rgba(11, 17, 28, 0.96));
-    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: rgba(12, 29, 85, 0.96);
+    box-shadow: var(--surface-card-lit), var(--surface-card-edge), 0 1rem 2.25rem rgba(2, 12, 28, 0.45);
   }
 
   .mag-online-join-alert-title {
     margin: 0 0 0.45rem;
-    font-family: 'Spectral', Georgia, serif;
-    font-size: 1.2rem;
-    color: #ecd09b;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #e9e1cf;
     line-height: 1.35;
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.45);
   }
 
   .mag-online-join-alert-hint {
@@ -1782,9 +1926,9 @@ const copy = onlineCopy[lang];
     padding: 1.15rem 1rem 1rem;
     text-align: center;
     border-radius: 0.55rem;
-    border: 1px solid rgba(199, 163, 106, 0.5);
-    background: linear-gradient(180deg, rgba(28, 40, 58, 0.98), rgba(11, 17, 28, 0.96));
-    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: rgba(12, 29, 85, 0.96);
+    box-shadow: var(--surface-card-lit), var(--surface-card-edge), 0 1rem 2.25rem rgba(2, 12, 28, 0.45);
   }
 
   .mag-online-end-kicker {
@@ -1797,9 +1941,11 @@ const copy = onlineCopy[lang];
 
   .mag-online-end-title {
     margin: 0.5rem 0 1rem;
-    font-family: 'Spectral', Georgia, serif;
-    font-size: 1.35rem;
-    color: #ecd09b;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #e9e1cf;
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.45);
   }
 
   .mag-online-end-wins {
@@ -1819,64 +1965,22 @@ const copy = onlineCopy[lang];
     gap: 0.5rem;
   }
 
-  .mag-online-lobby .btn.btn-accent,
-  .mag-online-lobby .mag-online-create,
-  .mag-online-lobby .mag-online-join,
-  .mag-online-join-alert-actions .btn.btn-accent {
+  .mag-online-lobby .mag-app-btn,
+  .mag-online-join-alert-actions .mag-app-btn,
+  .mag-online-end-actions .mag-app-btn {
     width: min(100%, 18rem);
-    min-height: 2.85rem;
-    border-color: var(--online-gold);
-    background: var(--online-gold);
-    color: #fdf8ef;
-    border-radius: 0;
+    border-radius: 0.55rem;
+    font-family: Manrope, system-ui, sans-serif;
+    font-weight: 600;
   }
 
-  .mag-online-join-alert-actions .btn.btn-accent:hover,
-  .mag-online-join-alert-actions .btn.btn-accent:focus-visible {
-    border-color: var(--online-gold2);
-    background: var(--online-gold2);
-    color: #111b2b;
-  }
-
-  .mag-online-join-alert-actions .btn.fw-title-timed {
-    width: min(100%, 18rem);
-    min-height: 2.85rem;
-  }
-
-  .mag-online-end-actions .btn.btn-accent {
-    width: min(100%, 18rem);
-    min-height: 2.85rem;
-    border-color: var(--online-gold);
-    background: var(--online-gold);
-    color: #fdf8ef;
-    border-radius: 0;
-  }
-
-  .mag-online-lobby .btn.btn-accent:hover,
-  .mag-online-lobby .btn.btn-accent:focus-visible,
-  .mag-online-end-actions .btn.btn-accent:hover,
-  .mag-online-end-actions .btn.btn-accent:focus-visible {
-    border-color: var(--online-gold2);
-    background: var(--online-gold2);
-    color: #111b2b;
-  }
-
-  .mag-online-end-actions .btn.fw-title-timed {
+  .mag-online-end-actions .mag-app-btn {
     width: 100%;
-    min-height: 2.85rem;
-    border: 1px solid var(--online-gold);
-    border-radius: 0;
-    background: transparent;
-    color: var(--online-gold2);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
 
-  .mag-online-end-actions .btn.fw-title-timed:hover,
-  .mag-online-end-actions .btn.fw-title-timed:focus-visible {
-    border-color: var(--online-gold2);
-    background: rgba(201, 169, 108, 0.12);
-    color: #ecd09b;
+  .mag-online-hint,
+  .mag-online-status {
+    color: rgba(200, 220, 224, 0.88);
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.35);
   }
 </style>
