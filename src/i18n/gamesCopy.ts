@@ -105,6 +105,10 @@ export type GamesCopy = {
     result_tally: string;
     board_ready: string;
     board_need: string;
+    congrats_magister: string;
+    your_result: string;
+    your_place: string;
+    play_again: string;
     place_kicker: string;
     place_no: string;
     place_of: string;
@@ -279,6 +283,10 @@ const en: GamesCopy = {
     result_tally: '{true} of 52 · {errors} missed',
     board_ready: 'All 52 cards read true.',
     board_need: 'To reach the records, name all 52 cards within five minutes.',
+    congrats_magister: 'Congratulations — you are the Magister!',
+    your_result: 'Your result: {time}',
+    your_place: 'Your place: №{place} of {total}',
+    play_again: 'Play again',
     place_kicker: 'Place in the chronicle',
     place_no: '№{place}',
     place_of: 'of {total}',
@@ -533,6 +541,10 @@ const ru: GamesCopy = {
     result_tally: '{true} из 52 · {errors} неверно',
     board_ready: 'Все 52 карты угаданы.',
     board_need: 'Чтобы попасть в рекорды, угадайте все 52 карты за пять минут.',
+    congrats_magister: 'Поздравляем, Вы — Магистр!',
+    your_result: 'Ваш результат: {time}',
+    your_place: 'Ваше место: №{place} из {total}',
+    play_again: 'Играть снова',
     place_kicker: 'Место в летописи',
     place_no: '№{place}',
     place_of: 'из {total}',
@@ -787,6 +799,10 @@ const be: GamesCopy = {
     result_tally: '{true} з 52 · {errors} няправільна',
     board_ready: 'Усе 52 карты адгаданыя.',
     board_need: 'Каб трапіць у рэкорды, адгадайце ўсе 52 карты за пяць хвілін.',
+    congrats_magister: 'Віншуем, Вы — Магістр!',
+    your_result: 'Ваш вынік: {time}',
+    your_place: 'Ваша месца: №{place} з {total}',
+    play_again: 'Гуляць зноў',
     place_kicker: 'Месца ў летапісе',
     place_no: '№{place}',
     place_of: 'з {total}',
@@ -1040,6 +1056,10 @@ const zh: GamesCopy = {
     result_tally: '{true} / 52 · 错误 {errors}',
     board_ready: '已猜中全部 52 张。',
     board_need: '要进入排行榜，需在五分钟内猜中全部 52 张。',
+    congrats_magister: '恭喜你，你是 Magister！',
+    your_result: '你的成绩：{time}',
+    your_place: '你的名次：第{place} / 共 {total}',
+    play_again: '再玩一次',
     place_kicker: '编年中的名次',
     place_no: '第{place}',
     place_of: '共 {total}',

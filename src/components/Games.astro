@@ -420,11 +420,10 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
       </div>
 
       <div data-screen="fw-spread-intro" class="fw-spread-intro" hidden>
-        <p class="fw-spread-kicker">{copy.learn.spread_kicker}</p>
         <h3 class="fw-spread-intro-title" tabindex="-1">{copy.learn.spread_learned}</h3>
         <p class="fw-spread-intro-body">{copy.learn.spread_body}</p>
         <p class="fw-spread-best" id="fw-spread-best" hidden></p>
-        <button class="btn fw-spread-start" type="button" data-action="fw-begin">{copy.learn.spread_begin}</button>
+        <button class="btn btn-accent fw-spread-start" type="button" data-action="fw-begin">{copy.learn.spread_begin}</button>
       </div>
 
       <div data-screen="fw-spread" class="fw-board" hidden>
@@ -468,29 +467,33 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
       <div class="fw-result" id="fw-result" hidden>
         <div class="fw-result-card" role="dialog" aria-modal="true" aria-labelledby="fw-result-title">
           <h3 class="fw-result-title" id="fw-result-title" tabindex="-1"></h3>
-          <p class="fw-result-lead" id="fw-result-lead"></p>
-          <span class="fw-result-rule" aria-hidden="true"></span>
+          <p class="fw-result-lead" id="fw-result-lead" hidden></p>
           <p id="play-done-time" class="fw-result-time"></p>
-          <p class="fw-result-line" id="fw-result-line"></p>
+          <p class="fw-result-place" id="fw-place" hidden></p>
+          <p class="fw-result-line" id="fw-result-line" hidden></p>
           <p class="fw-result-note" id="play-done-note" hidden></p>
-          <div class="fw-place" id="fw-place" hidden>
-            <p class="fw-place-kicker">{copy.learn.place_kicker}</p>
-            <p class="fw-place-rank">
-              <span class="fw-place-no" id="fw-place-no"></span>
-              <span class="fw-place-of" id="fw-place-of"></span>
-            </p>
-          </div>
-          <p class="fw-chronicle" id="fw-save-ask" hidden>{copy.learn.chronicle}</p>
+          <p class="fw-chronicle" id="fw-save-ask" hidden></p>
           <form id="play-claim-form" class="fw-claim" hidden>
-            <input id="play-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder={copy.learn.name_placeholder} aria-label={copy.learn.name_label} required />
-            <button class="fw-claim-text" type="submit">{copy.learn.save_name}</button>
-            <button class="fw-claim-text" type="button" data-action="fw-dismiss-save">{copy.learn.not_now}</button>
+            <input
+              id="play-name"
+              name="name"
+              type="text"
+              maxlength="24"
+              autocomplete="nickname"
+              placeholder={copy.learn.name_placeholder}
+              aria-label={copy.learn.name_label}
+              required
+            />
+            <button class="btn btn-accent fw-claim-save" type="submit">{copy.learn.save_name}</button>
           </form>
           <p id="play-claim-note" class="fw-result-note"></p>
           <div class="fw-victory" id="fw-victory" hidden></div>
-          <button class="btn fw-result-again" type="button" id="fw-result-retry" data-action="fw-retry">{copy.learn.again_climb}</button>
-          <button class="fw-result-link" type="button" id="play-open-birth" data-action="open" data-game="birthday" hidden>{copy.learn.open_birthday}</button>
-          <button class="fw-result-link" type="button" data-action="record-open">{copy.learn.open_chronicle} →</button>
+          <button class="btn fw-result-again" type="button" id="fw-result-retry" data-action="fw-retry">
+            {copy.learn.play_again}
+          </button>
+          <button class="fw-result-link" type="button" id="play-open-birth" data-action="open" data-game="birthday" hidden>
+            {copy.learn.open_birthday}
+          </button>
         </div>
       </div>
 
@@ -768,6 +771,593 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
 
   .play-games--app .play-scrim {
     display: none !important;
+  }
+
+  /* Four Worlds timed in /app: hub fabric + deckpile chrome language. */
+  .play-games--app .play-stage.is-fw-timed {
+    --fw-chrome-title-size: clamp(0.92rem, 4.2vw, 1.35rem);
+    --fw-chrome-bar-h: max(1.85rem, calc(var(--fw-chrome-title-size) * 1.1));
+    --app-parchment: #f0e7d5;
+    --app-dim: #aaa9b5;
+    --app-gold: #c7a36a;
+    --app-gold-hot: #ecd09b;
+    --app-line: rgba(199, 163, 106, 0.28);
+    --card-radius: clamp(0.55rem, 4.6%, 0.9rem);
+    --card-stack-shadow: 0 -5px 10px rgba(3, 12, 28, 0.85), 0 -2px 3px rgba(2, 8, 20, 0.95),
+      0 8px 18px rgba(4, 38, 46, 0.45);
+    --card-table-shadow: 0 16px 28px rgba(6, 52, 62, 0.5);
+    --play-ground: transparent;
+    --play-ink: transparent;
+    --play-parchment: var(--app-parchment);
+    --play-dim: var(--app-dim);
+    --play-gold: var(--app-gold);
+    --play-gold-hot: var(--app-gold-hot);
+    --line: var(--app-line);
+    --sans: Manrope, system-ui, sans-serif;
+    --display: Inter, Manrope, system-ui, sans-serif;
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--play-parchment);
+    font-family: var(--sans);
+    padding:
+      0
+      max(0.85rem, env(safe-area-inset-right))
+      max(0.85rem, env(safe-area-inset-bottom))
+      max(0.85rem, env(safe-area-inset-left));
+  }
+
+  @media (min-width: 860px) {
+    .play-games--app .play-stage.is-fw-timed {
+      inset: 0;
+      top: 0;
+      left: 0;
+      width: auto;
+      height: auto;
+      transform: none;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-stage-bar,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-stage-bar,
+  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    padding:
+      max(0.65rem, env(safe-area-inset-top))
+      0
+      0;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-stage-name,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-stage-name,
+  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-name {
+    display: inline-flex;
+    grid-column: 2;
+    justify-self: center;
+    gap: 0;
+    min-width: 0;
+    max-width: min(100%, 18rem);
+    overflow: hidden;
+    color: #fff;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: var(--fw-chrome-title-size);
+    font-weight: 700;
+    font-style: normal;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-align: center;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 3px rgba(2, 8, 18, 0.48),
+      0 -1px 0 rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-stage-logo,
+  .play-games--app .play-stage.is-fw-timed .play-stage-name .play-stage-logo,
+  .play-games--app .play-stage.is-fw-timed .play-stage-name .magister-logo,
+  .play-games--app .play-stage.is-fw-timed .play-stage-name img {
+    display: none !important;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-stage-name > span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-nav-back,
+  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-nav-back,
+  .play-games--app .play-stage.is-fw-timed.is-title .play-record-open,
+  .play-games--app .play-stage.is-fw-timed:not(.is-title) .play-record-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    width: auto;
+    min-width: 0;
+    min-height: var(--fw-chrome-bar-h);
+    padding: 0 0.15rem;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    color: #fff !important;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-nav-back {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-record-open {
+    display: inline-flex;
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-nav-back:hover,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .play-record-open:hover,
+  .play-games--app .play-stage.is-fw-timed .play-record-open:focus-visible {
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.88) !important;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-nav-mark {
+    font-size: 1em;
+    line-height: 1;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-intro-title,
+  .play-games--app .play-stage.is-fw-timed h3.fw-spread-intro-title {
+    max-width: 14em;
+    margin: 0;
+    color: #fff;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(1.65rem, 6.2vw, 2.45rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.4);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-intro-body,
+  .play-games--app .play-stage.is-fw-timed .fw-spread-best {
+    max-width: 28rem;
+    margin-top: 1.1rem;
+    color: rgba(226, 218, 200, 0.92);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: clamp(0.95rem, 3.4vw, 1.08rem);
+    font-weight: 500;
+    line-height: 1.45;
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.38);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-best strong {
+    color: #ecd09b;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-weight: 700;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-start {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 16rem);
+    min-height: 2.85rem;
+    margin: 1.75rem auto 0;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid var(--app-gold);
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.28), rgba(20, 34, 56, 0.55));
+    color: var(--app-gold-hot);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-start:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-spread-start:focus-visible {
+    border-color: var(--app-gold-hot);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.36), rgba(20, 34, 56, 0.62));
+    color: #fff;
+  }
+
+  @media (max-width: 859px) {
+    .play-games--app .play-stage.is-fw-timed .fw-spread-start {
+      align-self: center;
+      width: min(100%, 16rem);
+    }
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-options button,
+  .play-games--app .play-stage.is-fw-timed .fw-dial button,
+  .play-games--app .play-stage.is-fw-timed .fw-court button {
+    border: 1px solid var(--app-line);
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--app-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-options button:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-options button:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .fw-dial button:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-dial button:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .fw-court button:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-court button:focus-visible {
+    border-color: var(--app-gold);
+    background: transparent;
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-options button.is-hit,
+  .play-games--app .play-stage.is-fw-timed .fw-dial button.is-hit,
+  .play-games--app .play-stage.is-fw-timed .fw-court button.is-hit {
+    border-color: var(--app-gold-hot);
+    background: rgba(199, 163, 106, 0.16);
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-portrait-card img {
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-clock,
+  .play-games--app .play-stage.is-fw-timed h3.fw-spread-clock {
+    color: #fff;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 3px rgba(2, 8, 18, 0.4);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-spread-count,
+  .play-games--app .play-stage.is-fw-timed .fw-spread-back {
+    color: rgba(226, 218, 200, 0.9);
+    font-family: Manrope, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result {
+    background: #0b5563;
+    padding-top: max(5rem, calc(env(safe-area-inset-top) + 4.2rem));
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    width: min(100%, 22rem);
+    padding: 1.15rem 1rem 1.05rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: rgba(12, 29, 85, 0.97);
+    color: var(--app-parchment);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+    text-align: center;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-title,
+  .play-games--app .play-stage.is-fw-timed h3.fw-result-title {
+    margin: 0;
+    max-width: 14em;
+    color: #fff;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(1.35rem, 5.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-lead,
+  .play-games--app .play-stage.is-fw-timed .fw-result-time,
+  .play-games--app .play-stage.is-fw-timed .fw-result-place,
+  .play-games--app .play-stage.is-fw-timed .fw-result-line,
+  .play-games--app .play-stage.is-fw-timed .fw-result-note {
+    margin: 0;
+    max-width: none;
+    color: rgba(226, 218, 200, 0.92);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-time,
+  .play-games--app .play-stage.is-fw-timed .fw-result-place {
+    color: #fff;
+    font-size: clamp(1.05rem, 3.8vw, 1.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-lead[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-result-place[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-result-line[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-result-note[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-chronicle[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-claim[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-victory[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-result-link[hidden],
+  .play-games--app .play-stage.is-fw-timed .fw-claim-text[hidden] {
+    display: none !important;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-claim {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result input {
+    width: 100%;
+    min-height: 2.85rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--app-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-style: normal;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result input::placeholder {
+    color: rgba(200, 220, 224, 0.55);
+    font-style: normal;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-claim-save,
+  .play-games--app .play-stage.is-fw-timed .fw-result-again,
+  .play-games--app .play-stage.is-fw-timed .btn.fw-claim-save,
+  .play-games--app .play-stage.is-fw-timed .btn.fw-result-again {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0;
+    min-height: 2.85rem;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--app-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-claim-save.btn-accent,
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent.fw-claim-save {
+    border-color: var(--app-gold);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.28), rgba(20, 34, 56, 0.55));
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-claim-save:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-claim-save:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent.fw-claim-save:hover,
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent.fw-claim-save:focus-visible {
+    border-color: var(--app-gold-hot);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.36), rgba(20, 34, 56, 0.62));
+    color: #fff;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .fw-result-again:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-result-again:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .btn.fw-result-again:hover,
+  .play-games--app .play-stage.is-fw-timed .btn.fw-result-again:focus-visible {
+    border-color: var(--app-gold);
+    background: transparent;
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .btn,
+  .play-games--app .play-stage.is-fw-timed .fw-result-link,
+  .play-games--app .play-stage.is-fw-timed .fw-claim-text {
+    border: 1px solid var(--app-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--app-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent {
+    border-color: var(--app-gold);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.28), rgba(20, 34, 56, 0.55));
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .btn:hover,
+  .play-games--app .play-stage.is-fw-timed .btn:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .fw-result-link:hover,
+  .play-games--app .play-stage.is-fw-timed .fw-result-link:focus-visible {
+    border-color: var(--app-gold);
+    background: transparent;
+    color: var(--app-gold-hot);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent:hover,
+  .play-games--app .play-stage.is-fw-timed .btn.btn-accent:focus-visible {
+    border-color: var(--app-gold-hot);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.36), rgba(20, 34, 56, 0.62));
+    color: #fff;
+  }
+
+  /* Records sheet — same language as hub lang / online menus. */
+  .play-games--app .play-stage.is-fw-timed .play-records-scrim {
+    background: rgba(2, 8, 18, 0.45);
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-card {
+    width: min(100%, 22rem);
+    max-height: min(100%, 32rem);
+    padding: 0.45rem;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: 0.55rem;
+    background: rgba(12, 29, 85, 0.97);
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+    text-align: left;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-close {
+    top: 0.45rem;
+    right: 0.45rem;
+    gap: 0.25rem;
+    min-height: 2rem;
+    padding: 0 0.55rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: rgba(226, 218, 200, 0.82);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-close:hover,
+  .play-games--app .play-stage.is-fw-timed .play-records-close:focus-visible {
+    background: rgba(175, 215, 235, 0.12);
+    color: #e9e1cf;
+  }
+
+  .play-games--app .play-stage.is-fw-timed h3#play-records-title {
+    margin: 0.35rem 2.6rem 0.15rem 0.55rem;
+    color: #fff;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-card > .fw-result-rule {
+    display: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed #play-records-best,
+  .play-games--app .play-stage.is-fw-timed #play-records-empty {
+    margin: 0.35rem 0.55rem 0.25rem;
+    color: rgba(200, 220, 224, 0.82);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-scroll:not(:has(table[hidden])) {
+    margin-top: 0.25rem;
+    padding: 0;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table {
+    border-collapse: separate;
+    border-spacing: 0 0.15rem;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table thead {
+    display: table-header-group;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table th {
+    padding: 0.35rem 0.65rem 0.4rem;
+    border: 0;
+    border-bottom: 0;
+    color: rgba(200, 220, 224, 0.72);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table tbody tr {
+    background: transparent;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table tbody tr:hover td {
+    background: rgba(175, 215, 235, 0.12);
+    color: #e9e1cf;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table td {
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    border-bottom: 0;
+    color: rgba(226, 218, 200, 0.92);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table tbody tr td:first-child {
+    border-radius: 0.4rem 0 0 0.4rem;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table tbody tr td:last-child {
+    border-radius: 0 0.4rem 0.4rem 0;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-records-table tr.is-fast td:last-child {
+    color: var(--app-gold-hot);
   }
 
   .poster .play-lock[hidden] {
@@ -3219,10 +3809,12 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
 
   .play-stage > [data-screen='fw-spread-intro']:not([hidden]),
   .play-stage > [data-screen='soon']:not([hidden]) {
-    align-items: flex-start;
+    align-self: center;
+    align-items: center;
     justify-content: flex-start;
     width: min(100%, 42rem);
     padding-top: clamp(0.4rem, 3vh, 2rem);
+    text-align: center;
   }
 
   .play-stage > [data-screen='soon']:not([hidden]) {
@@ -3253,17 +3845,9 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     border-radius: clamp(0.4rem, 3.2%, 0.7rem);
   }
 
-  .fw-spread-kicker {
-    margin: 0;
-    color: var(--play-gold);
-    font: 600 0.72rem/1 'Spectral', 'Noto Serif SC', Georgia, serif;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-  }
-
   .play-stage h3.fw-spread-intro-title {
-    max-width: 9.4em;
-    margin: 0.85rem 0 0;
+    max-width: 12em;
+    margin: 0;
     padding-top: 0.04em;
     color: var(--play-parchment);
     font-family: 'Newsreader', 'Iowan Old Style', 'Baskerville', Georgia, serif;
@@ -3271,6 +3855,8 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     font-weight: 400;
     letter-spacing: -0.035em;
     line-height: 1.02;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .fw-spread-intro-body,
@@ -3282,6 +3868,8 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     font-size: clamp(1.12rem, 1.7vw, 1.32rem);
     font-weight: 400;
     line-height: 1.5;
+    text-align: center;
+    text-wrap: pretty;
   }
 
   .fw-spread-best {
@@ -3296,7 +3884,7 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   .fw-spread-start {
-    align-self: flex-start;
+    align-self: center;
     width: 13.5rem;
     margin-top: 2.1rem;
     border: 0;

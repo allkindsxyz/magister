@@ -97,7 +97,6 @@ export function mountAppShell(): void {
     | 'deck-courts'
     | 'cards'
     | 'learn-classic'
-    | 'learn-timed'
     | 'play'
     | 'instructions'
     | 'online'
@@ -116,7 +115,6 @@ export function mountAppShell(): void {
     'deck-courts': root.querySelector<HTMLElement>('[data-panel="deck-courts"]'),
     cards: root.querySelector<HTMLElement>('[data-panel="cards"]'),
     'learn-classic': root.querySelector<HTMLElement>('[data-panel="learn-classic"]'),
-    'learn-timed': root.querySelector<HTMLElement>('[data-panel="learn-timed"]'),
     play: root.querySelector<HTMLElement>('[data-panel="play"]'),
     instructions: root.querySelector<HTMLElement>('[data-panel="instructions"]'),
     online: root.querySelector<HTMLElement>('[data-panel="online"]'),
@@ -126,7 +124,15 @@ export function mountAppShell(): void {
   /** Where Back returns: a panel id, or the learn pile submenu. */
   type PanelReturn = PanelId | 'learn' | null;
   let panelReturn: PanelReturn = null;
-  let deckSubmenuPending: false | 'deck' | 'learn' | 'suits' | 'ranks' | 'courts' | 'catalog' = false;
+  let deckSubmenuPending:
+    | false
+    | 'deck'
+    | 'learn'
+    | 'learn-timed'
+    | 'suits'
+    | 'ranks'
+    | 'courts'
+    | 'catalog' = false;
 
   const instructions = mountInstructionCards(root.querySelector<HTMLElement>('[data-instruction-root]'));
 
@@ -230,6 +236,12 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-courts-submenu',
@@ -250,6 +262,12 @@ export function mountAppShell(): void {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
     pileWrap.classList.remove(
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-courts-submenu',
@@ -258,6 +276,149 @@ export function mountAppShell(): void {
     pileWrap.classList.add('is-deck-submenu', 'is-learn-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
+  }
+
+  function enterLearnRulesSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    if (!pileWrap.classList.contains('is-deck-submenu')) {
+      pileWrap.classList.add('is-deck-submenu');
+    }
+    if (!pileWrap.classList.contains('is-learn-submenu')) {
+      pileWrap.classList.add('is-learn-submenu');
+    }
+    pileWrap.classList.remove(
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
+    pileWrap.classList.add('is-learn-rules-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
+  }
+
+  function enterLearnTimedSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    if (!pileWrap.classList.contains('is-deck-submenu')) {
+      pileWrap.classList.add('is-deck-submenu');
+    }
+    if (!pileWrap.classList.contains('is-learn-submenu')) {
+      pileWrap.classList.add('is-learn-submenu');
+    }
+    pileWrap.classList.remove(
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
+    pileWrap.classList.add('is-learn-timed-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
+  }
+
+  const PILE_SLIDE_MS = 680;
+
+  function exitLearnRulesSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap?.classList.contains('is-learn-rules-submenu')) return;
+    if (pileWrap.classList.contains('is-learn-rules-exit') || pileWrap.classList.contains('is-learn-rules-exit-prep')) {
+      return;
+    }
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    resetPile();
+    if (instant) {
+      pileWrap.classList.remove(
+        'is-learn-rules-submenu',
+        'is-learn-rules-exit',
+        'is-learn-rules-exit-prep',
+      );
+      pileWrap.classList.add('is-deck-submenu--instant');
+      flushDeckSubmenuMotion();
+      scheduleDeckpileStageSync();
+      return;
+    }
+    // Paint learn off-screen left first, then slide rules right / learn in.
+    pileWrap.classList.add('is-learn-rules-exit-prep');
+    scheduleDeckpileStageSync();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!pileWrap?.classList.contains('is-learn-rules-exit-prep')) return;
+        pileWrap.classList.add('is-learn-rules-exit');
+        scheduleDeckpileStageSync();
+        window.setTimeout(() => {
+          if (!pileWrap) return;
+          pileWrap.classList.remove(
+            'is-learn-rules-submenu',
+            'is-learn-rules-exit',
+            'is-learn-rules-exit-prep',
+          );
+          scheduleDeckpileStageSync();
+        }, PILE_SLIDE_MS);
+      });
+    });
+  }
+
+  function exitLearnTimedSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap?.classList.contains('is-learn-timed-submenu')) return;
+    if (pileWrap.classList.contains('is-learn-timed-exit') || pileWrap.classList.contains('is-learn-timed-exit-prep')) {
+      return;
+    }
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    resetPile();
+    if (instant) {
+      pileWrap.classList.remove(
+        'is-learn-timed-submenu',
+        'is-learn-timed-exit',
+        'is-learn-timed-exit-prep',
+      );
+      pileWrap.classList.add('is-deck-submenu--instant');
+      flushDeckSubmenuMotion();
+      scheduleDeckpileStageSync();
+      return;
+    }
+    pileWrap.classList.add('is-learn-timed-exit-prep');
+    scheduleDeckpileStageSync();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!pileWrap?.classList.contains('is-learn-timed-exit-prep')) return;
+        pileWrap.classList.add('is-learn-timed-exit');
+        scheduleDeckpileStageSync();
+        window.setTimeout(() => {
+          if (!pileWrap) return;
+          pileWrap.classList.remove(
+            'is-learn-timed-submenu',
+            'is-learn-timed-exit',
+            'is-learn-timed-exit-prep',
+          );
+          scheduleDeckpileStageSync();
+        }, PILE_SLIDE_MS);
+      });
+    });
   }
 
   function enterRanksSubmenu(options?: { instant?: boolean }): void {
@@ -389,6 +550,12 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
       'is-ranks-submenu',
       'is-courts-submenu',
       'is-catalog-submenu',
@@ -423,6 +590,12 @@ export function mountAppShell(): void {
     pileWrap.classList.remove(
       'is-deck-submenu',
       'is-learn-submenu',
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-courts-submenu',
@@ -499,6 +672,9 @@ export function mountAppShell(): void {
     } else if (submenuPending === 'catalog') {
       enterDeckSubmenu({ instant: true });
       enterCatalogSubmenu({ instant: true });
+    } else if (submenuPending === 'learn-timed') {
+      enterLearnSubmenu({ instant: true });
+      enterLearnTimedSubmenu({ instant: true });
     } else if (submenuPending === 'learn') {
       enterLearnSubmenu({ instant: true });
     } else if (submenuPending === 'deck') {
@@ -522,6 +698,8 @@ export function mountAppShell(): void {
       deckSubmenuPending = 'catalog';
     } else if (pileWrap?.classList.contains('is-suits-submenu')) {
       deckSubmenuPending = 'suits';
+    } else if (pileWrap?.classList.contains('is-learn-timed-submenu')) {
+      deckSubmenuPending = 'learn-timed';
     } else if (pileWrap?.classList.contains('is-learn-submenu')) {
       deckSubmenuPending = 'learn';
     } else if (pileWrap?.classList.contains('is-deck-submenu')) {
@@ -598,8 +776,7 @@ export function mountAppShell(): void {
     if (!item) return;
     trackEvent('learn_card', { card: item });
     if (item === 'rules') {
-      instructions.showAt(3);
-      showPanel('instructions', 'learn');
+      enterLearnRulesSubmenu();
       return;
     }
     if (item === 'classic') {
@@ -607,7 +784,7 @@ export function mountAppShell(): void {
       return;
     }
     if (item === 'timed') {
-      showPanel('learn-timed', 'learn');
+      enterLearnTimedSubmenu();
     }
   }
 
@@ -693,6 +870,10 @@ export function mountAppShell(): void {
         exitCatalogSubmenu();
       } else if (pileWrap?.classList.contains('is-suits-submenu')) {
         exitSuitsSubmenu();
+      } else if (pileWrap?.classList.contains('is-learn-rules-submenu')) {
+        exitLearnRulesSubmenu();
+      } else if (pileWrap?.classList.contains('is-learn-timed-submenu')) {
+        exitLearnTimedSubmenu();
       } else {
         exitDeckSubmenu();
       }
@@ -758,6 +939,16 @@ export function mountAppShell(): void {
       runPileNavigate(card, () => activateDeckItem(card));
       return;
     }
+    if (card.dataset.learnTimedPlay !== undefined) {
+      runPileNavigate(card, () => {
+        trackEvent('learn_card', { card: 'timed_play' });
+        openGame('fw-timed');
+      });
+      return;
+    }
+    if (card.dataset.learnTimedRules !== undefined) {
+      return;
+    }
     if (card.dataset.learnItem) {
       runPileNavigate(card, () => activateLearnItem(card));
     }
@@ -796,6 +987,16 @@ export function mountAppShell(): void {
       if (pileWrap?.classList.contains('is-suits-submenu') && hub && !hub.hidden) {
         event.preventDefault();
         exitSuitsSubmenu();
+        return;
+      }
+      if (pileWrap?.classList.contains('is-learn-rules-submenu') && hub && !hub.hidden) {
+        event.preventDefault();
+        exitLearnRulesSubmenu();
+        return;
+      }
+      if (pileWrap?.classList.contains('is-learn-timed-submenu') && hub && !hub.hidden) {
+        event.preventDefault();
+        exitLearnTimedSubmenu();
         return;
       }
       if (pileWrap?.classList.contains('is-deck-submenu') && hub && !hub.hidden) {

@@ -153,11 +153,13 @@ export function mountPlayGames(): void {
   const stage = must(root, '#play-stage');
   const scrim = must(root, '.play-scrim');
   const live = must(root, '#play-live');
+  let timedDoorEntry = false;
   const recordBtn = must<HTMLButtonElement>(root, '.play-record-open');
   const backBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-back');
   const closeBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-close');
   const backMark = must(backBtn, '.play-nav-mark');
   const backLabel = must(backBtn, '.play-nav-label');
+  const stageLogo = root.querySelector<HTMLElement>('.play-stage-bar .play-stage-logo');
   const recordSheet = must(root, '#play-record');
   const recordsTable = must(root, '#play-records-table');
   const recordsList = must(root, '#play-records-list');
@@ -256,8 +258,6 @@ export function mountPlayGames(): void {
   const resultLead = must(root, '#fw-result-lead');
   const resultLine = must(root, '#fw-result-line');
   const placeEl = must(root, '#fw-place');
-  const placeNo = must(root, '#fw-place-no');
-  const placeOf = must(root, '#fw-place-of');
   const retryBtn = must<HTMLButtonElement>(root, '#fw-result-retry');
   const doneTitle = must(root, '#fw-result-title');
   const saveAsk = must(root, '#fw-save-ask');
@@ -517,6 +517,9 @@ export function mountPlayGames(): void {
   }
 
   function gameTitle(): string {
+    if (timedDoorEntry || screen === 'fw-spread' || screen === 'fw-spread-intro') {
+      return copy.menu.lore_title;
+    }
     const pressed = root?.querySelector<HTMLElement>('.play-menu [aria-pressed="true"]');
     const game = pressed?.dataset.game;
     if (game === 'birthday') return copy.menu.birthday_title;
@@ -599,9 +602,15 @@ export function mountPlayGames(): void {
     const loreMeet = next === 'lore-meet';
     const board = next === 'fw-count' || next === 'fw-count-court' || next === 'fw-trial' || next === 'fw-spread';
     const cover = titleScreen || soonScreen || worldsScreen || suitScreen || meetScreen || loreMeet || board;
+    const timedChrome =
+      timedDoorEntry || next === 'fw-spread' || next === 'fw-spread-intro';
     stage.classList.toggle('is-title', titleScreen);
     stage.classList.toggle('is-cover', cover);
-    recordBtn.hidden = !next.startsWith('fw-') || (cover && !titleScreen);
+    stage.classList.toggle('is-fw-timed', timedChrome);
+    if (stageLogo) stageLogo.hidden = timedChrome;
+    recordBtn.hidden = timedChrome
+      ? false
+      : !next.startsWith('fw-') || (cover && !titleScreen);
     backBtn.hidden = soonScreen;
     closeBtn.hidden = !cover || titleScreen;
     if (worldsScreen) backBtn.dataset.action = 'fw-back';
@@ -613,7 +622,7 @@ export function mountPlayGames(): void {
     else if (next === 'fw-trial' && trial === 'court') backBtn.dataset.action = 'fw-count-court';
     else if (next === 'fw-trial' && trial === 'card') backBtn.dataset.action = 'fw-trial-court';
     else if (next === 'fw-trial') backBtn.dataset.action = 'fw-count';
-    else if (next === 'fw-spread-intro') backBtn.dataset.action = 'fw-back';
+    else if (next === 'fw-spread-intro') backBtn.dataset.action = timedDoorEntry ? 'close' : 'fw-back';
     else if (next === 'fw-spread') {
       backBtn.dataset.action = 'goto';
       backBtn.dataset.goto = 'fw-spread-intro';
@@ -655,9 +664,11 @@ export function mountPlayGames(): void {
     hideLoreOverlay();
     window.clearTimeout(igniteTimer);
     enterToken += 1;
+    timedDoorEntry = false;
     const finish = (): void => {
       screen = '';
-      stage.classList.remove('is-leaving');
+      stage.classList.remove('is-leaving', 'is-fw-timed');
+      if (stageLogo) stageLogo.hidden = false;
       stage.hidden = true;
       scrim.hidden = true;
       recordSheet.hidden = true;
@@ -716,7 +727,14 @@ export function mountPlayGames(): void {
 
   function openGame(game: string): void {
     hidePlayMenu();
+    if (game === 'fw-timed') {
+      timedDoorEntry = true;
+      setPressed('learn');
+      show('fw-spread-intro');
+      return;
+    }
     if (game === 'learn') {
+      timedDoorEntry = false;
       setPressed('learn');
       show('fw-threshold');
       return;
@@ -1590,16 +1608,19 @@ export function mountPlayGames(): void {
     const inTime = laid && clientMs < FIVE_MS;
     const onBoard = sortIndex >= BOARD_GATE && clientMs <= FIVE_MS;
     hideLoupe();
-    doneTitle.textContent = onBoard ? copy.learn.result_done : copy.learn.time_up;
-    resultLead.textContent = onBoard ? (inTime ? copy.learn.result_true : copy.learn.board_ready) : copy.learn.board_need;
-    resultLine.textContent = fill(copy.learn.result_tally, { true: sortIndex, errors: spreadMisses });
+    doneTitle.textContent = onBoard ? copy.learn.congrats_magister : copy.learn.time_up;
+    resultLead.hidden = onBoard;
+    resultLead.textContent = onBoard ? '' : copy.learn.board_need;
+    resultLine.hidden = true;
+    resultLine.textContent = '';
     doneTime.hidden = false;
-    doneTime.textContent = formatResultTime(clientMs);
+    doneTime.textContent = fill(copy.learn.your_result, { time: formatResultTime(clientMs) });
     doneNote.hidden = true;
     doneNote.textContent = '';
     placeEl.hidden = true;
-    openBirthBtn.hidden = !inTime;
-    retryBtn.textContent = onBoard ? copy.learn.again_climb : copy.learn.try_again;
+    placeEl.textContent = '';
+    openBirthBtn.hidden = true;
+    retryBtn.textContent = copy.learn.play_again;
     saveAsk.hidden = true;
     claimForm.hidden = true;
     claimNote.textContent = '';
@@ -1636,13 +1657,13 @@ export function mountPlayGames(): void {
     const place = (result as { place?: unknown } | null)?.place;
     const total = (result as { total?: unknown } | null)?.total;
     if (typeof place === 'number' && typeof total === 'number') {
-      placeNo.textContent = fill(copy.learn.place_no, { place });
-      placeOf.textContent = fill(copy.learn.place_of, { total });
+      placeEl.textContent = fill(copy.learn.your_place, { place, total });
       placeEl.hidden = false;
     }
-    saveAsk.hidden = false;
+    saveAsk.hidden = true;
     claimForm.hidden = false;
     claimNote.textContent = '';
+    nameInput.focus({ preventScroll: true });
   }
 
   async function submitClaim(): Promise<void> {
@@ -1919,10 +1940,7 @@ export function mountPlayGames(): void {
     else if (action === 'fw-spread-suit') onSpreadSuit((el.dataset.suit as Suit) || 'hearts');
     else if (action === 'fw-resuit') showSpreadSuits();
     else if (action === 'fw-retry') beginSpread();
-    else if (action === 'fw-dismiss-save') {
-      claimForm.hidden = true;
-      saveAsk.hidden = true;
-    } else if (action === 'lore-enter') enterLore(Number(el.dataset.level ?? '0'));
+    else if (action === 'lore-enter') enterLore(Number(el.dataset.level ?? '0'));
     else if (action === 'lore-resume') resumeLore();
     else if (action === 'lore-back') show('lore-threshold');
     else if (action === 'lore-who') answerLore(el.dataset.id ?? '');

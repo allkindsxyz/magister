@@ -26,6 +26,23 @@ export type LearnMenuItemCopy = {
 
 export type LearnMenuCopy = Record<LearnMenuItemId, LearnMenuItemCopy>;
 
+export type LearnRulesCopy = {
+  kicker: string;
+  players: string;
+  goal: string;
+  steps: string[];
+  win: string;
+};
+
+export type LearnTimedCopy = {
+  kicker: string;
+  players: string;
+  steps: string[];
+  win: string;
+  play_title: string;
+  play_blurb: string;
+};
+
 export type SuitWorldId = 'hearts' | 'diamonds' | 'clubs' | 'spades';
 
 export type SuitWorldCopy = {
@@ -145,6 +162,8 @@ export type AppCopy = {
   hub_doors: Record<HubDoorId, HubDoorCopy>;
   deck_menu: DeckMenuCopy;
   learn_menu: LearnMenuCopy;
+  learn_rules: LearnRulesCopy;
+  learn_timed: LearnTimedCopy;
   learn_stub_body: string;
   deck_topics: DeckTopicsCopy;
   deck_topics_ranks_title: string;
@@ -356,8 +375,32 @@ const en: AppCopy = {
     },
     timed: {
       title: 'Four Worlds',
-      blurb: 'Guess suits and ranks against the clock.',
+      blurb: 'Solve the whole deck in 5 minutes.',
     },
+  },
+  learn_rules: {
+    kicker: 'MAGISTER',
+    players: '2–6 players',
+    goal: 'Goal — be the first to empty your hand',
+    steps: [
+      'Deal 8 cards to each player. Turn one card from the deck face up in the centre.',
+      'A player discards a card of the same suit or rank as the open card (a joker matches any suit and can set a new suit).',
+      'If you have no matching card, draw one from the deck. Play passes to the next player.',
+      'If the deck runs out, reshuffle the discard pile into a new deck, leaving the top card on the table.',
+    ],
+    win: 'The first player to get rid of all cards becomes the Magister!',
+  },
+  learn_timed: {
+    kicker: 'Four Worlds solitaire',
+    players: '1 player',
+    steps: [
+      'Shuffle the deck.',
+      'Drawing one card at a time, sort every card into the four suits.',
+      'Lay out each suit by rank from 2 to Ace.',
+    ],
+    win: 'If you finish within 5 minutes — you are the Magister!',
+    play_title: 'Play Four Worlds online',
+    play_blurb: 'Solve the whole deck in 5 minutes.',
   },
   learn_stub_body: 'Copy for this card comes next.',
   lang_label: 'Language',
@@ -565,8 +608,32 @@ const ru: AppCopy = {
     },
     timed: {
       title: 'Четыре мира',
-      blurb: 'Угадывание мастей и рангов на время.',
+      blurb: 'Разгадай всю колоду за 5 минут.',
     },
+  },
+  learn_rules: {
+    kicker: 'ИГРА «МАГИСТР»',
+    players: '2–6 игроков',
+    goal: 'Цель — первым сбросить все карты',
+    steps: [
+      'Раздайте каждому по 8 карт. Одну карту из колоды откройте в центре стола.',
+      'Игрок сбрасывает карту той же масти или ранга, что и открытая карта (джокер подходит к любой масти и может задать новую масть).',
+      'Если подходящей карты нет — возьмите одну карту из колоды. Ход переходит к следующему игроку.',
+      'Если колода закончилась — перетасуйте сброс, оставив верхнюю карту на столе.',
+    ],
+    win: 'Первый игрок, избавившийся от всех карт, становится Магистром!',
+  },
+  learn_timed: {
+    kicker: 'Пасьянс «Четыре мира»',
+    players: '1 игрок',
+    steps: [
+      'Перетасуйте колоду.',
+      'Вытягивая по одной карте, разделите все карты на 4 масти.',
+      'Разложите карты по номиналу от 2 до туза в каждой масти.',
+    ],
+    win: 'Если вы уложились в 5 минут — вы Магистр!',
+    play_title: 'Играть в Четыре мира онлайн',
+    play_blurb: 'Разгадай всю колоду за 5 минут.',
   },
   learn_stub_body: 'Текст этой карты добавим следующим шагом.',
   lang_label: 'Язык',
@@ -771,8 +838,32 @@ const be: AppCopy = {
     },
     timed: {
       title: 'Чатыры светы',
-      blurb: 'Адгадванне масцей і рангаў на час.',
+      blurb: 'Разгадай усю калоду за 5 хвілін.',
     },
+  },
+  learn_rules: {
+    kicker: 'ГУЛЯ «МАГІСТР»',
+    players: '2–6 гульцоў',
+    goal: 'Мэта — першым скінуць усе карты',
+    steps: [
+      'Раздайце кожнаму па 8 карт. Адну карту з калоды адкрыйце ў цэнтры стала.',
+      'Гулец скідае карту той жа масці або рангу, што і адкрытая карта (джокер падыходзіць да любой масці і можа задаць новую масць).',
+      'Калі падыходнай карты няма — возьмеце адну карту з калоды. Ход пераходзіць да наступнага гульца.',
+      'Калі калода скончылася — ператасуйце скід, пакінуўшы верхнюю карту на стале.',
+    ],
+    win: 'Першы гулец, які пазбавіўся ўсіх карт, становіцца Магістрам!',
+  },
+  learn_timed: {
+    kicker: 'Пасьянс «Чатыры светы»',
+    players: '1 гулец',
+    steps: [
+      'Ператасуйце калоду.',
+      'Выцягваючы па адной карце, падзеліце ўсе карты на 4 масці.',
+      'Разлажыце карты па намінале ад 2 да туза ў кожнай масці.',
+    ],
+    win: 'Калі ўклаліся ў 5 хвілін — вы Магістр!',
+    play_title: 'Гуляць у Чатыры светы анлайн',
+    play_blurb: 'Разгадай усю калоду за 5 хвілін.',
   },
   learn_stub_body: 'Тэкст гэтай карты дададзім наступным крокам.',
   lang_label: 'Мова',
@@ -969,8 +1060,32 @@ const zh: AppCopy = {
     },
     timed: {
       title: '四世界',
-      blurb: '限时猜花色与点数。',
+      blurb: '5 分钟内解开整副牌。',
     },
+  },
+  learn_rules: {
+    kicker: 'MAGISTER',
+    players: '2–6 人',
+    goal: '目标——最先清空手牌',
+    steps: [
+      '每人发 8 张牌。从牌堆翻开一张放到桌面中央。',
+      '出与明牌同花色或同点数的牌（王牌可配任意花色，并指定新花色）。',
+      '若没有合适的牌——从牌堆摸一张。轮到下一位玩家。',
+      '牌堆用尽后——洗弃牌堆成新牌堆，桌面顶牌保留。',
+    ],
+    win: '最先出完所有牌的玩家成为 Magister！',
+  },
+  learn_timed: {
+    kicker: '四世界纸牌接龙',
+    players: '1 人',
+    steps: [
+      '洗牌。',
+      '一次抽一张，把所有牌分成四种花色。',
+      '每一种花色按点数从 2 排到 A。',
+    ],
+    win: '若在 5 分钟内完成——你就是 Magister！',
+    play_title: '在线玩四世界',
+    play_blurb: '5 分钟内解开整副牌。',
   },
   learn_stub_body: '此卡文案下一步再补。',
   lang_label: '语言',
