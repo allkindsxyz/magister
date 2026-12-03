@@ -17,6 +17,15 @@ export type DeckMenuCopy = {
   catalog: string;
 };
 
+export type LearnMenuItemId = 'rules' | 'classic' | 'timed';
+
+export type LearnMenuItemCopy = {
+  title: string;
+  blurb: string;
+};
+
+export type LearnMenuCopy = Record<LearnMenuItemId, LearnMenuItemCopy>;
+
 export type SuitWorldId = 'hearts' | 'diamonds' | 'clubs' | 'spades';
 
 export type SuitWorldCopy = {
@@ -135,6 +144,8 @@ export type AppCopy = {
   nav_cards_blurb: string;
   hub_doors: Record<HubDoorId, HubDoorCopy>;
   deck_menu: DeckMenuCopy;
+  learn_menu: LearnMenuCopy;
+  learn_stub_body: string;
   deck_topics: DeckTopicsCopy;
   deck_topics_ranks_title: string;
   deck_topics_courts_title: string;
@@ -150,7 +161,7 @@ export type AppCopy = {
 const en: AppCopy = {
   meta_title: 'Magister — Play',
   meta_description:
-    'Your Magister deck: deck key, all 54 cards, rules and trainer, online play, and more games.',
+    'Your Magister deck: deck key, all 54 cards, Magister rules and other games, online play, and more.',
   boot_cue: 'Shuffling the deck…',
   welcome: 'Welcome to Magister cards',
   welcome_lead: 'Four worlds. Fifty-four stories. One hall.',
@@ -305,7 +316,7 @@ const en: AppCopy = {
     },
     learn: {
       title: 'How to play',
-      blurb: 'Magister rules and the training game.',
+      blurb: 'Magister rules and other games.',
       detail: [],
       cta: 'Play & learn',
     },
@@ -334,6 +345,21 @@ const en: AppCopy = {
       cta: 'Shop',
     },
   },
+  learn_menu: {
+    rules: {
+      title: 'How to play Magister',
+      blurb: 'The card game rules.',
+    },
+    classic: {
+      title: 'Your own games',
+      blurb: 'Durak, Tysiacha, and any classic game.',
+    },
+    timed: {
+      title: 'Four Worlds',
+      blurb: 'Guess suits and ranks against the clock.',
+    },
+  },
+  learn_stub_body: 'Copy for this card comes next.',
   lang_label: 'Language',
   site: 'Shop',
 };
@@ -341,7 +367,7 @@ const en: AppCopy = {
 const ru: AppCopy = {
   meta_title: 'Magister — Играть',
   meta_description:
-    'Колода Magister в руках: ключ, все 54 карты, правила и тренажёр, онлайн-игра и другие режимы.',
+    'Колода Magister в руках: ключ, все 54 карты, правила игры Магистр и другие игры, онлайн и другие режимы.',
   boot_cue: 'Тасуем колоду…',
   welcome: 'Добро пожаловать в карты Магистр',
   welcome_lead: 'Четыре мира. Пятьдесят четыре истории. Один зал.',
@@ -499,7 +525,7 @@ const ru: AppCopy = {
     },
     learn: {
       title: 'Как играть',
-      blurb: 'Правила Магистра и тренажёр.',
+      blurb: 'Правила игры Магистр и другие игры.',
       detail: [],
       cta: 'Играть и учиться',
     },
@@ -528,6 +554,21 @@ const ru: AppCopy = {
       cta: 'В магазин',
     },
   },
+  learn_menu: {
+    rules: {
+      title: 'Как играть в Магистр',
+      blurb: 'Правила карточной игры.',
+    },
+    classic: {
+      title: 'Свои игры',
+      blurb: 'Дурак, Тысяча и любые классические.',
+    },
+    timed: {
+      title: 'Четыре мира',
+      blurb: 'Угадывание мастей и рангов на время.',
+    },
+  },
+  learn_stub_body: 'Текст этой карты добавим следующим шагом.',
   lang_label: 'Язык',
   site: 'Магазин',
 };
@@ -535,7 +576,7 @@ const ru: AppCopy = {
 const be: AppCopy = {
   meta_title: 'Magister — Гуляць',
   meta_description:
-    'Калода Magister у руках: ключ, усе 54 карты, правілы і трэнажор, онлайн і іншыя гульні.',
+    'Калода Magister у руках: ключ, усе 54 карты, правілы гульні Магістр і іншыя гульні, онлайн і інш.',
   boot_cue: 'Тасуем калоду…',
   welcome: 'Сардэчна запрашаем у карты Магістр',
   welcome_lead: 'Чатыры светы. Пяцьдзясят чатыры гісторыі. Адна зала.',
@@ -690,7 +731,7 @@ const be: AppCopy = {
     },
     learn: {
       title: 'Як гуляць',
-      blurb: 'Правілы Магістра і трэнажор.',
+      blurb: 'Правілы гульні Магістр і іншыя гульні.',
       detail: [],
       cta: 'Гуляць і вучыцца',
     },
@@ -719,13 +760,28 @@ const be: AppCopy = {
       cta: 'У краму',
     },
   },
+  learn_menu: {
+    rules: {
+      title: 'Як гуляць у Магістр',
+      blurb: 'Правілы картачнай гульні.',
+    },
+    classic: {
+      title: 'Свае гульні',
+      blurb: 'Дурак, Тысяча і любыя класічныя.',
+    },
+    timed: {
+      title: 'Чатыры светы',
+      blurb: 'Адгадванне масцей і рангаў на час.',
+    },
+  },
+  learn_stub_body: 'Тэкст гэтай карты дададзім наступным крокам.',
   lang_label: 'Мова',
   site: 'Крама',
 };
 
 const zh: AppCopy = {
   meta_title: 'Magister — 游玩',
-  meta_description: '手中的 Magister 牌组：解读指南、54 张牌、规则与训练、在线对局及更多玩法。',
+  meta_description: '手中的 Magister 牌组：解读指南、54 张牌、Magister 规则与其他玩法、在线对局及更多。',
   boot_cue: '正在洗牌…',
   welcome: '欢迎来到 Magister 卡牌',
   welcome_lead: '四个世界。五十四个故事。一座厅堂。',
@@ -873,7 +929,7 @@ const zh: AppCopy = {
     },
     learn: {
       title: '如何游玩',
-      blurb: 'Magister 规则与训练模式。',
+      blurb: 'Magister 规则与其他玩法。',
       detail: [],
       cta: '游玩并学习',
     },
@@ -902,6 +958,21 @@ const zh: AppCopy = {
       cta: '前往商店',
     },
   },
+  learn_menu: {
+    rules: {
+      title: '如何玩 Magister',
+      blurb: '纸牌游戏规则。',
+    },
+    classic: {
+      title: '自有玩法',
+      blurb: '杜拉克、千分及其他经典玩法。',
+    },
+    timed: {
+      title: '四世界',
+      blurb: '限时猜花色与点数。',
+    },
+  },
+  learn_stub_body: '此卡文案下一步再补。',
   lang_label: '语言',
   site: '商店',
 };

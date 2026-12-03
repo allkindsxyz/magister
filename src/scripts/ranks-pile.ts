@@ -116,7 +116,7 @@ function bindRanksLoupe(stage: HTMLElement): {
         active = true;
         loupeGesture = true;
         place(img, startX, startY, lensSize() * 0.65);
-      }, 260);
+      }, 420);
     },
     { passive: true },
   );
@@ -275,6 +275,8 @@ export function mountRanksPile(): void {
   }
 
   let zoomLiftTimer = 0;
+  /** Ignore the synthetic click that follows touch pointerup on the new overlay. */
+  let zoomGuardUntil = 0;
 
   function clearCardLift(): void {
     window.clearTimeout(zoomLiftTimer);
@@ -285,6 +287,7 @@ export function mountRanksPile(): void {
   function closeZoom(): void {
     if (!zoomOpen) return;
     zoomOpen = false;
+    zoomGuardUntil = 0;
     zoomRoot.hidden = true;
     document.body.classList.remove('mag-app-ranks-zoom-open');
     clearCardLift();
@@ -300,6 +303,7 @@ export function mountRanksPile(): void {
     zoomOpen = true;
     zoomRoot.hidden = false;
     document.body.classList.add('mag-app-ranks-zoom-open');
+    zoomGuardUntil = performance.now() + 450;
     clearCardLift();
   }
 
@@ -325,8 +329,12 @@ export function mountRanksPile(): void {
   }
 
   function toggleZoom(): void {
-    if (zoomOpen) closeZoom();
-    else revealZoom();
+    if (zoomOpen) {
+      if (performance.now() < zoomGuardUntil) return;
+      closeZoom();
+      return;
+    }
+    revealZoom();
   }
 
   function resetStoryPanel(): void {
@@ -524,7 +532,6 @@ export function mountRanksPile(): void {
   deckWrap.addEventListener(
     'pointerup',
     (event) => {
-      if (!finePointer.matches) return;
       if (!cardTapTarget(event.target)) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       event.stopPropagation();
@@ -541,13 +548,15 @@ export function mountRanksPile(): void {
     { passive: true },
   );
 
-  stage.addEventListener('click', (event) => {
-    if (finePointer.matches) return;
-    if (!cardTapTarget(event.target)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onCardTap();
-  });
+  // Click is a fallback only when PointerEvent is unavailable; otherwise pointerup owns the tap.
+  if (!('PointerEvent' in window)) {
+    stage.addEventListener('click', (event) => {
+      if (!cardTapTarget(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onCardTap();
+    });
+  }
 
   storyBtn.addEventListener('click', (event) => {
     event.stopPropagation();

@@ -2,15 +2,16 @@
 import type { Lang } from '../i18n/utils';
 import { LOCALE_LINKS, getLocalizedPath } from '../i18n/utils';
 import { appCopy, type HubDoorId, type SuitWorldCopy, type SuitWorldId } from '../i18n/appCopy';
-import { gamesCopy } from '../i18n/gamesCopy';
 import { formatPrice, PRICES } from '../lib/pricing';
 import MagisterLogo from './MagisterLogo.astro';
 import Gallery from './Gallery.astro';
 import Games from './Games.astro';
-import PlayWays from './PlayWays.astro';
 import InstructionCards from './InstructionCards.astro';
 import OnlineTable from './OnlineTable.astro';
 import { onlineCopy } from '../i18n/onlineCopy';
+import type { LearnMenuItemId } from '../i18n/appCopy';
+
+type DeckSubItemId = 'suits' | 'ranks' | 'courts' | 'catalog';
 
 interface Props {
   lang: Lang;
@@ -19,8 +20,9 @@ interface Props {
 const { lang } = Astro.props;
 const copy = appCopy[lang];
 const onlineMenu = onlineCopy[lang];
-const games = gamesCopy[lang];
 const price = formatPrice(PRICES.standard, lang);
+/** Bottom → top in pile paint after reverse: rules under, timed on top. */
+const learnMenuOrder: LearnMenuItemId[] = ['rules', 'classic', 'timed'];
 const shopHref = getLocalizedPath('/artifacts/deck', lang);
 const siteHref = getLocalizedPath('/', lang);
 const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LINKS[0];
@@ -68,7 +70,7 @@ const deckLink = `${getLocalizedPath('/', lang)}#deck`;
 
 const hubOrder: HubDoorId[] = ['deck', 'learn', 'online', 'play', 'lore', 'buy'];
 /** Hub pile: only these doors navigate for now; the rest are visible stubs. */
-const hubNavDoorIds: HubDoorId[] = ['deck', 'online'];
+const hubNavDoorIds: HubDoorId[] = ['deck', 'learn', 'online'];
 const hubNavEnabled = new Set<HubDoorId>(hubNavDoorIds);
 
 const doorDefaults: Record<
@@ -134,7 +136,6 @@ const doors: Door[] = hubOrder.map((id) => {
 const pileRotPattern = [-0.78, 0.62, -0.55, 0.8, -0.68, 0.5];
 const pileShiftPattern = [-4, 3, -2, 3, -3, 2];
 
-type DeckSubItemId = 'suits' | 'ranks' | 'courts' | 'catalog';
 /** Reversed for pile paint: top card = catalog; suits on the bottom. */
 const deckSubStackOrder: DeckSubItemId[] = ['suits', 'ranks', 'courts', 'catalog'];
 /** Reversed for pile paint: top card = hearts (♥ → ♠). */
@@ -302,6 +303,9 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--deck" data-chrome-track="deck">
               <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.deck.title}</h1>
             </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--learn" data-chrome-track="learn">
+              <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.learn.title}</h1>
+            </div>
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--suits" data-chrome-track="suits">
               <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.suits}</h1>
             </div>
@@ -440,6 +444,39 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                         <img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
                         <span class="mag-app-deckpile__copy">
                           <strong class="mag-app-deckpile__title">{label}</strong>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })
+              }
+            </div>
+          </div>
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--learn" data-pile-track="learn">
+            <div
+              class="mag-app-deckpile__stack"
+              data-pile-stack="learn"
+              style={`--pile-count: ${learnMenuOrder.length}`}
+            >
+              {
+                [...learnMenuOrder].reverse().map((itemId, idx) => {
+                  const item = copy.learn_menu[itemId];
+                  const rot = deckSubRotPattern[idx % deckSubRotPattern.length] ?? 0;
+                  const shift = deckSubShiftPattern[idx % deckSubShiftPattern.length] ?? 0;
+                  return (
+                    <button
+                      type="button"
+                      class="mag-app-deckpile__card"
+                      data-learn-item={itemId}
+                      style={`--pile-i: ${idx}; --pile-rot: ${rot.toFixed(2)}deg; --pile-shift: ${shift.toFixed(1)}px`}
+                      aria-label={item.title}
+                      aria-expanded="false"
+                    >
+                      <span class="mag-app-deckpile__frame">
+                        <img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
+                        <span class="mag-app-deckpile__copy">
+                          <strong class="mag-app-deckpile__title">{item.title}</strong>
+                          <span class="mag-app-deckpile__blurb">{item.blurb}</span>
                         </span>
                       </span>
                     </button>
@@ -587,6 +624,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                       {copy.ranks_pile.read_story_inline}
                     </button>
                   </p>
+                  <div class="mag-app-ranks-lesson__story-full" data-ranks-story-full hidden></div>
                   <button
                     class="mag-app-btn mag-app-btn--accent mag-app-ranks-lesson__next"
                     type="button"
@@ -595,7 +633,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                   >
                     {copy.ranks_pile.next_card}
                   </button>
-                  <div class="mag-app-ranks-lesson__story-full" data-ranks-story-full hidden></div>
                 </div>
               </div>
 
@@ -716,6 +753,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                       {copy.courts_pile.read_story_inline}
                     </button>
                   </p>
+                  <div class="mag-app-ranks-lesson__story-full" data-courts-story-full hidden></div>
                   <button
                     class="mag-app-btn mag-app-btn--accent mag-app-ranks-lesson__next"
                     type="button"
@@ -724,7 +762,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                   >
                     {copy.courts_pile.next_card}
                   </button>
-                  <div class="mag-app-ranks-lesson__story-full" data-courts-story-full hidden></div>
                 </div>
               </div>
             </section>
@@ -1011,19 +1048,51 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     </section>
   </section>
 
-  <section class="mag-app-panel mag-app-panel--learn" data-panel="learn" hidden>
-    <header class="mag-app-panel__bar">
-      <button class="mag-app-back" type="button" data-app-action="back">
+  <section
+    class="mag-app-panel mag-app-panel--learn-topic mag-app-panel--surface"
+    data-panel="learn-classic"
+    hidden
+  >
+    <header class="mag-app-panel__bar mag-app-panel__bar--surface">
+      <button
+        class="mag-app-back mag-app-back--surface mag-app-back--pill"
+        type="button"
+        data-app-action="back"
+      >
         <span aria-hidden="true">←</span>
         {copy.back}
       </button>
-      <h2 class="mag-app-panel__title">{copy.hub_doors.learn.title}</h2>
+      <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.learn_menu.classic.title}</h2>
+      <span class="mag-app-panel__bar-end" aria-hidden="true" />
     </header>
-    <div class="mag-app-panel__body mag-app-learn">
-      <PlayWays lang={lang} />
-      <button class="mag-app-btn mag-app-btn--accent mag-app-learn__trainer" type="button" data-app-action="open-trainer">
-        {games.menu.learn_title}
+    <div class="mag-app-panel__shell mag-app-panel__shell--surface">
+      <div class="mag-app-panel__body mag-app-deck-topic">
+        <p class="mag-app-learn-stub">{copy.learn_stub_body}</p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="mag-app-panel mag-app-panel--learn-topic mag-app-panel--surface"
+    data-panel="learn-timed"
+    hidden
+  >
+    <header class="mag-app-panel__bar mag-app-panel__bar--surface">
+      <button
+        class="mag-app-back mag-app-back--surface mag-app-back--pill"
+        type="button"
+        data-app-action="back"
+      >
+        <span aria-hidden="true">←</span>
+        {copy.back}
       </button>
+      <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.learn_menu.timed.title}</h2>
+      <span class="mag-app-panel__bar-end" aria-hidden="true" />
+    </header>
+    <div class="mag-app-panel__shell mag-app-panel__shell--surface">
+      <div class="mag-app-panel__body mag-app-deck-topic">
+        <p class="mag-app-learn-stub">{copy.learn_stub_body}</p>
+      </div>
     </div>
   </section>
 
@@ -1314,7 +1383,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     --chrome-title-size: clamp(1.32rem, calc(var(--deck-card-w-effective) * 0.084), 2.15rem);
     --chrome-ink: #0a1a42;
     --chrome-ink-deep: #06122e;
-    --pile-blurb-size: clamp(0.68rem, calc(var(--deck-card-w-effective) * 0.036), 0.92rem);
+    --pile-blurb-size: clamp(0.74rem, calc(var(--deck-card-w-effective) * 0.04), 1rem);
     --pile-copy-pad-y: 1rem;
     --pile-copy-pad-x: 1.24rem;
     --pile-copy-pad-left: 1.76rem;
@@ -1447,16 +1516,29 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(
-      .is-catalog-submenu
-    )
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
+      .is-courts-submenu
+    ):not(.is-catalog-submenu)
     .mag-app-deckpile__chrome--deck {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--deck {
+  .mag-app-deckpile-wrap.is-learn-submenu .mag-app-deckpile__chrome--deck {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-learn-submenu .mag-app-deckpile__chrome--learn {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--learn {
     transform: translateX(-108%);
     opacity: 0;
     pointer-events: none;
@@ -1469,6 +1551,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--learn,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--suits {
     transform: translateX(-108%);
     opacity: 0;
@@ -1482,6 +1565,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--learn,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--suits,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--ranks {
     transform: translateX(-108%);
@@ -1496,6 +1580,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--learn,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--suits,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--ranks,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--courts {
@@ -1598,6 +1683,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-deckpile__chrome--deck .mag-app-deckpile__section-title,
+  .mag-app-deckpile__chrome--learn .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--suits .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--ranks .mag-app-deckpile__section-title {
     display: flex;
@@ -1927,12 +2013,13 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__track--deck {
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu) .mag-app-deckpile__track--deck {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
   }
 
+  .mag-app-deckpile__track--learn,
   .mag-app-deckpile__track--suits,
   .mag-app-deckpile__track--ranks,
   .mag-app-deckpile__track--courts,
@@ -1942,13 +2029,26 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
+  .mag-app-deckpile-wrap.is-deck-submenu.is-learn-submenu .mag-app-deckpile__track--deck {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-learn-submenu .mag-app-deckpile__track--learn {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--hub {
     transform: translateX(-108%);
     opacity: 0;
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--deck {
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--learn {
     transform: translateX(-108%);
     opacity: 0;
     pointer-events: none;
@@ -1962,6 +2062,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--learn,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--suits {
     transform: translateX(-108%);
     opacity: 0;
@@ -1976,6 +2077,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--learn,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--suits,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--ranks {
     transform: translateX(-108%);
@@ -1991,6 +2093,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--learn,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--suits,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--ranks,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--courts {
@@ -2011,7 +2114,11 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap:not(.is-deck-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track:not(.mag-app-deckpile__track--hub),
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu.is-learn-submenu
+    .mag-app-deckpile__track:not(.mag-app-deckpile__track--learn),
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
+      .is-courts-submenu
+    ):not(.is-catalog-submenu)
     .mag-app-deckpile__track:not(.mag-app-deckpile__track--deck),
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track:not(.mag-app-deckpile__track--suits) {
     position: absolute;
@@ -2026,7 +2133,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap:not(.is-deck-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track--hub,
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu.is-learn-submenu .mag-app-deckpile__track--learn,
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
+      .is-courts-submenu
+    ):not(.is-catalog-submenu)
     .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--suits {
     position: relative;
@@ -2753,7 +2863,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   .mag-app-ranks-lesson__prompt {
     margin: 0;
     font-family: Inter, Manrope, system-ui, sans-serif;
-    font-size: clamp(0.8rem, 3.15vw, calc(var(--pile-title-size) * 0.88));
+    font-size: clamp(0.88rem, 3.35vw, calc(var(--pile-title-size) * 0.94));
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -2806,15 +2916,17 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz .mag-app-ranks-lesson__dial {
     justify-content: center;
-    flex-wrap: wrap;
-    width: auto;
-    max-width: 100%;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: min(100%, calc(var(--pile-card-w) * 1.12));
     margin-inline: auto;
-    gap: 0.45rem;
+    gap: clamp(0.28rem, 2.2vw, 0.45rem);
   }
 
   [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz .mag-app-ranks-lesson__pick {
-    flex: 0 0 2.75rem;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
   }
 
   .mag-app-ranks-lesson__pick {
@@ -3045,6 +3157,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     object-position: center top;
   }
 
+  .mag-app-deckpile__card--suit .mag-app-deckpile__frame {
+    border: 0;
+  }
+
   .mag-app-deckpile__frame--face::after {
     background: linear-gradient(
       180deg,
@@ -3161,7 +3277,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       --deck-card-w-effective: 30rem;
       --pile-title-size: clamp(1rem, calc(var(--deck-card-w-effective) * 0.069), 2.08rem);
       --chrome-title-size: clamp(1.48rem, calc(var(--deck-card-w-effective) * 0.084), 2.35rem);
-      --pile-blurb-size: clamp(0.74rem, calc(var(--deck-card-w-effective) * 0.036), 1.14rem);
+      --pile-blurb-size: clamp(0.8rem, calc(var(--deck-card-w-effective) * 0.04), 1.22rem);
     }
   }
 
@@ -3171,7 +3287,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       --deck-card-w-effective: min(19rem, 88vw);
       --pile-title-size: clamp(0.9rem, calc(var(--deck-card-w-effective) * 0.069), 1.45rem);
       --chrome-title-size: clamp(1.22rem, calc(var(--deck-card-w-effective) * 0.084), 1.72rem);
-      --pile-blurb-size: clamp(0.66rem, calc(var(--deck-card-w-effective) * 0.036), 0.88rem);
+      --pile-blurb-size: clamp(0.72rem, calc(var(--deck-card-w-effective) * 0.04), 0.96rem);
     }
   }
 
@@ -4292,11 +4408,15 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     }
   }
 
-  .mag-app-panel--learn {
-    width: min(100%, 42rem);
+  .mag-app-panel--learn-topic {
     min-height: 100dvh;
     min-height: 100svh;
     box-sizing: border-box;
+  }
+
+  .mag-app-learn-stub {
+    margin: 0;
+    opacity: 0.78;
   }
 
   .mag-app-panel--surface {
@@ -4532,23 +4652,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     .mag-app-deck-door:focus-visible {
       transform: none;
     }
-  }
-
-  .mag-app-learn {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .mag-app-learn__trainer {
-    width: 100%;
-  }
-
-  .mag-app-learn :global(.play-ways) {
-    padding-block: 0;
-  }
-
-  .mag-app-learn :global(.play-ways .page-shell) {
-    padding-inline: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

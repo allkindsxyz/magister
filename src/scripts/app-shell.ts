@@ -91,7 +91,17 @@ export function mountAppShell(): void {
     mqShortPhone.addEventListener('change', scheduleDeckpileStageSync);
   }
 
-  type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
+  type PanelId =
+    | 'deck'
+    | 'deck-ranks'
+    | 'deck-courts'
+    | 'cards'
+    | 'learn-classic'
+    | 'learn-timed'
+    | 'play'
+    | 'instructions'
+    | 'online'
+    | 'buy';
 
   function syncHubSurface(): void {
     if (!hubSurface) return;
@@ -105,15 +115,18 @@ export function mountAppShell(): void {
     'deck-ranks': root.querySelector<HTMLElement>('[data-panel="deck-ranks"]'),
     'deck-courts': root.querySelector<HTMLElement>('[data-panel="deck-courts"]'),
     cards: root.querySelector<HTMLElement>('[data-panel="cards"]'),
-    learn: root.querySelector<HTMLElement>('[data-panel="learn"]'),
+    'learn-classic': root.querySelector<HTMLElement>('[data-panel="learn-classic"]'),
+    'learn-timed': root.querySelector<HTMLElement>('[data-panel="learn-timed"]'),
     play: root.querySelector<HTMLElement>('[data-panel="play"]'),
     instructions: root.querySelector<HTMLElement>('[data-panel="instructions"]'),
     online: root.querySelector<HTMLElement>('[data-panel="online"]'),
     buy: root.querySelector<HTMLElement>('[data-panel="buy"]'),
   };
 
-  let panelReturn: PanelId | null = null;
-  let deckSubmenuPending: false | 'deck' | 'suits' | 'ranks' | 'courts' | 'catalog' = false;
+  /** Where Back returns: a panel id, or the learn pile submenu. */
+  type PanelReturn = PanelId | 'learn' | null;
+  let panelReturn: PanelReturn = null;
+  let deckSubmenuPending: false | 'deck' | 'learn' | 'suits' | 'ranks' | 'courts' | 'catalog' = false;
 
   const instructions = mountInstructionCards(root.querySelector<HTMLElement>('[data-instruction-root]'));
 
@@ -215,8 +228,34 @@ export function mountAppShell(): void {
     if (instant) {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
-    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu', 'is-courts-submenu', 'is-catalog-submenu');
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
     pileWrap.classList.add('is-deck-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
+  }
+
+  function enterLearnSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    pileWrap.classList.remove(
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
+    pileWrap.classList.add('is-deck-submenu', 'is-learn-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
   }
@@ -233,7 +272,12 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-suits-submenu', 'is-courts-submenu', 'is-catalog-submenu');
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-suits-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
     pileWrap.classList.add('is-ranks-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:ranks-pile-enter'));
@@ -252,7 +296,12 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu', 'is-catalog-submenu');
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-catalog-submenu',
+    );
     pileWrap.classList.add('is-courts-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:courts-pile-enter'));
@@ -271,7 +320,12 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu', 'is-courts-submenu');
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+    );
     pileWrap.classList.add('is-catalog-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:catalog-pile-enter'));
@@ -333,7 +387,12 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-ranks-submenu', 'is-courts-submenu', 'is-catalog-submenu');
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
     pileWrap.classList.add('is-suits-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
@@ -363,6 +422,7 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-deck-submenu',
+      'is-learn-submenu',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-courts-submenu',
@@ -439,6 +499,8 @@ export function mountAppShell(): void {
     } else if (submenuPending === 'catalog') {
       enterDeckSubmenu({ instant: true });
       enterCatalogSubmenu({ instant: true });
+    } else if (submenuPending === 'learn') {
+      enterLearnSubmenu({ instant: true });
     } else if (submenuPending === 'deck') {
       enterDeckSubmenu({ instant: true });
     } else {
@@ -448,7 +510,7 @@ export function mountAppShell(): void {
     syncHubSurface();
   }
 
-  function showPanel(name: PanelId, returnTo?: PanelId | null): void {
+  function showPanel(name: PanelId, returnTo?: PanelReturn): void {
     const panel = panels[name];
     if (!panel) return;
     if (returnTo !== undefined) panelReturn = returnTo;
@@ -460,6 +522,8 @@ export function mountAppShell(): void {
       deckSubmenuPending = 'catalog';
     } else if (pileWrap?.classList.contains('is-suits-submenu')) {
       deckSubmenuPending = 'suits';
+    } else if (pileWrap?.classList.contains('is-learn-submenu')) {
+      deckSubmenuPending = 'learn';
     } else if (pileWrap?.classList.contains('is-deck-submenu')) {
       deckSubmenuPending = 'deck';
     }
@@ -469,6 +533,26 @@ export function mountAppShell(): void {
     panel.scrollIntoView({ block: 'start', behavior: 'auto' });
     syncHubSurface();
     trackEvent('app_panel', { panel: name });
+  }
+
+  function leaveOpenPanel(): void {
+    if (panels.instructions && !panels.instructions.hidden) instructions.reset();
+    if (panels.online && !panels.online.hidden) {
+      panels.online.dispatchEvent(new CustomEvent('magister:online-stop'));
+    }
+    if (panelReturn === 'deck') {
+      panelReturn = null;
+      deckSubmenuPending = 'deck';
+      showHub();
+      return;
+    }
+    if (panelReturn === 'learn') {
+      panelReturn = null;
+      deckSubmenuPending = 'learn';
+      showHub();
+      return;
+    }
+    showHub();
   }
 
   function closeLangMenu(): void {
@@ -509,6 +593,24 @@ export function mountAppShell(): void {
     }
   }
 
+  function activateLearnItem(card: HTMLElement): void {
+    const item = card.dataset.learnItem;
+    if (!item) return;
+    trackEvent('learn_card', { card: item });
+    if (item === 'rules') {
+      instructions.showAt(3);
+      showPanel('instructions', 'learn');
+      return;
+    }
+    if (item === 'classic') {
+      showPanel('learn-classic', 'learn');
+      return;
+    }
+    if (item === 'timed') {
+      showPanel('learn-timed', 'learn');
+    }
+  }
+
   function activateDoor(door: HTMLElement): void {
     const action = door.dataset.door;
     if (action) trackEvent('hub_door', { door: action });
@@ -516,8 +618,9 @@ export function mountAppShell(): void {
       enterDeckSubmenu();
       return;
     }
-    else if (action === 'learn') showPanel('learn');
-    else if (action === 'play') {
+    else if (action === 'learn') {
+      enterLearnSubmenu();
+    } else if (action === 'play') {
       showPanel('play');
       window.dispatchEvent(new CustomEvent('magister:open-play-menu'));
     } else if (action === 'online') {
@@ -596,17 +699,7 @@ export function mountAppShell(): void {
       return;
     }
     if (action === 'back') {
-      if (panels.instructions && !panels.instructions.hidden) instructions.reset();
-      if (panels.online && !panels.online.hidden) {
-        panels.online.dispatchEvent(new CustomEvent('magister:online-stop'));
-      }
-      if (panelReturn === 'deck') {
-        panelReturn = null;
-        deckSubmenuPending = 'deck';
-        showHub();
-        return;
-      }
-      showHub();
+      leaveOpenPanel();
       return;
     }
     if (action === 'deck-suits') {
@@ -627,9 +720,6 @@ export function mountAppShell(): void {
       deckSubmenuPending = 'catalog';
       showHub();
       return;
-    }
-    if (action === 'open-trainer') {
-      openGame('learn');
     }
   });
 
@@ -666,6 +756,10 @@ export function mountAppShell(): void {
     }
     if (card.dataset.deckItem) {
       runPileNavigate(card, () => activateDeckItem(card));
+      return;
+    }
+    if (card.dataset.learnItem) {
+      runPileNavigate(card, () => activateLearnItem(card));
     }
   });
 
@@ -712,8 +806,7 @@ export function mountAppShell(): void {
       const openPanel = Object.values(panels).find((panel) => panel && !panel.hidden);
       if (openPanel && openPanel !== panels.play) {
         event.preventDefault();
-        if (openPanel === panels.instructions) instructions.reset();
-        showHub();
+        leaveOpenPanel();
       }
       return;
     }
