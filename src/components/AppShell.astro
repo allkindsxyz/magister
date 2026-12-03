@@ -194,7 +194,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
           </p>
         </div>
         <div class="mag-app-deckpile__top-end">
-          <div class="mag-app-lang">
+          <div class="mag-app-lang" data-hub-chrome>
             <button
               class="mag-app-lang__toggle mag-app-deckpile__float"
               type="button"
@@ -1061,18 +1061,19 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
   }
 
   .mag-app-deckpile {
-    --pile-card-w: min(var(--deck-card-w-effective), 100%);
+    --pile-card-w: var(--deck-card-w-effective);
     --pile-step: max(
       calc(var(--deck-card-w-effective) * 0.168),
       calc(var(--pile-title-size) * 1.12 + var(--pile-blurb-size) * 2.85 + 0.72rem),
       3.35rem
     );
-    --pile-card-h: calc(var(--pile-card-w) * 1.42);
+    --pile-card-h: calc(var(--deck-card-w-effective) * 1.42);
     position: relative;
     z-index: 1;
     display: flex;
     flex: 1 1 auto;
     justify-content: center;
+    align-items: center;
     width: 100%;
   }
 
@@ -1080,10 +1081,66 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
+    max-width: 100%;
+    justify-items: center;
     overflow-x: clip;
     overflow-y: visible;
     padding: 0 var(--pile-gutter) max(2.25rem, env(safe-area-inset-bottom));
     box-sizing: border-box;
+  }
+
+  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-suits-submenu) {
+    min-height: 100svh;
+    height: auto;
+    overflow: visible;
+  }
+
+  :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)) {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)) {
+    min-height: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .mag-app:has(.mag-app-deckpile-wrap.is-suits-submenu) {
+    min-height: 100svh;
+    height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile {
+    flex: 0 0 auto;
+    min-height: min-content;
+    overflow: visible;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__rig {
+    flex: 0 0 auto;
+    align-items: center;
+    justify-items: center;
+    overflow: visible;
+    padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__track--suits {
+    justify-content: center;
+    align-items: center;
   }
 
   .mag-app-deckpile__track {
@@ -1092,6 +1149,7 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     display: flex;
     justify-content: center;
     width: 100%;
+    max-width: 100%;
     transition:
       transform var(--pile-slide-dur) var(--carousel-ease),
       opacity calc(var(--pile-slide-dur) * 0.85) ease;
@@ -1122,13 +1180,19 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__track--deck {
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--hub {
     transform: translateX(-108%);
     opacity: 0;
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__track--suits {
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--deck {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--suits {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1138,10 +1202,21 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     transition: none;
   }
 
+  .mag-app-deckpile__track .mag-app-deckpile__stack {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+
   .mag-app-deckpile__stack {
     position: relative;
     width: var(--pile-card-w);
     height: calc(var(--pile-card-h) + (var(--pile-count) - 1) * var(--pile-step));
+    max-width: 100%;
+  }
+
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__stack[data-pile-stack='suits'] {
+    --pile-suit-push: calc(var(--pile-card-h) * 0.5);
+    overflow: visible;
   }
 
   .mag-app-deckpile__card {
@@ -1162,12 +1237,13 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     box-shadow: var(--card-stack-shadow);
     transform: translate(
         calc(-50% + var(--pile-shift, 0px)),
-        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y))
+        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y) + var(--pile-reveal-y, 0px))
       )
       rotate(var(--pile-rot, 0deg));
     transform-origin: 50% 50%;
     transition: transform 340ms cubic-bezier(0.25, 0.92, 0.35, 1);
     --pile-lift-y: 0px;
+    --pile-reveal-y: 0px;
   }
 
   .mag-app-deckpile__card:first-child {
@@ -1179,13 +1255,50 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     --pile-lift-y: -8px;
   }
 
+  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:hover:not(.is-expanded),
+  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
+  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:hover:not(.is-expanded),
+  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
+    --pile-lift-y: -4px;
+  }
+
   .mag-app-deckpile__card.is-expanded {
     --pile-lift-y: calc(var(--pile-step) * -0.85);
     transform: translate(
         calc(-50% + var(--pile-shift, 0px)),
-        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y))
+        calc(var(--pile-i) * var(--pile-step) + var(--pile-lift-y) + var(--pile-reveal-y, 0px))
       )
       rotate(0deg);
+  }
+
+  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card.is-expanded,
+  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card.is-expanded {
+    --pile-lift-y: calc(var(--pile-step) * -0.425);
+  }
+
+  .mag-app-deckpile__stack.is-suit-reveal .mag-app-deckpile__card--suit {
+    transition: transform 480ms cubic-bezier(0.25, 0.92, 0.35, 1);
+  }
+
+  .mag-app-deckpile__stack.is-suit-reveal .mag-app-deckpile__card--suit.is-suit-pushed {
+    --pile-reveal-y: var(--pile-suit-push, calc(var(--pile-card-h) * 0.5));
+  }
+
+  .mag-app-deckpile__stack.is-suit-reveal {
+    padding-bottom: var(--pile-suit-push, calc(var(--pile-card-h) * 0.5));
+  }
+
+  .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:hover:not(.is-suit-anchor),
+  .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:focus-visible:not(.is-suit-anchor) {
+    --pile-lift-y: -6px;
+  }
+
+  .mag-app-deckpile__stack.is-suit-reveal .mag-app-deckpile__card--suit.is-suit-anchor {
+    --pile-lift-y: 0px;
+  }
+
+  .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:nth-last-child(1) {
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
   .mag-app-deckpile__frame {
@@ -1279,16 +1392,6 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     min-height: calc(var(--pile-blurb-size) * 4.1);
   }
 
-  .mag-app-deckpile__stack.is-suit-shuffle .mag-app-deckpile__card--suit:not(.is-suit-traveling) {
-    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .mag-app-deckpile__card--suit.is-suit-traveling {
-    transition: none;
-    pointer-events: none;
-    will-change: transform;
-  }
-
   .mag-app-deckpile__title {
     font-family: Inter, Manrope, system-ui, sans-serif;
     font-size: var(--pile-title-size);
@@ -1370,7 +1473,6 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
       --pile-title-size: clamp(0.9rem, calc(var(--deck-card-w-effective) * 0.069), 1.45rem);
       --pile-blurb-size: clamp(0.66rem, calc(var(--deck-card-w-effective) * 0.036), 0.88rem);
     }
-
   }
 
   @media (max-height: 700px) {
@@ -1393,10 +1495,6 @@ const suitPileCards: SuitWorldCopy[] = [...suitPileStackOrder]
     .mag-app-deckpile__card,
     .mag-app-deckpile__track {
       transition: none;
-    }
-
-    .mag-app-deckpile__card--suit.is-suit-traveling {
-      will-change: auto;
     }
 
     .mag-app-deckpile__card:hover:not(.is-expanded),

@@ -3,8 +3,6 @@ const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const BOOT_MIN_MS = 480;
 const BOOT_FADE_MS = 280;
 const SUIT_STACK_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
-const SUIT_REORDER_MS = 880;
-const SUIT_REORDER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 import { mountInstructionCards } from './instruction-cards';
 import { parseRoomFromLocation } from './online-table';
 
@@ -89,6 +87,8 @@ export function mountAppShell(): void {
   document.body.classList.add('mag-app-body');
 
   function resetPile(): void {
+    const suitsStack = getSuitsStack();
+    if (suitsStack) clearSuitReveal(suitsStack);
     root.querySelectorAll<HTMLElement>('[data-pile-stack] .mag-app-deckpile__card').forEach((card) => {
       collapsePileCard(card);
     });
@@ -96,29 +96,6 @@ export function mountAppShell(): void {
 
   function getSuitsStack(): HTMLElement | null {
     return root.querySelector<HTMLElement>('[data-pile-stack="suits"]');
-  }
-
-  function readSuitStackOrder(stack: HTMLElement): string[] {
-    const raw = stack.dataset.suitOrder;
-    if (!raw) return [...SUIT_STACK_ORDER];
-    const ids = raw.split(',').filter(Boolean);
-    if (ids.length !== SUIT_STACK_ORDER.length) return [...SUIT_STACK_ORDER];
-    return ids;
-  }
-
-  function applySuitStackOrder(order: string[], skipId?: string): void {
-    const stack = getSuitsStack();
-    if (!stack) return;
-    order.forEach((id, pileI) => {
-      if (skipId && id === skipId) return;
-      const pileCard = stack.querySelector<HTMLElement>(`[data-suit-world="${id}"]`);
-      if (!pileCard) return;
-      pileCard.style.setProperty('--pile-i', String(pileI));
-      stack.appendChild(pileCard);
-    });
-    if (!skipId) {
-      stack.dataset.suitOrder = order.join(',');
-    }
   }
 
   function commitSuitStackOrder(order: string[]): void {
@@ -133,122 +110,46 @@ export function mountAppShell(): void {
     stack.dataset.suitOrder = order.join(',');
   }
 
-  function readPileShiftPx(card: HTMLElement): number {
-    const raw = card.style.getPropertyValue('--pile-shift').trim();
-    return raw ? Number.parseFloat(raw) || 0 : 0;
-  }
-
-  function readPileRotDeg(card: HTMLElement): number {
-    const raw = card.style.getPropertyValue('--pile-rot').trim().replace('deg', '');
-    return raw ? Number.parseFloat(raw) || 0 : 0;
-  }
-
-  function suitTravelTransform(shiftPx: number, peelPx: number, pileI: number, pileStepPx: number, rotDeg: number): string {
-    const y = pileI * pileStepPx;
-    return `translate(calc(-50% + ${shiftPx}px + ${peelPx}px), ${y}px) rotate(${rotDeg}deg)`;
-  }
-
   function resetSuitStackOrder(): void {
     commitSuitStackOrder([...SUIT_STACK_ORDER]);
   }
 
-  let activeSuitTravel: Animation | null = null;
+  function readPileIndex(card: HTMLElement): number {
+    const raw = card.style.getPropertyValue('--pile-i').trim();
+    const value = Number.parseInt(raw, 10);
+    return Number.isFinite(value) ? value : 0;
+  }
 
-  function bringSuitCardToFront(card: HTMLElement): void {
-    const suitId = card.dataset.suitWorld;
+  function clearSuitReveal(stack: HTMLElement): void {
+    stack.classList.remove('is-suit-reveal');
+    stack.querySelectorAll<HTMLElement>('.mag-app-deckpile__card--suit').forEach((sibling) => {
+      sibling.classList.remove('is-suit-pushed', 'is-suit-anchor');
+    });
+  }
+
+  function toggleSuitCard(card: HTMLElement): void {
     const stack = card.closest<HTMLElement>('[data-pile-stack="suits"]');
-    if (!suitId || !stack) return;
-    if (card.classList.contains('is-suit-traveling') || stack.dataset.suitReordering === '1') return;
+    if (!stack) return;
 
-    const order = readSuitStackOrder(stack);
-    const idx = order.indexOf(suitId);
-    if (idx === -1) return;
+    const pileI = readPileIndex(card);
+    const bottomI = SUIT_STACK_ORDER.length - 1;
 
-    if (idx === order.length - 1) {
-      if (card.classList.contains('is-expanded')) collapsePileCard(card);
-      else setPileExpanded(card);
+    if (pileI >= bottomI) {
+      if (stack.classList.contains('is-suit-reveal')) clearSuitReveal(stack);
       return;
     }
 
-    const newOrder = [...order.slice(0, idx), ...order.slice(idx + 1), suitId];
-    const toI = newOrder.length - 1;
-
-    if (reduceMotion) {
-      commitSuitStackOrder(newOrder);
+    if (card.classList.contains('is-suit-anchor')) {
+      clearSuitReveal(stack);
       return;
     }
 
-    activeSuitTravel?.cancel();
-    stack.dataset.suitReordering = '1';
-    stack.querySelectorAll<HTMLElement>('.mag-app-deckpile__card.is-expanded').forEach(collapsePileCard);
-
-    const cardsInStack = [...stack.querySelectorAll<HTMLElement>('.mag-app-deckpile__card--suit')];
-    const measuredStep =
-      cardsInStack.length >= 2
-        ? cardsInStack[1].offsetTop - cardsInStack[0].offsetTop
-        : Number.parseFloat(getComputedStyle(stack).getPropertyValue('--pile-step'));
-    const pileStep = Number.isFinite(measuredStep) && measuredStep > 0 ? measuredStep : 56;
-    const shiftPx = readPileShiftPx(card);
-    const rotDeg = readPileRotDeg(card);
-    const peelPx = 52;
-    let stackShiftTimer = 0;
-    let finished = false;
-
-    const finish = (): void => {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(stackShiftTimer);
-      travel.cancel();
-      activeSuitTravel = null;
-      card.classList.remove('is-suit-traveling');
-      card.style.removeProperty('z-index');
-      stack.classList.remove('is-suit-shuffle');
-      delete stack.dataset.suitReordering;
-      commitSuitStackOrder(newOrder);
-    };
-
-    stack.classList.add('is-suit-shuffle');
-    card.classList.add('is-suit-traveling');
-
-    const travel = card.animate(
-      [
-        {
-          transform: suitTravelTransform(shiftPx, 0, idx, pileStep, rotDeg),
-          zIndex: `${idx + 1}`,
-        },
-        {
-          transform: suitTravelTransform(shiftPx, peelPx, idx, pileStep, rotDeg * 0.35 + 4),
-          zIndex: '30',
-          offset: 0.26,
-        },
-        {
-          transform: suitTravelTransform(shiftPx, peelPx, toI, pileStep, rotDeg * 0.25 + 3),
-          zIndex: '30',
-          offset: 0.58,
-        },
-        {
-          transform: suitTravelTransform(shiftPx, peelPx * 0.28, toI, pileStep, rotDeg * 0.12 + 1),
-          zIndex: '30',
-          offset: 0.82,
-        },
-        {
-          transform: suitTravelTransform(shiftPx, 0, toI, pileStep, rotDeg),
-          zIndex: `${toI + 1}`,
-        },
-      ],
-      {
-        duration: SUIT_REORDER_MS,
-        easing: SUIT_REORDER_EASE,
-        fill: 'forwards',
-      },
-    );
-
-    activeSuitTravel = travel;
-    travel.onfinish = () => finish();
-
-    stackShiftTimer = window.setTimeout(() => {
-      applySuitStackOrder(newOrder, suitId);
-    }, Math.round(SUIT_REORDER_MS * 0.26));
+    clearSuitReveal(stack);
+    stack.classList.add('is-suit-reveal');
+    card.classList.add('is-suit-anchor');
+    stack.querySelectorAll<HTMLElement>('.mag-app-deckpile__card--suit').forEach((sibling) => {
+      if (readPileIndex(sibling) > pileI) sibling.classList.add('is-suit-pushed');
+    });
   }
 
   function flushDeckSubmenuMotion(): void {
@@ -265,6 +166,7 @@ export function mountAppShell(): void {
 
   function enterDeckSubmenu(options?: { instant?: boolean }): void {
     if (!pileWrap) return;
+    closeLangMenu();
     resetPile();
     if (useInstantDeckMotion(options)) {
       pileWrap.classList.add('is-deck-submenu--instant');
@@ -276,12 +178,16 @@ export function mountAppShell(): void {
 
   function enterSuitsSubmenu(options?: { instant?: boolean }): void {
     if (!pileWrap) return;
+    closeLangMenu();
     resetSuitStackOrder();
     resetPile();
     if (useInstantDeckMotion(options)) {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
-    pileWrap.classList.add('is-deck-submenu', 'is-suits-submenu');
+    if (!pileWrap.classList.contains('is-deck-submenu')) {
+      pileWrap.classList.add('is-deck-submenu');
+    }
+    pileWrap.classList.add('is-suits-submenu');
     if (useInstantDeckMotion(options)) flushDeckSubmenuMotion();
   }
 
@@ -557,6 +463,12 @@ export function mountAppShell(): void {
       if (!finePointer.matches) return;
       const stack = card.closest<HTMLElement>('[data-pile-stack]');
       if (!stack) return;
+      if (stack.dataset.pileStack === 'suits') {
+        const anchor = stack.querySelector<HTMLElement>('.mag-app-deckpile__card--suit.is-suit-anchor');
+        if (!anchor || anchor === card) return;
+        clearSuitReveal(stack);
+        return;
+      }
       const expanded = stack.querySelector<HTMLElement>('.mag-app-deckpile__card.is-expanded');
       if (!expanded || expanded === card) return;
       collapsePileCard(expanded);
@@ -570,7 +482,7 @@ export function mountAppShell(): void {
     if (!card || !pileRig.contains(card)) return;
     event.preventDefault();
     if (card.dataset.suitWorld) {
-      bringSuitCardToFront(card);
+      toggleSuitCard(card);
       return;
     }
     if (card.classList.contains('is-expanded')) {
