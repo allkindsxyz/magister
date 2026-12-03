@@ -147,13 +147,18 @@ const suitSymbols: Record<string, string> = {
 
 type CardJson = {
   id: string;
-  value: string;
-  suit: string;
+  value?: string;
+  suit?: string;
+  back?: boolean;
+  joker?: boolean;
   title: Record<Lang, string>;
   summary: Record<Lang, string>;
   description: Record<Lang, string>;
   image: string;
 };
+
+const navigatorSuitOrder: SuitWorldId[] = ['hearts', 'diamonds', 'clubs', 'spades'];
+const navigatorRankOrder = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 
 const cardJsonModules = import.meta.glob<{ default: CardJson }>('../content/cards/*.json', {
   eager: true,
@@ -200,6 +205,27 @@ const courtsSuitChoices = courtsSuitPickerOrder
     symbol: suitSymbols[suit.id] ?? '',
     title: suit.title,
   }));
+
+const navigatorCards = Object.values(cardJsonModules).map((mod) => {
+  const card = mod.default;
+  const isBack = Boolean(card.back);
+  const isJoker = Boolean(card.joker);
+  const suit = card.suit ?? '';
+  const value = isBack ? '' : String(card.value ?? '');
+  const symbol = isJoker ? '★' : isBack ? '' : suitSymbols[suit] ?? '';
+  return {
+    id: card.id,
+    value,
+    suit,
+    symbol,
+    image: card.image,
+    title: card.title[lang],
+    summary: card.summary[lang],
+    description: card.description[lang],
+    back: isBack,
+    joker: isJoker,
+  };
+});
 
 ---
 
@@ -273,6 +299,9 @@ const courtsSuitChoices = courtsSuitPickerOrder
             </div>
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--courts" data-chrome-track="courts">
               <h1 class="mag-app-deckpile__section-title">{copy.deck_topics_courts_title}</h1>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--catalog" data-chrome-track="catalog">
+              <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.catalog}</h1>
             </div>
           </div>
         </div>
@@ -681,6 +710,149 @@ const courtsSuitChoices = courtsSuitPickerOrder
               </div>
             </section>
           </div>
+          <script
+            id="magister-catalog-card-pool"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(navigatorCards)}
+          />
+          <script
+            id="magister-catalog-pile-copy"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(copy.catalog_pile)}
+          />
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--catalog" data-pile-track="catalog">
+            <section class="mag-app-ranks-lesson mag-app-ranks-lesson--catalog" data-pile-stack="catalog">
+              <div class="mag-app-catalog-filters">
+                <div
+                  class="mag-app-catalog-filters__row"
+                  role="group"
+                  aria-label={copy.catalog_pile.filter_suit}
+                >
+                  <div class="mag-app-ranks-lesson__dial" data-catalog-suit-dial>
+                    {
+                      navigatorSuitOrder.map((suitId) => {
+                        const suit = copy.suit_worlds.find((s) => s.id === suitId);
+                        if (!suit) return null;
+                        return (
+                          <button
+                            type="button"
+                            class="mag-app-ranks-lesson__pick mag-app-ranks-lesson__pick--suit"
+                            data-filter-suit={suitId}
+                            aria-pressed="false"
+                            aria-label={suit.title}
+                          >
+                            {suitSymbols[suitId]}
+                          </button>
+                        );
+                      })
+                    }
+                    <button
+                      type="button"
+                      class="mag-app-ranks-lesson__pick mag-app-ranks-lesson__pick--suit"
+                      data-filter-suit="*"
+                      aria-pressed="false"
+                      aria-label={copy.catalog_pile.wildcard_label}
+                      title={copy.catalog_pile.wildcard_label}
+                    >
+                      *
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="mag-app-catalog-filters__row"
+                  data-catalog-rank-block
+                  role="group"
+                  aria-label={copy.catalog_pile.filter_rank}
+                >
+                  <div class="mag-app-ranks-lesson__dial mag-app-ranks-lesson__dial--catalog-ranks" data-catalog-rank-dial>
+                    {
+                      navigatorRankOrder.map((rank) => (
+                        <button
+                          type="button"
+                          class="mag-app-ranks-lesson__pick mag-app-ranks-lesson__pick--rank"
+                          data-filter-rank={rank}
+                          aria-pressed="false"
+                        >
+                          {rank}
+                        </button>
+                      ))
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="mag-app-ranks-lesson__stage">
+                <div class="mag-app-ranks-lesson__deck" data-catalog-deck-wrap>
+                  <span class="mag-app-ranks-lesson__pile" aria-hidden="true"></span>
+                  <div class="mag-app-ranks-lesson__card mag-app-ranks-lesson__card--active" data-catalog-card>
+                    <span class="mag-app-ranks-lesson__frame mag-app-ranks-lesson__frame--face">
+                      <img
+                        data-catalog-quiz-img
+                        src="/media/card-back.jpg"
+                        alt=""
+                        decoding="async"
+                        draggable="false"
+                      />
+                    </span>
+                  </div>
+                </div>
+                <p class="mag-app-ranks-lesson__hints">
+                  <span
+                    class="mag-app-ranks-lesson__hint-icon"
+                    role="img"
+                    title={`${copy.catalog_pile.hint_zoom}. ${copy.catalog_pile.hint_loupe}`}
+                    aria-label={`${copy.catalog_pile.hint_zoom}. ${copy.catalog_pile.hint_loupe}`}
+                  >
+                    <svg
+                      class="mag-app-ranks-lesson__hint-svg"
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="10.5" cy="10.5" r="6.25" stroke="currentColor" stroke-width="1.85" />
+                      <path
+                        d="M15.2 15.2 20 20"
+                        stroke="currentColor"
+                        stroke-width="1.85"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                </p>
+              </div>
+
+              <p class="mag-app-ranks-lesson__empty" data-catalog-empty hidden>
+                {copy.catalog_pile.empty}
+              </p>
+
+              <div class="mag-app-ranks-lesson__copy-slot" data-catalog-copy-slot>
+                <div class="mag-app-ranks-lesson__copy is-revealed" data-catalog-copy>
+                  <h3 class="mag-app-ranks-lesson__headline" data-catalog-kicker>
+                    <span class="mag-app-ranks-lesson__pip" aria-hidden="true">
+                      <span class="mag-app-ranks-lesson__rank" data-catalog-rank></span>
+                      <span class="mag-app-ranks-lesson__suit" data-catalog-symbol></span>
+                    </span>
+                    <span class="mag-app-ranks-lesson__card-title" data-catalog-card-title></span>
+                  </h3>
+                  <p class="mag-app-ranks-lesson__lede" data-catalog-lede>
+                    <span class="mag-app-ranks-lesson__summary" data-catalog-summary></span>
+                    <button type="button" class="mag-app-ranks-lesson__story-toggle" data-catalog-story hidden>
+                      {copy.catalog_pile.read_story_inline}
+                    </button>
+                  </p>
+                  <div class="mag-app-ranks-lesson__story-full" data-catalog-story-full hidden></div>
+                </div>
+              </div>
+
+              <div class="mag-app-catalog-carousel" data-catalog-carousel hidden>
+                <div class="mag-app-catalog-carousel__track" data-catalog-carousel-track tabindex="0"></div>
+              </div>
+            </section>
+          </div>
         </div>
         </div>
       </div>
@@ -916,10 +1088,12 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
 <script>
   import { mountAppShell } from '../scripts/app-shell';
+  import { mountCatalogPile } from '../scripts/catalog-pile';
   import { mountCourtsPile } from '../scripts/courts-pile';
   import { mountRanksPile } from '../scripts/ranks-pile';
   mountRanksPile();
   mountCourtsPile();
+  mountCatalogPile();
   mountAppShell();
 </script>
 
@@ -1373,7 +1547,9 @@ const courtsSuitChoices = courtsSuitPickerOrder
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(
+      .is-catalog-submenu
+    )
     .mag-app-deckpile__chrome--deck {
     transform: translateX(0);
     opacity: 1;
@@ -1414,6 +1590,21 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--courts {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--suits,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--ranks,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--courts {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--catalog {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1623,7 +1814,9 @@ const courtsSuitChoices = courtsSuitPickerOrder
     padding-top: var(--hub-stage-gap);
   }
 
-  .mag-app-deckpile-wrap.is-stage-centered:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
+  .mag-app-deckpile-wrap.is-stage-centered:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(
+      .is-catalog-submenu
+    )
     .mag-app-deckpile {
     flex: 0 0 auto;
     justify-content: center;
@@ -1643,17 +1836,33 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   @media (max-height: 720px) and (max-width: 720px) {
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(
+        .is-catalog-submenu
+      ) {
       gap: 0;
     }
 
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
       .mag-app-deckpile__top {
       padding-bottom: calc(var(--pile-gutter) * 0.85);
     }
+  }
 
-    .mag-app-deckpile-wrap.is-stage-centered .mag-app-deckpile__shell {
-      justify-content: flex-start;
+  @media (max-width: 720px) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu) {
+      --hub-stage-slack: 0.35rem;
+      --hub-stage-gap: 0.15rem;
+    }
+
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
+      .mag-app-deckpile__shell {
+      justify-content: center;
+      flex: 1 1 auto;
+    }
+
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
+      .mag-app-deckpile {
+      padding-top: 0;
     }
   }
 
@@ -1681,7 +1890,9 @@ const courtsSuitChoices = courtsSuitPickerOrder
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
   :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)),
-  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)) {
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)),
+  :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-catalog-submenu)),
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-catalog-submenu)) {
     height: auto;
     min-height: 100%;
     overflow-y: auto;
@@ -1689,7 +1900,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
   :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
   :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
-  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)) {
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)),
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-catalog-submenu)) {
     min-height: 100%;
     height: auto;
     overflow: visible;
@@ -1697,7 +1909,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
   .mag-app:has(.mag-app-deckpile-wrap.is-suits-submenu),
   .mag-app:has(.mag-app-deckpile-wrap.is-ranks-submenu),
-  .mag-app:has(.mag-app-deckpile-wrap.is-courts-submenu) {
+  .mag-app:has(.mag-app-deckpile-wrap.is-courts-submenu),
+  .mag-app:has(.mag-app-deckpile-wrap.is-catalog-submenu) {
     min-height: 100svh;
     height: auto;
     overflow-x: clip;
@@ -1706,7 +1919,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
   .mag-app-deckpile-wrap.is-suits-submenu,
   .mag-app-deckpile-wrap.is-ranks-submenu,
-  .mag-app-deckpile-wrap.is-courts-submenu {
+  .mag-app-deckpile-wrap.is-courts-submenu,
+  .mag-app-deckpile-wrap.is-catalog-submenu {
     flex: 0 0 auto;
     min-height: auto;
     overflow: visible;
@@ -1714,7 +1928,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile,
-  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile {
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile {
     flex: 0 0 auto;
     min-height: min-content;
     overflow: visible;
@@ -1733,7 +1948,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__rig,
-  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__rig {
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__rig,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__rig {
     flex: 0 0 auto;
     align-items: start;
     justify-items: center;
@@ -1779,7 +1995,8 @@ const courtsSuitChoices = courtsSuitPickerOrder
 
   .mag-app-deckpile__track--suits,
   .mag-app-deckpile__track--ranks,
-  .mag-app-deckpile__track--courts {
+  .mag-app-deckpile__track--courts,
+  .mag-app-deckpile__track--catalog {
     transform: translateX(108%);
     opacity: 0;
     pointer-events: none;
@@ -1827,6 +2044,22 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--courts {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--hub,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--suits,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--ranks,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--courts {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--catalog {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1945,9 +2178,201 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   .mag-app-deckpile__track--ranks,
-  .mag-app-deckpile__track--courts {
+  .mag-app-deckpile__track--courts,
+  .mag-app-deckpile__track--catalog {
     width: 100%;
     max-width: min(var(--deck-card-w-effective), 100%);
+  }
+
+  .mag-app-ranks-lesson__empty {
+    margin: 0;
+    padding: 0.5rem 0 0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: var(--pile-blurb-size);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .mag-app-catalog-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    margin-bottom: 0.35rem;
+  }
+
+  .mag-app-catalog-filters__row[data-catalog-rank-block].is-muted {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  .mag-app-ranks-lesson__dial--catalog-ranks {
+    max-width: min(100%, calc(var(--pile-card-w) * 1.12));
+  }
+
+  .mag-app-catalog-carousel {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: min(100%, calc(var(--pile-card-w) * 1.65));
+    margin: 0.65rem auto 0;
+    padding-bottom: 0.15rem;
+  }
+
+  .mag-app-catalog-carousel[hidden] {
+    display: none !important;
+  }
+
+  .mag-app-catalog-carousel__track {
+    display: flex;
+    gap: 0.45rem;
+    justify-content: center;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.15rem 0.1rem 0.45rem;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .mag-app-catalog-carousel__track.is-overflow {
+    justify-content: flex-start;
+  }
+
+  .mag-app-catalog-carousel__track.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .mag-app-catalog-carousel__item {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    width: clamp(3.1rem, 18vw, 4.15rem);
+    border: 0;
+    padding: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.72;
+    transform: scale(0.94);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  .mag-app-catalog-carousel__item.is-active {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow:
+      0 8px 18px rgba(2, 8, 18, 0.38),
+      0 0 0 1px rgba(236, 208, 155, 0.55);
+  }
+
+  .mag-app-catalog-carousel__item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 7.1;
+    border-radius: 0.35rem;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .mag-app-ranks-lesson--catalog.is-awaiting-filter .mag-app-ranks-lesson__hints {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mag-app-catalog-filters__row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+  }
+
+  .mag-app-catalog-filters__row .mag-app-ranks-lesson__dial {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-inline: auto;
+    gap: 0.35rem;
+  }
+
+  .mag-app-ranks-lesson__pick--rank {
+    flex: 0 0 2.55rem;
+    max-width: 3.1rem;
+    font-size: clamp(1.05rem, calc(var(--deck-card-w-effective) * 0.05), 1.35rem);
+  }
+
+  .mag-app-ranks-lesson__headline[data-suit='joker'] .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__headline[data-suit='joker'] .mag-app-ranks-lesson__suit {
+    color: #ecd09b;
+  }
+
+  [data-pile-stack='catalog'] .mag-app-ranks-lesson__copy-slot {
+    min-height: clamp(7rem, 26vh, 14rem);
+  }
+
+  @media (max-width: 720px) {
+    .mag-app-ranks-lesson--catalog {
+      gap: clamp(0.45rem, 1.6vh, 0.75rem);
+    }
+
+    .mag-app-catalog-filters {
+      gap: 0.48rem;
+      margin-bottom: 0.18rem;
+    }
+
+    .mag-app-catalog-filters__row {
+      gap: 0.32rem;
+    }
+
+    .mag-app-catalog-filters__row .mag-app-ranks-lesson__dial {
+      gap: 0.25rem;
+    }
+
+    .mag-app-catalog-filters .mag-app-ranks-lesson__pick--suit {
+      flex: 0 0 2.32rem;
+      max-width: 2.55rem;
+      min-height: 2.05rem;
+      padding: 0.16rem 0.26rem;
+      font-size: clamp(1.08rem, calc(var(--deck-card-w-effective) * 0.049), 1.38rem);
+    }
+
+    .mag-app-catalog-filters .mag-app-ranks-lesson__pick--rank {
+      flex: 0 0 1.9rem;
+      max-width: 2.32rem;
+      min-height: 2.05rem;
+      padding: 0.16rem 0.22rem;
+      font-size: clamp(0.79rem, calc(var(--deck-card-w-effective) * 0.037), 1rem);
+    }
+
+    [data-pile-stack='catalog'] .mag-app-ranks-lesson__copy-slot {
+      min-height: clamp(4.5rem, 16vh, 9rem);
+    }
+
+    [data-pile-stack='catalog'] .mag-app-ranks-lesson__copy.is-revealed {
+      gap: 0.35rem;
+    }
+
+    .mag-app-catalog-carousel {
+      margin-top: 0.18rem;
+      padding-bottom: 0;
+    }
+
+    .mag-app-catalog-carousel__track {
+      gap: 0.3rem;
+      padding: 0.05rem 0.04rem 0.22rem;
+    }
+
+    .mag-app-catalog-carousel__item {
+      width: clamp(2.32rem, 13.5vw, 3.05rem);
+    }
   }
 
   .mag-app-ranks-lesson__suit-panel {
@@ -1965,17 +2390,27 @@ const courtsSuitChoices = courtsSuitPickerOrder
   }
 
   .mag-app-ranks-lesson__pick--suit[data-suit-id='hearts'],
-  .mag-app-ranks-lesson__pick--suit[data-suit-id='diamonds'] {
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='diamonds'],
+  .mag-app-ranks-lesson__pick--suit[data-filter-suit='hearts'],
+  .mag-app-ranks-lesson__pick--suit[data-filter-suit='diamonds'] {
     color: #c45656;
   }
 
   .mag-app-ranks-lesson__pick--suit[data-suit-id='clubs'],
-  .mag-app-ranks-lesson__pick--suit[data-suit-id='spades'] {
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='spades'],
+  .mag-app-ranks-lesson__pick--suit[data-filter-suit='clubs'],
+  .mag-app-ranks-lesson__pick--suit[data-filter-suit='spades'] {
     color: #0a0a0a;
     text-shadow: 0 0 1px rgba(255, 255, 255, 0.85);
   }
 
-  .mag-app-ranks-lesson__pick--suit.is-suit-active {
+  .mag-app-ranks-lesson__pick--suit[data-filter-suit='*'] {
+    color: #ecd09b;
+  }
+
+  .mag-app-ranks-lesson__pick--suit.is-suit-active,
+  .mag-app-ranks-lesson__pick--rank.is-suit-active,
+  .mag-app-catalog-filters .mag-app-ranks-lesson__pick[aria-pressed='true'] {
     border-color: rgba(236, 208, 155, 0.95);
     background: rgba(12, 29, 85, 0.92);
     box-shadow: 0 0 0 1px rgba(236, 208, 155, 0.35);

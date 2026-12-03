@@ -51,6 +51,20 @@ export type RanksPileCopy = {
   wrong: string[];
 };
 
+export type CatalogPileCopy = {
+  filter_suit: string;
+  filter_rank: string;
+  hint_zoom: string;
+  hint_loupe: string;
+  read_story: string;
+  read_story_inline: string;
+  fold_story: string;
+  prev_card: string;
+  next_card: string;
+  empty: string;
+  wildcard_label: string;
+};
+
 export type CourtsPileCopy = {
   instruction_body: string;
   choose_suit: string;
@@ -128,6 +142,7 @@ export type AppCopy = {
   suit_worlds: SuitWorldCopy[];
   ranks_pile: RanksPileCopy;
   courts_pile: CourtsPileCopy;
+  catalog_pile: CatalogPileCopy;
   lang_label: string;
   site: string;
 };
@@ -181,7 +196,7 @@ const en: AppCopy = {
     ranks_line1: 'How to read',
     ranks_line2: 'number ranks',
     courts: 'How to read court cards',
-    catalog: 'Browse all cards',
+    catalog: 'Card navigator',
   },
   deck_topics_ranks_title: 'Number ranks',
   deck_topics_courts_title: 'Court cards',
@@ -233,6 +248,19 @@ const en: AppCopy = {
     correct: ['Correct.', 'Yes — that rank fits.', 'You read it right.'],
     wrong: ['Not quite — look at the story.', 'Another try on the next card.', 'Who leads the scene?'],
     rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
+  },
+  catalog_pile: {
+    filter_suit: 'Suit',
+    filter_rank: 'Rank',
+    hint_zoom: 'Tap the card for fullscreen',
+    hint_loupe: 'Press and drag to magnify',
+    read_story: "Read the card's full story",
+    read_story_inline: 'Read more',
+    fold_story: 'Fold',
+    prev_card: 'Previous card',
+    next_card: 'Next card',
+    empty: 'No cards match this filter.',
+    wildcard_label: 'Jokers and card back',
   },
   suit_worlds: [
     {
@@ -359,7 +387,7 @@ const ru: AppCopy = {
     ranks_line1: 'Как определять',
     ranks_line2: 'числовые номиналы',
     courts: 'Как определять старшие карты',
-    catalog: 'Смотреть все карты',
+    catalog: 'Навигатор по картам',
   },
   deck_topics_ranks_title: 'Числовые номиналы',
   deck_topics_courts_title: 'Старшие карты',
@@ -411,6 +439,19 @@ const ru: AppCopy = {
     correct: ['Верно.', 'Да, этот номинал подходит.', 'Ты угадал правильно.'],
     wrong: ['Не совсем — смотри на сюжет.', 'Попробуем на следующей карте.', 'Кто главный на карте?'],
     rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
+  },
+  catalog_pile: {
+    filter_suit: 'Масть',
+    filter_rank: 'Номинал',
+    hint_zoom: 'Нажми на карту — полный экран',
+    hint_loupe: 'Нажми и води — лупа',
+    read_story: 'Читать полную историю карты',
+    read_story_inline: 'читать дальше',
+    fold_story: 'Свернуть',
+    prev_card: 'Предыдущая карта',
+    next_card: 'Следующая карта',
+    empty: 'Нет карт по этому фильтру.',
+    wildcard_label: 'Джокеры и рубашка',
   },
   suit_worlds: [
     {
@@ -540,7 +581,7 @@ const be: AppCopy = {
     ranks_line1: 'Як вызначаць',
     ranks_line2: 'лічбавыя валанты',
     courts: 'Як вызначаць старэйшыя карты',
-    catalog: 'Глядзець усе карты',
+    catalog: 'Навігатар па картах',
   },
   deck_topics_ranks_title: 'Лічбавыя валанты',
   deck_topics_courts_title: 'Старэйшыя карты',
@@ -592,6 +633,19 @@ const be: AppCopy = {
     correct: ['Верна.', 'Так, гэты валант падыходзіць.', 'Ты згадаў правільна.'],
     wrong: ['Не зусім — глядзі на сюжэт.', 'Спробуем на наступнай карце.', 'Хто галоўны на карце?'],
     rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
+  },
+  catalog_pile: {
+    filter_suit: 'Масть',
+    filter_rank: 'Валант',
+    hint_zoom: 'Націсні на карту — поўны экран',
+    hint_loupe: 'Націсні і вядзі — лупа',
+    read_story: 'Чытаць поўную гісторыю карты',
+    read_story_inline: 'чытаць далей',
+    fold_story: 'Згарнуць',
+    prev_card: 'Папярэдняя карта',
+    next_card: 'Наступная карта',
+    empty: 'Няма карт па гэтым фільтры.',
+    wildcard_label: 'Джокеры і рубашка',
   },
   suit_worlds: [
     {
@@ -716,7 +770,7 @@ const zh: AppCopy = {
     ranks_line1: '如何辨认',
     ranks_line2: '数字点数',
     courts: '如何辨认人头牌',
-    catalog: '查看全部牌',
+    catalog: '卡牌导航',
   },
   deck_topics_ranks_title: '数字点数',
   deck_topics_courts_title: '人头牌',
@@ -766,6 +820,19 @@ const zh: AppCopy = {
     correct: ['正确。', '是的，这个点数对。', '你猜对了。'],
     wrong: ['还不太对——看故事。', '下一张再试。', '谁是画面的主角？'],
     rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
+  },
+  catalog_pile: {
+    filter_suit: '花色',
+    filter_rank: '点数',
+    hint_zoom: '点击牌面全屏查看',
+    hint_loupe: '按住并拖动 — 放大镜',
+    read_story: '阅读这张牌的完整故事',
+    read_story_inline: '阅读更多',
+    fold_story: '收起',
+    prev_card: '上一张牌',
+    next_card: '下一张牌',
+    empty: '没有符合筛选的牌。',
+    wildcard_label: '小丑牌与牌背',
   },
   suit_worlds: [
     {

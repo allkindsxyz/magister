@@ -499,17 +499,14 @@ export function mountRanksPile(): void {
     return target instanceof Element && Boolean(target.closest('[data-ranks-quiz-img]'));
   };
 
-  const onCardActivate = (event: PointerEvent): void => {
-    event.stopPropagation();
+  const onCardTap = (): void => {
     if (loupeCtl?.hadLoupeGesture()) {
       loupeCtl.clearLoupeGesture();
       return;
     }
-    if (zoomOpen) {
-      closeZoom();
-      return;
-    }
-    activateZoom(event.pointerType);
+    loupeCtl?.hide();
+    clearCardLift();
+    toggleZoom();
   };
 
   deckWrap.addEventListener(
@@ -527,9 +524,11 @@ export function mountRanksPile(): void {
   deckWrap.addEventListener(
     'pointerup',
     (event) => {
+      if (!finePointer.matches) return;
       if (!cardTapTarget(event.target)) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      onCardActivate(event);
+      event.stopPropagation();
+      onCardTap();
     },
     { passive: true },
   );
@@ -546,6 +545,8 @@ export function mountRanksPile(): void {
     if (finePointer.matches) return;
     if (!cardTapTarget(event.target)) return;
     event.preventDefault();
+    event.stopPropagation();
+    onCardTap();
   });
 
   storyBtn.addEventListener('click', (event) => {
