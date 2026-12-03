@@ -52,6 +52,15 @@ export type LearnClassicCopy = {
   omen_fate: string;
 };
 
+export type PlayMenuItemId = 'fate' | 'ask' | 'mysteries';
+
+export type PlayMenuItemCopy = {
+  title: string;
+  blurb: string;
+};
+
+export type PlayMenuCopy = Record<PlayMenuItemId, PlayMenuItemCopy>;
+
 export type SuitWorldId = 'hearts' | 'diamonds' | 'clubs' | 'spades';
 
 export type SuitWorldCopy = {
@@ -174,6 +183,7 @@ export type AppCopy = {
   learn_rules: LearnRulesCopy;
   learn_timed: LearnTimedCopy;
   learn_classic: LearnClassicCopy;
+  play_menu: PlayMenuCopy;
   deck_topics: DeckTopicsCopy;
   deck_topics_ranks_title: string;
   deck_topics_courts_title: string;
@@ -355,8 +365,8 @@ const en: AppCopy = {
       cta: 'Play online',
     },
     play: {
-      title: 'More games',
-      blurb: 'Initiation, Four Worlds, birthday card, and more.',
+      title: 'Magic, Mysticism, Quiz',
+      blurb: 'Fate Card, Ask the Magister, Mysteries.',
       detail: [],
       cta: 'Choose a game',
     },
@@ -420,6 +430,20 @@ const en: AppCopy = {
     omen_body:
       'Each Magister card is a story, characters, and a moral. Ask the Magister a question, draw a card, and get a hint.',
     omen_fate: 'You can also discover your “Fate Card” by your date of birth.',
+  },
+  play_menu: {
+    fate: {
+      title: 'Fate Card',
+      blurb: 'Find the card tied to your date of birth.',
+    },
+    ask: {
+      title: 'Ask the Magister',
+      blurb: 'Ask a question, draw a card, get a hint.',
+    },
+    mysteries: {
+      title: 'Mysteries',
+      blurb: 'Coming soon.',
+    },
   },
   lang_label: 'Language',
   site: 'Shop',
@@ -597,8 +621,8 @@ const ru: AppCopy = {
       cta: 'Играть онлайн',
     },
     play: {
-      title: 'Другие игры',
-      blurb: 'Инициация, четыре мира, карта рождения и др.',
+      title: 'Магия, Мистика, Квиз',
+      blurb: 'Карта Судьбы, Вопрос Магистру, Мистерии.',
       detail: [],
       cta: 'Выбрать игру',
     },
@@ -662,6 +686,20 @@ const ru: AppCopy = {
     omen_body:
       'Каждая карта Магистр — это история, персонажи и мораль. Задайте вопрос Магистру, вытяните карту и получите подсказку.',
     omen_fate: 'Вы также можете узнать свою «Карту судьбы» по дате рождения.',
+  },
+  play_menu: {
+    fate: {
+      title: 'Карта Судьбы',
+      blurb: 'Узнайте карту, связанную с датой рождения.',
+    },
+    ask: {
+      title: 'Вопрос Магистру',
+      blurb: 'Задайте вопрос, вытяните карту, получите подсказку.',
+    },
+    mysteries: {
+      title: 'Мистерии',
+      blurb: 'Скоро.',
+    },
   },
   lang_label: 'Язык',
   site: 'Магазин',
@@ -836,8 +874,8 @@ const be: AppCopy = {
       cta: 'Гуляць анлайн',
     },
     play: {
-      title: 'Іншыя гульні',
-      blurb: 'Ініцыяцыя, чатыры светы, карта нараджэння і інш.',
+      title: 'Магія, Містыка, Квіз',
+      blurb: 'Карта Лёсу, Пытанне Магістру, Містэрыі.',
       detail: [],
       cta: 'Абраць гульню',
     },
@@ -901,6 +939,20 @@ const be: AppCopy = {
     omen_body:
       'Кожная карта Магістр — гэта гісторыя, персанажы і мараль. Задайце пытанне Магістру, выцягніце карту і атрымайце падказку.',
     omen_fate: 'Вы таксама можаце даведацца сваю «Карту лёсу» па даце нараджэння.',
+  },
+  play_menu: {
+    fate: {
+      title: 'Карта Лёсу',
+      blurb: 'Даведайцеся карту, звязаную з датай нараджэння.',
+    },
+    ask: {
+      title: 'Пытанне Магістру',
+      blurb: 'Задайце пытанне, выцягніце карту, атрымайце падказку.',
+    },
+    mysteries: {
+      title: 'Містэрыі',
+      blurb: 'Хутка.',
+    },
   },
   lang_label: 'Мова',
   site: 'Крама',
@@ -1067,8 +1119,8 @@ const zh: AppCopy = {
       cta: '在线游玩',
     },
     play: {
-      title: '更多玩法',
-      blurb: '入门、四世界、生日牌等。',
+      title: '魔法、神秘、问答',
+      blurb: '命运牌、问 Magister、奥秘。',
       detail: [],
       cta: '选择玩法',
     },
@@ -1132,6 +1184,20 @@ const zh: AppCopy = {
     omen_body:
       '每张 Magister 牌都是一段故事、人物与寓意。向 Magister 提问，抽出一张牌，即可得到提示。',
     omen_fate: '你也可以按出生日期得知自己的「命运牌」。',
+  },
+  play_menu: {
+    fate: {
+      title: '命运牌',
+      blurb: '按出生日期找到属于你的牌。',
+    },
+    ask: {
+      title: '问 Magister',
+      blurb: '提出问题，抽一张牌，得到提示。',
+    },
+    mysteries: {
+      title: '奥秘',
+      blurb: '即将到来。',
+    },
   },
   lang_label: '语言',
   site: '商店',

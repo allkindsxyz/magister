@@ -128,6 +128,7 @@ export function mountAppShell(): void {
     | 'learn'
     | 'learn-timed'
     | 'learn-classic'
+    | 'play'
     | 'suits'
     | 'ranks'
     | 'courts'
@@ -235,6 +236,10 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-learn-rules-submenu',
       'is-learn-rules-exit',
       'is-learn-rules-exit-prep',
@@ -264,6 +269,10 @@ export function mountAppShell(): void {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
     pileWrap.classList.remove(
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-learn-rules-submenu',
       'is-learn-rules-exit',
       'is-learn-rules-exit-prep',
@@ -520,6 +529,10 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-suits-submenu',
       'is-courts-submenu',
       'is-catalog-submenu',
@@ -544,6 +557,10 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-catalog-submenu',
@@ -568,6 +585,10 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-suits-submenu',
       'is-ranks-submenu',
       'is-courts-submenu',
@@ -635,6 +656,10 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove(
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-learn-rules-submenu',
       'is-learn-rules-exit',
       'is-learn-rules-exit-prep',
@@ -678,6 +703,10 @@ export function mountAppShell(): void {
     pileWrap.classList.remove(
       'is-deck-submenu',
       'is-learn-submenu',
+      'is-play-submenu',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
       'is-learn-rules-submenu',
       'is-learn-rules-exit',
       'is-learn-rules-exit-prep',
@@ -769,6 +798,8 @@ export function mountAppShell(): void {
     } else if (submenuPending === 'learn-classic') {
       enterLearnSubmenu({ instant: true });
       enterLearnClassicSubmenu({ instant: true });
+    } else if (submenuPending === 'play') {
+      enterPlaySubmenu({ instant: true });
     } else if (submenuPending === 'learn') {
       enterLearnSubmenu({ instant: true });
     } else if (submenuPending === 'deck') {
@@ -800,6 +831,10 @@ export function mountAppShell(): void {
       deckSubmenuPending = 'learn';
     } else if (pileWrap?.classList.contains('is-learn-submenu')) {
       deckSubmenuPending = 'learn';
+    } else if (pileWrap?.classList.contains('is-play-fate-submenu')) {
+      deckSubmenuPending = 'play';
+    } else if (pileWrap?.classList.contains('is-play-submenu')) {
+      deckSubmenuPending = 'play';
     } else if (pileWrap?.classList.contains('is-deck-submenu')) {
       deckSubmenuPending = 'deck';
     }
@@ -886,6 +921,136 @@ export function mountAppShell(): void {
     }
   }
 
+
+  function enterPlaySubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    pileWrap.classList.remove(
+      'is-learn-submenu',
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
+      'is-learn-classic-submenu',
+      'is-learn-classic-exit',
+      'is-learn-classic-exit-prep',
+      'is-play-fate-submenu',
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
+    pileWrap.classList.add('is-deck-submenu', 'is-play-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
+  }
+
+  function enterPlayFateSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    if (!pileWrap.classList.contains('is-deck-submenu')) {
+      pileWrap.classList.add('is-deck-submenu');
+    }
+    if (!pileWrap.classList.contains('is-play-submenu')) {
+      pileWrap.classList.add('is-play-submenu');
+    }
+    pileWrap.classList.remove(
+      'is-play-fate-exit',
+      'is-play-fate-exit-prep',
+      'is-learn-submenu',
+      'is-learn-rules-submenu',
+      'is-learn-rules-exit',
+      'is-learn-rules-exit-prep',
+      'is-learn-timed-submenu',
+      'is-learn-timed-exit',
+      'is-learn-timed-exit-prep',
+      'is-learn-classic-submenu',
+      'is-learn-classic-exit',
+      'is-learn-classic-exit-prep',
+      'is-suits-submenu',
+      'is-ranks-submenu',
+      'is-courts-submenu',
+      'is-catalog-submenu',
+    );
+    pileWrap.classList.add('is-play-fate-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
+    window.dispatchEvent(new CustomEvent('magister:play-fate-enter'));
+  }
+
+  function exitPlayFateSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap?.classList.contains('is-play-fate-submenu')) return;
+    if (pileWrap.classList.contains('is-play-fate-exit') || pileWrap.classList.contains('is-play-fate-exit-prep')) {
+      return;
+    }
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    resetPile();
+    window.dispatchEvent(new CustomEvent('magister:play-fate-exit'));
+    if (instant) {
+      pileWrap.classList.remove(
+        'is-play-fate-submenu',
+        'is-play-fate-exit',
+        'is-play-fate-exit-prep',
+      );
+      pileWrap.classList.add('is-deck-submenu--instant');
+      flushDeckSubmenuMotion();
+      scheduleDeckpileStageSync();
+      return;
+    }
+    pileWrap.classList.add('is-play-fate-exit-prep');
+    scheduleDeckpileStageSync();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!pileWrap?.classList.contains('is-play-fate-exit-prep')) return;
+        pileWrap.classList.add('is-play-fate-exit');
+        scheduleDeckpileStageSync();
+        window.setTimeout(() => {
+          if (!pileWrap) return;
+          pileWrap.classList.remove(
+            'is-play-fate-submenu',
+            'is-play-fate-exit',
+            'is-play-fate-exit-prep',
+          );
+          scheduleDeckpileStageSync();
+        }, PILE_SLIDE_MS);
+      });
+    });
+  }
+
+  function activatePlayItem(card: HTMLElement): void {
+    const item = card.dataset.playItem;
+    if (!item) return;
+    trackEvent('play_card', { card: item });
+    if (item === 'fate') {
+      enterPlayFateSubmenu();
+      return;
+    }
+    if (item === 'ask') {
+      openGame('oracle');
+      return;
+    }
+    if (item === 'mysteries') {
+      openGame('mysteries');
+    }
+  }
+
   function activateDoor(door: HTMLElement): void {
     const action = door.dataset.door;
     if (action) trackEvent('hub_door', { door: action });
@@ -896,8 +1061,7 @@ export function mountAppShell(): void {
     else if (action === 'learn') {
       enterLearnSubmenu();
     } else if (action === 'play') {
-      showPanel('play');
-      window.dispatchEvent(new CustomEvent('magister:open-play-menu'));
+      enterPlaySubmenu();
     } else if (action === 'online') {
       showPanel('online');
       panels.online?.dispatchEvent(new CustomEvent('magister:online-warm'));
@@ -974,6 +1138,10 @@ export function mountAppShell(): void {
         exitLearnTimedSubmenu();
       } else if (pileWrap?.classList.contains('is-learn-classic-submenu')) {
         exitLearnClassicSubmenu();
+      } else if (pileWrap?.classList.contains('is-play-fate-submenu')) {
+        exitPlayFateSubmenu();
+      } else if (pileWrap?.classList.contains('is-play-submenu')) {
+        exitDeckSubmenu();
       } else {
         exitDeckSubmenu();
       }
@@ -1051,11 +1219,20 @@ export function mountAppShell(): void {
     }
     if (card.dataset.learnItem) {
       runPileNavigate(card, () => activateLearnItem(card));
+      return;
+    }
+    if (card.dataset.playItem) {
+      runPileNavigate(card, () => activatePlayItem(card));
     }
   });
 
   window.addEventListener('magister:play-closed', () => {
     showHub();
+  });
+
+  window.addEventListener('magister:open-play-fate', () => {
+    if (hub?.hidden) showHub();
+    enterPlayFateSubmenu();
   });
 
   window.addEventListener('keydown', (event) => {
@@ -1102,6 +1279,16 @@ export function mountAppShell(): void {
       if (pileWrap?.classList.contains('is-learn-classic-submenu') && hub && !hub.hidden) {
         event.preventDefault();
         exitLearnClassicSubmenu();
+        return;
+      }
+      if (pileWrap?.classList.contains('is-play-fate-submenu') && hub && !hub.hidden) {
+        event.preventDefault();
+        exitPlayFateSubmenu();
+        return;
+      }
+      if (pileWrap?.classList.contains('is-play-submenu') && hub && !hub.hidden) {
+        event.preventDefault();
+        exitDeckSubmenu();
         return;
       }
       if (pileWrap?.classList.contains('is-deck-submenu') && hub && !hub.hidden) {

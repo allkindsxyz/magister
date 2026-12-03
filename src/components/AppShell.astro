@@ -1,7 +1,15 @@
 ---
 import type { Lang } from '../i18n/utils';
 import { LOCALE_LINKS, getLocalizedPath } from '../i18n/utils';
-import { appCopy, type HubDoorId, type SuitWorldCopy, type SuitWorldId } from '../i18n/appCopy';
+import {
+  appCopy,
+  type HubDoorId,
+  type LearnMenuItemId,
+  type PlayMenuItemId,
+  type SuitWorldCopy,
+  type SuitWorldId,
+} from '../i18n/appCopy';
+import { gamesCopy } from '../i18n/gamesCopy';
 import { formatPrice, PRICES } from '../lib/pricing';
 import MagisterLogo from './MagisterLogo.astro';
 import Gallery from './Gallery.astro';
@@ -9,7 +17,6 @@ import Games from './Games.astro';
 import InstructionCards from './InstructionCards.astro';
 import OnlineTable from './OnlineTable.astro';
 import { onlineCopy } from '../i18n/onlineCopy';
-import type { LearnMenuItemId } from '../i18n/appCopy';
 
 type DeckSubItemId = 'suits' | 'ranks' | 'courts' | 'catalog';
 
@@ -19,6 +26,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = appCopy[lang];
+const birthCopy = gamesCopy[lang].birthday;
 const onlineMenu = onlineCopy[lang];
 const price = formatPrice(PRICES.standard, lang);
 /** Bottom → top in pile paint after reverse: rules under, timed second, classic on top. */
@@ -26,6 +34,14 @@ const learnMenuOrder: LearnMenuItemId[] = ['rules', 'timed', 'classic'];
 /** Under → over: play door under, rules on top. */
 const learnTimedOrder = ['play', 'rules'] as const;
 const learnTimedArt = '/media/poster-four-worlds-still.jpg';
+/** Bottom → top after reverse: fate under, mysteries on top. */
+const playMenuOrder: PlayMenuItemId[] = ['fate', 'ask', 'mysteries'];
+const playMenuArt: Record<PlayMenuItemId, string> = {
+  fate: '/media/card-back.jpg',
+  ask: '/media/card-back.jpg',
+  mysteries: '/media/card-back.jpg',
+};
+const playMenuSoon = new Set<PlayMenuItemId>([]);
 const shopHref = getLocalizedPath('/artifacts/deck', lang);
 const siteHref = getLocalizedPath('/', lang);
 const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LINKS[0];
@@ -48,6 +64,8 @@ const prefetch = [
   '/media/hub-online-golden-signal-still.jpg',
   '/media/hub-online-golden-signal.gif',
   '/media/poster-ask-magister.webp',
+  '/media/poster-initiation-still.jpg',
+  '/cards/joker-1.webp',
   '/media/deck-lifestyle.jpg',
   '/media/app-hub-fabric-texture.jpg',
 ].join(',');
@@ -73,7 +91,7 @@ const deckLink = `${getLocalizedPath('/', lang)}#deck`;
 
 const hubOrder: HubDoorId[] = ['deck', 'learn', 'online', 'play', 'lore', 'buy'];
 /** Hub pile: only these doors navigate for now; the rest are visible stubs. */
-const hubNavDoorIds: HubDoorId[] = ['deck', 'learn', 'online'];
+const hubNavDoorIds: HubDoorId[] = ['deck', 'learn', 'online', 'play'];
 const hubNavEnabled = new Set<HubDoorId>(hubNavDoorIds);
 
 const doorDefaults: Record<
@@ -309,6 +327,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--learn" data-chrome-track="learn">
               <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.learn.title}</h1>
             </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--play" data-chrome-track="play">
+              <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.play.title}</h1>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--play-fate" data-chrome-track="play-fate">
+              <h1 class="mag-app-deckpile__section-title">{copy.play_menu.fate.title}</h1>
+            </div>
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--learn-rules" data-chrome-track="learn-rules">
               <h1 class="mag-app-deckpile__section-title">{copy.learn_menu.rules.title}</h1>
             </div>
@@ -463,6 +487,88 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
                 })
               }
             </div>
+          </div>
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--play" data-pile-track="play">
+            <div
+              class="mag-app-deckpile__stack"
+              data-pile-stack="play"
+              style={`--pile-count: ${playMenuOrder.length}`}
+            >
+              {
+                [...playMenuOrder].reverse().map((itemId, idx) => {
+                  const item = copy.play_menu[itemId];
+                  const rot = deckSubRotPattern[idx % deckSubRotPattern.length] ?? 0;
+                  const shift = deckSubShiftPattern[idx % deckSubShiftPattern.length] ?? 0;
+                  const soon = playMenuSoon.has(itemId);
+                  return (
+                    <button
+                      type="button"
+                      class:list={['mag-app-deckpile__card', 'mag-app-play-poster', soon && 'is-soon']}
+                      data-play-item={itemId}
+                      data-soon={soon ? '1' : undefined}
+                      style={`--pile-i: ${idx}; --pile-rot: ${rot.toFixed(2)}deg; --pile-shift: ${shift.toFixed(1)}px`}
+                      aria-label={item.title}
+                      aria-expanded="false"
+                    >
+                      <span class="mag-app-deckpile__frame mag-app-deckpile__frame--face">
+                        <img
+                          src={playMenuArt[itemId]}
+                          alt=""
+                          decoding="async"
+                          draggable="false"
+                        />
+                        <span class="mag-app-deckpile__copy">
+                          <strong class="mag-app-deckpile__title">{item.title}</strong>
+                          <span class="mag-app-deckpile__blurb">{item.blurb}</span>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })
+              }
+            </div>
+          </div>
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--play-fate" data-pile-track="play-fate">
+            <section class="mag-app-play-fate" data-pile-stack="play-fate" aria-label={copy.play_menu.fate.title}>
+              <div class="play-birth-scene mag-app-play-fate__scene">
+                <div class="play-birth-flip" id="play-birth-flip">
+                  <div class="play-birth-flip__inner">
+                    <section class="play-birth-face play-birth-face--form" aria-labelledby="play-birth-focus">
+                      <div class="play-birth-shell" id="play-birth-focus" tabindex="-1">
+                        <p class="play-birth-intro">{birthCopy.intro}</p>
+                        <form id="play-birth-form" class="play-birth-form">
+                          <div class="play-date">
+                            <label class="play-field">
+                              <span class="play-field__label">{birthCopy.month}</span>
+                              <select id="play-month" name="month"></select>
+                            </label>
+                            <label class="play-field">
+                              <span class="play-field__label">{birthCopy.day}</span>
+                              <select id="play-day" name="day"></select>
+                            </label>
+                          </div>
+                          <button class="btn btn-accent play-birth-submit" type="submit">{birthCopy.show}</button>
+                        </form>
+                      </div>
+                    </section>
+                    <section class="play-birth-face play-birth-face--result" aria-hidden="true">
+                      <div class="play-birth-art" id="play-birth-art"></div>
+                    </section>
+                  </div>
+                </div>
+                <div class="play-birth-copy" id="play-birth-copy" hidden>
+                  <p class="play-birth-date" id="play-birth-date" tabindex="-1"></p>
+                  <div id="play-birth-joker" class="play-birth-joker" hidden>
+                    <p class="play-birth-joker-title">{birthCopy.joker_title}</p>
+                    <p class="play-birth-joker-body">{birthCopy.joker_body}</p>
+                  </div>
+                  <div id="play-birth-cards" class="play-birth-cards"></div>
+                  <button class="btn play-birth-again" type="button" data-action="birth-reset">
+                    {birthCopy.another}
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
           <div class="mag-app-deckpile__track mag-app-deckpile__track--learn" data-pile-track="learn">
             <div
@@ -1572,19 +1678,39 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
-      .is-courts-submenu
-    ):not(.is-catalog-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu):not(.is-suits-submenu):not(
+      .is-ranks-submenu
+    ):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__chrome--deck {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
   }
 
-  .mag-app-deckpile-wrap.is-learn-submenu .mag-app-deckpile__chrome--deck {
+  .mag-app-deckpile-wrap.is-learn-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-play-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-play-submenu .mag-app-deckpile__chrome--hub {
     transform: translateX(-108%);
     opacity: 0;
     pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-play-submenu:not(.is-play-fate-submenu) .mag-app-deckpile__chrome--play {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-play-fate-submenu .mag-app-deckpile__chrome--play {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-play-fate-submenu .mag-app-deckpile__chrome--play-fate {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .mag-app-deckpile-wrap.is-learn-submenu:not(.is-learn-rules-submenu):not(.is-learn-timed-submenu):not(.is-learn-classic-submenu)
@@ -1622,6 +1748,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--deck,
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--learn,
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--play,
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--learn-rules,
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--learn-timed,
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__chrome--learn-classic {
@@ -1638,6 +1765,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--deck,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--learn,
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--play,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--learn-rules,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--learn-timed,
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--learn-classic,
@@ -1655,6 +1783,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--deck,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--learn,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--play,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--learn-rules,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--learn-timed,
   .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--learn-classic,
@@ -1673,6 +1802,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--deck,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--learn,
+  .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--play,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--learn-rules,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--learn-timed,
   .mag-app-deckpile-wrap.is-catalog-submenu .mag-app-deckpile__chrome--learn-classic,
@@ -1779,6 +1909,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile__chrome--deck .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--learn .mag-app-deckpile__section-title,
+  .mag-app-deckpile__chrome--play .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--learn-rules .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--learn-timed .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--learn-classic .mag-app-deckpile__section-title,
@@ -2111,12 +2242,94 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu) .mag-app-deckpile__track--deck {
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu) .mag-app-deckpile__track--deck {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
   }
 
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu .mag-app-deckpile__track--hub,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu .mag-app-deckpile__track--learn {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu:not(.is-play-fate-submenu) .mag-app-deckpile__track--play {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu .mag-app-deckpile__track--play {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu .mag-app-deckpile__track--play-fate {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Back from fate: keep play painted left, then slide fate off to the right. */
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu.is-play-fate-exit-prep
+    .mag-app-deckpile__track--play {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    transform: translateX(-108%);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu.is-play-fate-exit-prep
+    .mag-app-deckpile__track--play-fate {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+    margin: 0;
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu.is-play-fate-exit
+    .mag-app-deckpile__track--play {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu.is-play-fate-exit
+    .mag-app-deckpile__track--play-fate {
+    transform: translateX(108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-play-fate-submenu.is-play-fate-exit .mag-app-deckpile__chrome--play-fate {
+    transform: translateX(108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-play-fate-submenu.is-play-fate-exit .mag-app-deckpile__chrome--play {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile__track--play,
+  .mag-app-deckpile__track--play-fate,
   .mag-app-deckpile__track--learn,
   .mag-app-deckpile__track--learn-rules,
   .mag-app-deckpile__track--learn-timed,
@@ -2344,6 +2557,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--learn,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--play,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--learn-rules,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--learn-timed,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--learn-classic {
@@ -2361,6 +2575,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--learn,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--play,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--learn-rules,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--learn-timed,
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--learn-classic,
@@ -2379,6 +2594,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--learn,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--play,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--learn-rules,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--learn-timed,
   .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--learn-classic,
@@ -2398,6 +2614,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--learn,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--play,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--learn-rules,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--learn-timed,
   .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--learn-classic,
@@ -2431,9 +2648,13 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       .is-learn-timed-submenu
     ):not(.is-learn-classic-submenu)
     .mag-app-deckpile__track:not(.mag-app-deckpile__track--learn),
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
-      .is-courts-submenu
-    ):not(.is-catalog-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu
+    .mag-app-deckpile__track:not(.mag-app-deckpile__track--play-fate),
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu:not(.is-play-fate-submenu)
+    .mag-app-deckpile__track:not(.mag-app-deckpile__track--play),
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu):not(.is-suits-submenu):not(
+      .is-ranks-submenu
+    ):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track:not(.mag-app-deckpile__track--deck),
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track:not(.mag-app-deckpile__track--suits) {
     position: absolute;
@@ -2458,9 +2679,11 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       .is-learn-timed-submenu
     ):not(.is-learn-classic-submenu)
     .mag-app-deckpile__track--learn,
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-suits-submenu):not(.is-ranks-submenu):not(
-      .is-courts-submenu
-    ):not(.is-catalog-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu.is-play-fate-submenu .mag-app-deckpile__track--play-fate,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-play-submenu:not(.is-play-fate-submenu) .mag-app-deckpile__track--play,
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu):not(.is-suits-submenu):not(
+      .is-ranks-submenu
+    ):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--suits {
     position: relative;
@@ -4753,6 +4976,37 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     min-height: 100dvh;
     min-height: 100svh;
     box-sizing: border-box;
+  }
+
+
+  .mag-app-play-poster .mag-app-deckpile__title,
+  .mag-app-play-poster .mag-app-deckpile__blurb {
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 4px rgba(2, 8, 18, 0.55);
+  }
+
+  .mag-app-play-poster.is-soon .mag-app-deckpile__blurb {
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .mag-app-play-fate {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: min(100%, calc(var(--pile-card-w) * 1.12));
+    margin-inline: auto;
+    padding:
+      0.15rem
+      max(0.75rem, env(safe-area-inset-right))
+      max(1.25rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+    box-sizing: border-box;
+  }
+
+  .mag-app-play-fate__scene {
+    width: min(100%, var(--pile-card-w));
   }
 
   .mag-app-learn-rules {

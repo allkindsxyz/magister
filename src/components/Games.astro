@@ -497,46 +497,48 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
         </div>
       </div>
 
-      <div data-screen="birthday" hidden>
-        <h3 tabindex="-1">{copy.menu.birthday_title}</h3>
-        <p class="play-prose">{copy.birthday.intro}</p>
-        <ul class="play-spheres">
-          {campSuits.map((suit) => (
-            <li>
-              <span class={`play-sym play-sym--${suit}`} aria-hidden="true">{symbols[suit]}</span>
-              {copy.birthday.spheres[suit]}
-            </li>
-          ))}
-        </ul>
-        <form id="play-birth-form">
-          <div class="play-date">
-            <label class="play-field">
-              {copy.birthday.month}
-              <select id="play-month" name="month"></select>
-            </label>
-            <label class="play-field">
-              {copy.birthday.day}
-              <select id="play-day" name="day"></select>
-            </label>
+      {!isApp && (
+        <div data-screen="birthday" class="play-birth" hidden>
+          <div class="play-birth-scene">
+            <div class="play-birth-flip" id="play-birth-flip">
+              <div class="play-birth-flip__inner">
+                <section class="play-birth-face play-birth-face--form" aria-labelledby="play-birth-focus">
+                  <div class="play-birth-shell" id="play-birth-focus" tabindex="-1">
+                    <p class="play-birth-intro">{copy.birthday.intro}</p>
+                    <form id="play-birth-form" class="play-birth-form">
+                      <div class="play-date">
+                        <label class="play-field">
+                          <span class="play-field__label">{copy.birthday.month}</span>
+                          <select id="play-month" name="month"></select>
+                        </label>
+                        <label class="play-field">
+                          <span class="play-field__label">{copy.birthday.day}</span>
+                          <select id="play-day" name="day"></select>
+                        </label>
+                      </div>
+                      <button class="btn btn-accent play-birth-submit" type="submit">{copy.birthday.show}</button>
+                    </form>
+                  </div>
+                </section>
+                <section class="play-birth-face play-birth-face--result" aria-hidden="true">
+                  <div class="play-birth-art" id="play-birth-art"></div>
+                </section>
+              </div>
+            </div>
+            <div class="play-birth-copy" id="play-birth-copy" hidden>
+              <p class="play-birth-date" id="play-birth-date" tabindex="-1"></p>
+              <div id="play-birth-joker" class="play-birth-joker" hidden>
+                <p class="play-birth-joker-title">{copy.birthday.joker_title}</p>
+                <p class="play-birth-joker-body">{copy.birthday.joker_body}</p>
+              </div>
+              <div id="play-birth-cards" class="play-birth-cards"></div>
+              <button class="btn play-birth-again" type="button" data-action="birth-reset">
+                {copy.birthday.another}
+              </button>
+            </div>
           </div>
-          <div class="play-actions">
-            <button class="btn btn-accent" type="submit">{copy.birthday.show}</button>
-          </div>
-        </form>
-      </div>
-
-      <div data-screen="birthday-result" hidden>
-        <p class="play-kicker" id="play-birth-date" tabindex="-1"></p>
-        <div id="play-birth-joker" hidden>
-          <h3>{copy.birthday.joker_title}</h3>
-          <p class="play-prose">{copy.birthday.joker_body}</p>
         </div>
-        <div id="play-birth-cards"></div>
-        <div class="play-actions">
-          <button class="btn" type="button" data-action="goto" data-goto="birthday">{copy.birthday.another}</button>
-          <button class="btn btn-accent" type="button" data-action="open" data-game="lore">{copy.birthday.open_lore}</button>
-        </div>
-      </div>
+      )}
 
       <div data-screen="soon" class="fw-spread-intro" hidden>
         <h3 class="fw-spread-intro-title" id="play-soon-title" tabindex="-1">{copy.soon.title}</h3>
@@ -773,8 +775,9 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     display: none !important;
   }
 
-  /* Four Worlds timed in /app: hub fabric + deckpile chrome language. */
-  .play-games--app .play-stage.is-fw-timed {
+  /* App chrome language: hub fabric + deckpile type (timed + birth). */
+  .play-games--app .play-stage.is-fw-timed,
+  .play-games--app .play-stage.is-birth {
     --fw-chrome-title-size: clamp(0.92rem, 4.2vw, 1.35rem);
     --fw-chrome-bar-h: max(1.85rem, calc(var(--fw-chrome-title-size) * 1.1));
     --app-parchment: #f0e7d5;
@@ -783,6 +786,8 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     --app-gold-hot: #ecd09b;
     --app-line: rgba(199, 163, 106, 0.28);
     --card-radius: clamp(0.55rem, 4.6%, 0.9rem);
+    --card-edge-lit: inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(175, 215, 235, 0.22);
+    --card-edge-thick: 0 1px 0 #9eb8c2, 0 2px 0 #5c7a89, 1px 2px 0 #486372;
     --card-stack-shadow: 0 -5px 10px rgba(3, 12, 28, 0.85), 0 -2px 3px rgba(2, 8, 20, 0.95),
       0 8px 18px rgba(4, 38, 46, 0.45);
     --card-table-shadow: 0 16px 28px rgba(6, 52, 62, 0.5);
@@ -813,7 +818,8 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   @media (min-width: 860px) {
-    .play-games--app .play-stage.is-fw-timed {
+    .play-games--app .play-stage.is-fw-timed,
+    .play-games--app .play-stage.is-birth {
       inset: 0;
       top: 0;
       left: 0;
@@ -826,8 +832,11 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   .play-games--app .play-stage.is-fw-timed .play-stage-bar,
+  .play-games--app .play-stage.is-birth .play-stage-bar,
   .play-games--app .play-stage.is-fw-timed.is-cover .play-stage-bar,
-  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-bar {
+  .play-games--app .play-stage.is-birth.is-cover .play-stage-bar,
+  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-bar,
+  .play-games--app .play-stage.is-birth.is-title .play-stage-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
@@ -840,8 +849,11 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   .play-games--app .play-stage.is-fw-timed .play-stage-name,
+  .play-games--app .play-stage.is-birth .play-stage-name,
   .play-games--app .play-stage.is-fw-timed.is-cover .play-stage-name,
-  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-name {
+  .play-games--app .play-stage.is-birth.is-cover .play-stage-name,
+  .play-games--app .play-stage.is-fw-timed.is-title .play-stage-name,
+  .play-games--app .play-stage.is-birth.is-title .play-stage-name {
     display: inline-flex;
     grid-column: 2;
     justify-self: center;
@@ -865,13 +877,18 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   .play-games--app .play-stage.is-fw-timed .play-stage-logo,
+  .play-games--app .play-stage.is-birth .play-stage-logo,
   .play-games--app .play-stage.is-fw-timed .play-stage-name .play-stage-logo,
+  .play-games--app .play-stage.is-birth .play-stage-name .play-stage-logo,
   .play-games--app .play-stage.is-fw-timed .play-stage-name .magister-logo,
-  .play-games--app .play-stage.is-fw-timed .play-stage-name img {
+  .play-games--app .play-stage.is-birth .play-stage-name .magister-logo,
+  .play-games--app .play-stage.is-fw-timed .play-stage-name img,
+  .play-games--app .play-stage.is-birth .play-stage-name img {
     display: none !important;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-stage-name > span {
+  .play-games--app .play-stage.is-fw-timed .play-stage-name > span,
+  .play-games--app .play-stage.is-birth .play-stage-name > span {
     display: block;
     min-width: 0;
     overflow: hidden;
@@ -879,10 +896,15 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   }
 
   .play-games--app .play-stage.is-fw-timed .play-nav-back,
+  .play-games--app .play-stage.is-birth .play-nav-back,
   .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-birth .play-record-open,
   .play-games--app .play-stage.is-fw-timed.is-cover .play-nav-back,
+  .play-games--app .play-stage.is-birth.is-cover .play-nav-back,
   .play-games--app .play-stage.is-fw-timed.is-title .play-record-open,
-  .play-games--app .play-stage.is-fw-timed:not(.is-title) .play-record-open {
+  .play-games--app .play-stage.is-birth.is-title .play-record-open,
+  .play-games--app .play-stage.is-fw-timed:not(.is-title) .play-record-open,
+  .play-games--app .play-stage.is-birth:not(.is-title) .play-record-open {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -907,27 +929,34 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     box-shadow: none;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-nav-back {
+  .play-games--app .play-stage.is-fw-timed .play-nav-back,
+  .play-games--app .play-stage.is-birth .play-nav-back {
     grid-column: 1;
     justify-self: start;
   }
 
   .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-birth .play-record-open,
   .play-games--app .play-stage.is-fw-timed.is-cover .play-record-open {
     display: inline-flex;
     grid-column: 3;
     justify-self: end;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-nav-back:hover,
-  .play-games--app .play-stage.is-fw-timed .play-nav-back:focus-visible,
-  .play-games--app .play-stage.is-fw-timed .play-record-open:hover,
-  .play-games--app .play-stage.is-fw-timed .play-record-open:focus-visible {
+  .play-games--app .play-stage.is-fw-timed .play-nav-back,
+  .play-games--app .play-stage.is-birth .play-nav-back:hover,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back,
+  .play-games--app .play-stage.is-birth .play-nav-back:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-birth .play-record-open:hover,
+  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-birth .play-record-open:focus-visible {
     background: transparent !important;
     color: rgba(255, 255, 255, 0.88) !important;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-nav-mark {
+  .play-games--app .play-stage.is-fw-timed .play-nav-mark,
+  .play-games--app .play-stage.is-birth .play-nav-mark {
     font-size: 1em;
     line-height: 1;
   }
@@ -1240,6 +1269,407 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   .play-games--app .play-stage.is-fw-timed .btn.btn-accent:focus-visible {
     border-color: var(--app-gold-hot);
     background: linear-gradient(180deg, rgba(199, 163, 106, 0.36), rgba(20, 34, 56, 0.62));
+    color: #fff;
+  }
+
+
+  /* Fate Card: hub-sized card → flip to full art; copy outside. */
+  .play-games--app .play-stage.is-birth .play-birth,
+  .mag-app-play-fate {
+    --app-parchment: #f0e7d5;
+    --app-dim: #aaa9b5;
+    --app-gold: #c7a36a;
+    --app-gold-hot: #ecd09b;
+    --app-line: rgba(199, 163, 106, 0.28);
+    --card-radius: clamp(0.55rem, 4.6%, 0.9rem);
+    --card-edge-lit: inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(175, 215, 235, 0.22);
+    --card-edge-thick: 0 1px 0 #9eb8c2, 0 2px 0 #5c7a89, 1px 2px 0 #486372;
+    --card-stack-shadow: 0 -5px 10px rgba(3, 12, 28, 0.85), 0 -2px 3px rgba(2, 8, 20, 0.95),
+      0 8px 18px rgba(4, 38, 46, 0.45);
+    --card-table-shadow: 0 16px 28px rgba(6, 52, 62, 0.5);
+    --play-parchment: var(--app-parchment);
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    overflow: auto;
+    padding:
+      0.35rem
+      0
+      max(0.85rem, env(safe-area-inset-bottom));
+    color: var(--play-parchment);
+  }
+
+  .play-birth-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    width: min(100%, var(--pile-card-w, var(--deck-card-w-effective, 22.5rem)));
+    perspective: 1400px;
+  }
+
+  .play-birth-flip {
+    --birth-card-w: min(100%, var(--pile-card-w, var(--deck-card-w-effective, 22.5rem)));
+    width: var(--birth-card-w);
+    flex: none;
+  }
+
+  .play-birth-flip__inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1.42;
+    height: calc(var(--birth-card-w) * 1.42);
+    transform-style: preserve-3d;
+    transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .play-birth-flip.is-flipped .play-birth-flip__inner {
+    transform: rotateY(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play-birth-flip__inner {
+      transition: none;
+    }
+  }
+
+  .play-birth-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .play-birth-face--form {
+    transform: rotateY(0deg);
+  }
+
+  .play-birth-face--result {
+    transform: rotateY(180deg);
+  }
+
+  .play-birth-shell,
+  .play-birth-art {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    border-radius: var(--card-radius);
+    box-shadow:
+      var(--card-edge-lit),
+      var(--card-edge-thick),
+      0 3px 0 rgba(133, 206, 209, 0.55),
+      var(--card-stack-shadow),
+      var(--card-table-shadow);
+  }
+
+  .play-birth-shell {
+    gap: 0.85rem;
+    padding:
+      1.1rem
+      clamp(1.15rem, calc(var(--birth-card-w) * 0.09), 1.85rem)
+      1.2rem;
+    overflow: auto;
+    background: #fff;
+    color: #111;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .play-birth-art {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0;
+    overflow: hidden;
+    background: #0c1d55;
+  }
+
+  .play-birth-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .play-birth-art:has(img + img) {
+    padding: 0.5rem;
+  }
+
+  .play-birth-art:has(img + img) img {
+    flex: 1 1 0;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 1 / 1.42;
+    object-fit: cover;
+    border-radius: calc(var(--card-radius) * 0.72);
+    box-shadow:
+      var(--card-edge-lit),
+      var(--card-edge-thick);
+  }
+
+  .play-birth-intro {
+    margin: 0;
+    color: #111;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: clamp(0.82rem, 3.4vw, 0.95rem);
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .play-birth-form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+
+  .play-birth-scene .play-date {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .play-birth-scene .play-field {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    color: #111;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .play-birth-scene .play-field__label {
+    letter-spacing: 0.02em;
+  }
+
+  .play-birth-scene .play-field select {
+    width: 100%;
+    min-height: 2.85rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(17, 17, 17, 0.22);
+    border-radius: 0;
+    background: transparent;
+    color: #111;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .play-games--app .play-stage.is-birth .play-birth-submit,
+  .mag-app-play-fate .play-birth-submit {
+    width: 100%;
+    min-height: 2.85rem;
+    margin: 0;
+    border: 1px solid var(--app-gold);
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.34), rgba(20, 34, 56, 0.08));
+    color: #1a140e;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-birth .play-birth-submit:hover,
+  .play-games--app .play-stage.is-birth .play-birth-submit:focus-visible,
+  .mag-app-play-fate .play-birth-submit:hover,
+  .mag-app-play-fate .play-birth-submit:focus-visible {
+    border-color: var(--app-gold-hot);
+    background: linear-gradient(180deg, rgba(199, 163, 106, 0.46), rgba(20, 34, 56, 0.12));
+    color: #111;
+  }
+
+  .play-birth-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .play-birth-copy[hidden] {
+    display: none;
+  }
+
+  .play-birth-date,
+  .play-birth-joker-title,
+  .play-birth-joker-body,
+  .play-birth-missing {
+    margin: 0;
+    color: var(--play-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .play-birth-date {
+    margin-top: -0.15rem;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(1.05rem, 3.8vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  .play-birth-joker-title {
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(1.15rem, 4vw, 1.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .play-birth-cards {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading,
+  .mag-app-play-fate .play-reading {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-frame,
+  .mag-app-play-fate .play-reading-frame {
+    display: none;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-copy,
+  .mag-app-play-fate .play-reading-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-id,
+  .mag-app-play-fate .play-reading-id {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.15rem 0.65rem;
+    min-width: 0;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-meta.lb-suit-val,
+  .mag-app-play-fate .play-reading-meta.lb-suit-val {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 0.28rem;
+    margin: 0;
+    color: var(--play-parchment);
+    font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-meta.lb-suit-val[data-suit='hearts'],
+  .play-games--app .play-stage.is-birth .play-reading-meta.lb-suit-val[data-suit='diamonds'],
+  .mag-app-play-fate .play-reading-meta.lb-suit-val[data-suit='hearts'],
+  .mag-app-play-fate .play-reading-meta.lb-suit-val[data-suit='diamonds'] {
+    color: #c45656;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-title,
+  .mag-app-play-fate .play-reading-title {
+    margin: 0;
+    min-width: 0;
+    color: var(--play-parchment);
+    font-family: 'Newsreader', 'Iowan Old Style', 'Baskerville', Georgia, serif;
+    font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-world,
+  .play-games--app .play-stage.is-birth .play-reading-sphere,
+  .play-games--app .play-stage.is-birth .play-reading-summary,
+  .play-games--app .play-stage.is-birth .play-reading-body,
+  .play-games--app .play-stage.is-birth .play-reading-body p,
+  .mag-app-play-fate .play-reading-world,
+  .mag-app-play-fate .play-reading-sphere,
+  .mag-app-play-fate .play-reading-summary,
+  .mag-app-play-fate .play-reading-body,
+  .mag-app-play-fate .play-reading-body p {
+    margin: 0;
+    color: var(--play-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-world,
+  .play-games--app .play-stage.is-birth .play-reading-sphere,
+  .mag-app-play-fate .play-reading-world,
+  .mag-app-play-fate .play-reading-sphere {
+    color: var(--app-dim);
+    font-weight: 600;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-summary,
+  .mag-app-play-fate .play-reading-summary {
+    margin-top: 0.35rem;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .play-games--app .play-stage.is-birth .play-reading-body,
+  .mag-app-play-fate .play-reading-body {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 0.35rem;
+  }
+
+  .play-games--app .play-stage.is-birth .play-birth-again,
+  .mag-app-play-fate .play-birth-again {
+    width: 100%;
+    min-height: 2.85rem;
+    margin-top: 0.35rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--play-parchment);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-birth .play-birth-again:hover,
+  .play-games--app .play-stage.is-birth .play-birth-again:focus-visible,
+  .mag-app-play-fate .play-birth-again:hover,
+  .mag-app-play-fate .play-birth-again:focus-visible {
+    border-color: var(--app-gold-hot);
     color: #fff;
   }
 

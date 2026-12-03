@@ -153,6 +153,7 @@ export function mountPlayGames(): void {
   const stage = must(root, '#play-stage');
   const scrim = must(root, '.play-scrim');
   const live = must(root, '#play-live');
+  const isApp = root.dataset.playVariant === 'app';
   let timedDoorEntry = false;
   const recordBtn = must<HTMLButtonElement>(root, '.play-record-open');
   const backBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-back');
@@ -269,11 +270,15 @@ export function mountPlayGames(): void {
   const claimNote = must(root, '#play-claim-note');
   const openBirthBtn = must<HTMLButtonElement>(root, '#play-open-birth');
 
-  const monthEl = must<HTMLSelectElement>(root, '#play-month');
-  const dayEl = must<HTMLSelectElement>(root, '#play-day');
-  const birthDate = must(root, '#play-birth-date');
-  const birthJoker = must(root, '#play-birth-joker');
-  const birthCards = must(root, '#play-birth-cards');
+  const monthEl = must<HTMLSelectElement>(document, '#play-month');
+  const dayEl = must<HTMLSelectElement>(document, '#play-day');
+  const birthFlip = must(document, '#play-birth-flip');
+  const birthArt = must(document, '#play-birth-art');
+  const birthCopy = must(document, '#play-birth-copy');
+  const birthDate = must(document, '#play-birth-date');
+  const birthJoker = must(document, '#play-birth-joker');
+  const birthCards = must(document, '#play-birth-cards');
+  const birthFocus = document.querySelector<HTMLElement>('#play-birth-focus');
   const readingTemplate = must<HTMLTemplateElement>(root, '#play-reading-template');
 
   const stageName = must(root, '#play-stage-title');
@@ -359,6 +364,12 @@ export function mountPlayGames(): void {
   void refreshBoard();
 
   root.addEventListener('click', onClick);
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!target.closest('.mag-app-play-fate')) return;
+    onClick(event);
+  });
   bindLoupe();
 
   function bindLoupe(): void {
@@ -464,6 +475,12 @@ export function mountPlayGames(): void {
     });
   }
   root.addEventListener('submit', onSubmit);
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.id !== 'play-birth-form') return;
+    if (root.contains(form)) return;
+    onSubmit(event);
+  });
   window.addEventListener('keydown', onKey);
   monthEl.addEventListener('change', fillDays);
 
@@ -604,13 +621,18 @@ export function mountPlayGames(): void {
     const cover = titleScreen || soonScreen || worldsScreen || suitScreen || meetScreen || loreMeet || board;
     const timedChrome =
       timedDoorEntry || next === 'fw-spread' || next === 'fw-spread-intro';
+    const birthChrome = isApp && next === 'birthday';
+    const appChrome = timedChrome || birthChrome;
     stage.classList.toggle('is-title', titleScreen);
     stage.classList.toggle('is-cover', cover);
     stage.classList.toggle('is-fw-timed', timedChrome);
-    if (stageLogo) stageLogo.hidden = timedChrome;
+    stage.classList.toggle('is-birth', birthChrome);
+    if (stageLogo) stageLogo.hidden = appChrome;
     recordBtn.hidden = timedChrome
       ? false
-      : !next.startsWith('fw-') || (cover && !titleScreen);
+      : birthChrome
+        ? true
+        : !next.startsWith('fw-') || (cover && !titleScreen);
     backBtn.hidden = soonScreen;
     closeBtn.hidden = !cover || titleScreen;
     if (worldsScreen) backBtn.dataset.action = 'fw-back';
@@ -667,7 +689,7 @@ export function mountPlayGames(): void {
     timedDoorEntry = false;
     const finish = (): void => {
       screen = '';
-      stage.classList.remove('is-leaving', 'is-fw-timed');
+      stage.classList.remove('is-leaving', 'is-fw-timed', 'is-birth');
       if (stageLogo) stageLogo.hidden = false;
       stage.hidden = true;
       scrim.hidden = true;
@@ -708,7 +730,6 @@ export function mountPlayGames(): void {
   }
 
   const playMenu = root.querySelector<HTMLElement>('.play-menu');
-  const isApp = root.dataset.playVariant === 'app';
 
   function openPlayMenu(): void {
     if (!isApp || !playMenu) return;
@@ -746,6 +767,11 @@ export function mountPlayGames(): void {
     }
     if (game === 'birthday') {
       setPressed('birthday');
+      resetBirthFlip();
+      if (isApp) {
+        window.dispatchEvent(new CustomEvent('magister:open-play-fate'));
+        return;
+      }
       show('birthday');
       return;
     }
@@ -753,6 +779,15 @@ export function mountPlayGames(): void {
       setPressed('oracle');
       show('oracle');
       oracle.enter();
+      return;
+    }
+    if (game === 'mysteries') {
+      setPressed(game);
+      const title = root.querySelector('#play-soon-title');
+      const body = root.querySelector('#play-soon-body');
+      if (title) title.textContent = copy.menu.mysteries_title;
+      if (body) body.textContent = copy.menu.mysteries_blurb;
+      show('soon');
       return;
     }
     if (game === 'oracle') {
@@ -1722,17 +1757,27 @@ export function mountPlayGames(): void {
     dayEl.value = String(Math.min(prev, max));
   }
 
+  function renderReadingArt(card: PlayCard): HTMLImageElement {
+    const img = document.createElement('img');
+    img.src = card.image;
+    img.alt = card.title;
+    img.width = 280;
+    img.height = 400;
+    img.decoding = 'async';
+    img.draggable = false;
+    return img;
+  }
+
   function renderReading(card: PlayCard, withSphere: boolean): HTMLElement {
     const fragment = readingTemplate.content.cloneNode(true) as DocumentFragment;
     const article = fragment.querySelector<HTMLElement>('.play-reading');
     if (!article) return document.createElement('div');
-    const img = article.querySelector('img');
-    if (img) {
-      img.src = card.image;
-      img.alt = card.title;
-    }
+    const frame = article.querySelector('.play-reading-frame');
+    frame?.remove();
     const isJoker = Boolean(card.joker) || !card.suit;
+    const copyBlock = article.querySelector<HTMLElement>('.play-reading-copy');
     const meta = article.querySelector<HTMLElement>('.play-reading-meta');
+    const title = article.querySelector<HTMLElement>('.play-reading-title');
     if (meta) {
       meta.dataset.suit = card.suit || '';
       meta.replaceChildren();
@@ -1743,10 +1788,15 @@ export function mountPlayGames(): void {
       const rank = document.createElement('span');
       rank.className = 'lb-suit-rank';
       rank.textContent = isJoker ? copy.birthday.joker_title : card.value;
-      meta.append(symbol, rank);
+      meta.append(rank, symbol);
     }
-    const title = article.querySelector('.play-reading-title');
     if (title) title.textContent = card.title;
+    if (copyBlock && meta && title) {
+      const id = document.createElement('div');
+      id.className = 'play-reading-id';
+      id.append(meta, title);
+      copyBlock.prepend(id);
+    }
     const world = article.querySelector('.play-reading-world');
     if (world) world.textContent = isJoker ? copy.birthday.joker_title : worlds[card.suit as Suit].name;
     const sphere = article.querySelector<HTMLElement>('.play-reading-sphere');
@@ -1771,10 +1821,22 @@ export function mountPlayGames(): void {
     return article;
   }
 
+  function resetBirthFlip(): void {
+    birthFlip.classList.remove('is-flipped');
+    birthArt.replaceChildren();
+    birthCards.replaceChildren();
+    birthJoker.hidden = true;
+    birthDate.textContent = '';
+    birthCopy.hidden = true;
+    const resultFace = birthFlip.querySelector('.play-birth-face--result');
+    if (resultFace) resultFace.setAttribute('aria-hidden', 'true');
+  }
+
   function submitBirth(): void {
     const month = Number(monthEl.value);
     const day = Number(dayEl.value);
     const result = birthCard(month, day);
+    birthArt.replaceChildren();
     birthCards.replaceChildren();
     birthDate.textContent = formatDate(month, day);
     if (!result) return;
@@ -1783,19 +1845,23 @@ export function mountPlayGames(): void {
       birthJoker.hidden = false;
       for (const id of ['joker-1', 'joker-2']) {
         const card = byId.get(id);
-        if (card) birthCards.append(renderReading(card, false));
+        if (!card) continue;
+        birthArt.append(renderReadingArt(card));
+        birthCards.append(renderReading(card, false));
       }
     } else {
       birthJoker.hidden = true;
       const card = byId.get(result.id);
       if (!card) {
         const note = document.createElement('p');
+        note.className = 'play-birth-missing';
         note.textContent = fill(copy.birthday.missing, {
           rank: rankWord(result.value),
           suit: suitLabels[result.suit],
         });
         birthCards.append(note);
       } else {
+        birthArt.append(renderReadingArt(card));
         birthCards.append(renderReading(card, true));
       }
     }
@@ -1803,8 +1869,12 @@ export function mountPlayGames(): void {
     save.destiny = true;
     persist();
     updateLocks();
-    show('birthday-result');
     setPressed('birthday');
+    birthCopy.hidden = false;
+    const resultFace = birthFlip.querySelector('.play-birth-face--result');
+    if (resultFace) resultFace.setAttribute('aria-hidden', 'false');
+    birthFlip.classList.add('is-flipped');
+    birthDate.focus({ preventScroll: true });
     say(birthDate.textContent);
   }
 
@@ -1898,7 +1968,8 @@ export function mountPlayGames(): void {
     const target = event.target;
     if (!(target instanceof Element) || !root) return;
     const el = target.closest<HTMLElement>('[data-action]');
-    if (!el || !root.contains(el)) {
+    const inBirth = Boolean(el?.closest('#play-birth-flip, #play-birth-copy, .mag-app-play-fate'));
+    if (!el || (!root.contains(el) && !inBirth)) {
       if (target instanceof HTMLImageElement && target.closest('.fw-card')) openZoom(target, target);
       return;
     }
@@ -1940,7 +2011,10 @@ export function mountPlayGames(): void {
     else if (action === 'fw-spread-suit') onSpreadSuit((el.dataset.suit as Suit) || 'hearts');
     else if (action === 'fw-resuit') showSpreadSuits();
     else if (action === 'fw-retry') beginSpread();
-    else if (action === 'lore-enter') enterLore(Number(el.dataset.level ?? '0'));
+    else if (action === 'birth-reset') {
+      resetBirthFlip();
+      birthFocus?.focus({ preventScroll: true });
+    } else if (action === 'lore-enter') enterLore(Number(el.dataset.level ?? '0'));
     else if (action === 'lore-resume') resumeLore();
     else if (action === 'lore-back') show('lore-threshold');
     else if (action === 'lore-who') answerLore(el.dataset.id ?? '');
@@ -1985,10 +2059,15 @@ export function mountPlayGames(): void {
 
   function onSubmit(event: Event): void {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !root?.contains(form)) return;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.id === 'play-birth-form') {
+      event.preventDefault();
+      submitBirth();
+      return;
+    }
+    if (!root?.contains(form)) return;
     event.preventDefault();
-    if (form.id === 'play-birth-form') submitBirth();
-    else if (form.id === 'play-claim-form') void submitClaim();
+    if (form.id === 'play-claim-form') void submitClaim();
   }
 
   window.addEventListener('magister:open-game', ((event: CustomEvent<{ game?: string }>) => {
@@ -1998,5 +2077,20 @@ export function mountPlayGames(): void {
 
   window.addEventListener('magister:open-play-menu', () => {
     openPlayMenu();
+  });
+
+  window.addEventListener('magister:play-fate-enter', () => {
+    if (!isApp) return;
+    fatePileOpen = true;
+    setPressed('birthday');
+    resetBirthFlip();
+    birthFocus?.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('magister:play-fate-exit', () => {
+    if (!isApp) return;
+    fatePileOpen = false;
+    resetBirthFlip();
+    setPressed(null);
   });
 }
