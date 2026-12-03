@@ -32,6 +32,12 @@ const copy = appCopy[lang];
   /* App owns chrome; keep Layout chrome minimal. */
   body.mag-app-body {
     margin: 0;
+    min-height: 100dvh;
+    min-height: 100svh;
+  }
+
+  html.mag-app-active {
+    min-height: 100%;
     background-color: #0b5563;
   }
 </style>

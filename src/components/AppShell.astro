@@ -26,7 +26,12 @@ const siteHref = getLocalizedPath('/', lang);
 const currentLang = LOCALE_LINKS.find((item) => item.code === lang) ?? LOCALE_LINKS[0];
 
 /** Boot waits only for hub pile; panels load in the background. */
-const bootPreload = ['/media/magister-logo.png', '/media/card-back.jpg', '/cards/joker-1.webp'].join(',');
+const bootPreload = [
+  '/media/magister-logo.png',
+  '/media/card-back.jpg',
+  '/media/hub-aqua-splash-texture.jpg',
+  '/cards/joker-1.webp',
+].join(',');
 const prefetch = [
   '/media/hub-cards-floral-orbit-still.jpg',
   '/media/hub-cards-floral-orbit.gif',
@@ -38,6 +43,7 @@ const prefetch = [
   '/media/hub-online-golden-signal.gif',
   '/media/poster-ask-magister.webp',
   '/media/deck-lifestyle.jpg',
+  '/media/hub-aqua-splash-texture.jpg',
 ].join(',');
 
 type Door = {
@@ -190,6 +196,7 @@ const rankInstrExamples = rankInstrExampleIds
   data-deck-link={deckLink}
   data-shop-link={shopHref}
 >
+  <div class="mag-app-hub-surface" data-hub-surface hidden aria-hidden="true"></div>
   <div class="mag-app-boot" data-app-boot>
     <div class="mag-app-boot__mark">
       <MagisterLogo class="mag-app-boot__logo" level width={200} height={88} />
@@ -217,7 +224,7 @@ const rankInstrExamples = rankInstrExampleIds
     <a class="mag-app-btn" href={siteHref}>{copy.site}</a>
   </section>
 
-  <main class="mag-app-hub mag-app-hub--deckpile" data-app-hub hidden>
+  <div class="mag-app-hub mag-app-hub--deckpile" data-app-hub hidden>
     <div class="mag-app-deckpile-wrap is-stage-top" data-deckpile-wrap>
       <header class="mag-app-deckpile__top">
         <div class="mag-app-deckpile__top-start">
@@ -511,7 +518,7 @@ const rankInstrExamples = rankInstrExampleIds
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
   <section class="mag-app-panel mag-app-panel--deck mag-app-panel--surface" data-panel="deck" hidden>
     <header class="mag-app-panel__bar mag-app-panel__bar--surface">
@@ -761,7 +768,10 @@ const rankInstrExamples = rankInstrExampleIds
     --display: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
     --sans: 'Manrope', 'Noto Sans SC', system-ui, sans-serif;
     position: relative;
+    z-index: 0;
     isolation: isolate;
+    width: 100%;
+    max-width: none;
     min-height: 100dvh;
     min-height: 100svh;
     background:
@@ -860,18 +870,15 @@ const rankInstrExamples = rankInstrExampleIds
       drop-shadow(0 2px 4px rgba(3, 12, 28, 0.9))
       drop-shadow(0 6px 11px rgba(2, 14, 20, 0.8))
       drop-shadow(0 11px 18px rgba(4, 22, 30, 0.62));
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding:
-      max(0.7rem, calc(env(safe-area-inset-top) + 0.35rem))
-      max(0.35rem, env(safe-area-inset-right))
-      max(1.25rem, env(safe-area-inset-bottom))
-      max(0.35rem, env(safe-area-inset-left));
-    min-height: 100dvh;
-    min-height: 100svh;
+    display: contents;
+  }
+
+  .mag-app:has(> [data-app-hub]:not([hidden])) {
     display: flex;
     flex-direction: column;
+    min-height: 100dvh;
+    min-height: 100svh;
+    isolation: auto;
   }
 
   :global(html.mag-app-active:has([data-app])) {
@@ -888,26 +895,28 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   :global(#main-content:has([data-app])) {
-    min-height: 100%;
-    padding-bottom: 0;
-    background: transparent;
+    display: block;
+    width: 100%;
+    min-height: 100dvh;
+    min-height: 100svh;
+    margin: 0;
+    padding: 0;
   }
 
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel="deck"]:not([hidden])),
-      :has([data-panel="deck-ranks"]:not([hidden])),
-      :has([data-panel="deck-courts"]:not([hidden]))
-    ) {
+  :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]))),
+  :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
+  :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+  :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
+  :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
+  :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+  :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
     --hub-surface-end: #0b5563;
-    overflow: visible;
-    overflow-x: visible;
-    min-height: max(100dvh, 100%);
     background-color: var(--hub-surface-end);
     background-image:
-      radial-gradient(ellipse 95% 62% at 18% 4%, rgba(255, 255, 255, 0.38) 0%, transparent 58%),
-      radial-gradient(ellipse 80% 48% at 88% 22%, rgba(146, 228, 232, 0.65) 0%, transparent 55%),
-      radial-gradient(ellipse 70% 42% at 42% 78%, rgba(20, 110, 120, 0.55) 0%, transparent 62%),
+      radial-gradient(ellipse 95% 62% at 18% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 58%),
+      radial-gradient(ellipse 80% 48% at 88% 22%, rgba(146, 228, 232, 0.52) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 42% at 42% 78%, rgba(20, 110, 120, 0.42) 0%, transparent 62%),
       radial-gradient(ellipse 110% 58% at 72% 6%, #9ee0e3 0%, #85ced1 40%, rgba(44, 136, 148, 0) 76%),
       linear-gradient(
         180deg,
@@ -923,107 +932,116 @@ const rankInstrExamples = rankInstrExampleIds
       );
     background-repeat: no-repeat;
     background-position: top center;
-    background-size: 100% 100%;
+    background-attachment: scroll;
+    background-size: 100% 100vh;
+    background-size: 100% 100svh;
   }
 
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel="deck"]:not([hidden])),
-      :has([data-panel="deck-ranks"]:not([hidden])),
-      :has([data-panel="deck-courts"]:not([hidden]))
-    )::before {
-    opacity: 0;
-  }
-
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel="deck"]:not([hidden])),
-      :has([data-panel="deck-ranks"]:not([hidden])),
-      :has([data-panel="deck-courts"]:not([hidden]))
-    )::after {
-    content: '';
-    position: absolute;
+  .mag-app-hub-surface {
+    position: fixed;
     inset: 0;
-    min-height: 100%;
     z-index: 0;
     pointer-events: none;
-    -webkit-backdrop-filter: blur(26px) saturate(1.22) contrast(1.03);
-    backdrop-filter: blur(26px) saturate(1.22) contrast(1.03);
-    background-color: rgba(196, 232, 235, 0.1);
+    background-color: #0b5563;
     background-image:
+      radial-gradient(ellipse 95% 62% at 18% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 58%),
+      radial-gradient(ellipse 80% 48% at 88% 22%, rgba(146, 228, 232, 0.48) 0%, transparent 55%),
+      radial-gradient(ellipse 110% 58% at 72% 6%, rgba(158, 224, 227, 0.75) 0%, transparent 72%),
+      url('/media/hub-aqua-splash-texture.jpg'),
       linear-gradient(
-        168deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.12) 24%,
-        rgba(255, 255, 255, 0.04) 52%,
-        rgba(8, 52, 60, 0.1) 100%
-      ),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
-    background-blend-mode: normal, soft-light;
-    background-size:
-      100% 100%,
-      180px 180px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      inset 0 -28px 48px rgba(4, 48, 55, 0.12);
+        180deg,
+        #85ced1 0%,
+        #6ec9d3 14%,
+        #2c8894 32%,
+        #257f8c 48%,
+        #1a737f 62%,
+        #126772 76%,
+        #0c5a66 88%,
+        #0b5563 96%,
+        #0b5563 100%
+      );
+    background-repeat: no-repeat;
+    background-position: top center;
+    background-size: 100% 100vh;
+    background-size: 100% 100svh;
+    background-blend-mode: normal, normal, soft-light, multiply, normal;
   }
 
-  .mag-app:is(
-      :has([data-app-hub]:not([hidden])),
-      :has([data-panel="deck"]:not([hidden])),
-      :has([data-panel="deck-ranks"]:not([hidden])),
-      :has([data-panel="deck-courts"]:not([hidden]))
-    )
-    > * {
+  .mag-app-hub-surface[hidden] {
+    display: none !important;
+  }
+
+  .mag-app > :not(.mag-app-hub-surface) {
     position: relative;
     z-index: 1;
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .mag-app:is(
-        :has([data-app-hub]:not([hidden])),
-        :has([data-panel="deck"]:not([hidden])),
-        :has([data-panel="deck-ranks"]:not([hidden])),
-        :has([data-panel="deck-courts"]:not([hidden]))
-      )::after {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      background-color: rgba(108, 188, 198, 0.42);
-      background-image: linear-gradient(
-        168deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(72, 158, 168, 0.35) 55%,
-        rgba(11, 85, 99, 0.65) 100%
-      );
+  .mag-app-boot {
+    z-index: 80;
+  }
+
+  @media (min-width: 721px) {
+    .mag-app-hub-surface {
+      background-attachment: fixed;
     }
   }
 
-  @media (prefers-reduced-transparency: reduce) {
-    .mag-app:is(
-        :has([data-app-hub]:not([hidden])),
-        :has([data-panel="deck"]:not([hidden])),
-        :has([data-panel="deck-ranks"]:not([hidden])),
-        :has([data-panel="deck-courts"]:not([hidden]))
-      )::after {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      background-color: rgba(11, 85, 99, 0.92);
-      background-image: linear-gradient(
-        180deg,
-        rgba(133, 206, 209, 0.35) 0%,
-        rgba(11, 85, 99, 0.15) 100%
-      );
+  :global(#main-content:has([data-app] [data-app-hub]:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck']:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+  :global(#main-content:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  @media (min-width: 721px) {
+    :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]))),
+    :global(html.mag-app-active:has([data-app] [data-panel='deck']:not([hidden]))),
+    :global(html.mag-app-active:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+    :global(html.mag-app-active:has([data-app] [data-panel='deck-courts']:not([hidden]))),
+    :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]))),
+    :global(body.mag-app-body:has([data-app] [data-panel='deck']:not([hidden]))),
+    :global(body.mag-app-body:has([data-app] [data-panel='deck-ranks']:not([hidden]))),
+    :global(body.mag-app-body:has([data-app] [data-panel='deck-courts']:not([hidden]))) {
+      background-attachment: fixed;
     }
+  }
+
+  .mag-app:is(
+      :has([data-app-hub]:not([hidden])),
+      :has([data-panel='deck']:not([hidden])),
+      :has([data-panel='deck-ranks']:not([hidden])),
+      :has([data-panel='deck-courts']:not([hidden]))
+    ) {
+    overflow: visible;
+    overflow-x: visible;
+    min-height: max(100dvh, 100%);
+    background: transparent;
+    background-image: none;
+  }
+
+  .mag-app:is(
+      :has([data-app-hub]:not([hidden])),
+      :has([data-panel='deck']:not([hidden])),
+      :has([data-panel='deck-ranks']:not([hidden])),
+      :has([data-panel='deck-courts']:not([hidden]))
+    )::before {
+    opacity: 0;
   }
 
   .mag-app-deckpile-wrap {
     overflow: visible;
+    width: 100%;
+    --chrome-top-pad: clamp(0.9rem, 2.5vh, 1.35rem);
+    padding-top: 0;
+    box-sizing: border-box;
     --hub-stage-gap: clamp(0.45rem, 2.2vh, 1.05rem);
     --hub-stage-slack: 1.5rem;
     --pile-slide-dur: 680ms;
     --pile-gutter: clamp(1rem, 4.8vw, 1.55rem);
     --deck-card-w-effective: 22.5rem;
     --pile-title-size: clamp(0.92rem, calc(var(--deck-card-w-effective) * 0.069), 1.68rem);
+    --chrome-bar-h: max(1.85rem, calc(var(--pile-title-size) * 1.1));
     --chrome-title-size: clamp(1.32rem, calc(var(--deck-card-w-effective) * 0.084), 2.15rem);
     --chrome-ink: #0a1a42;
     --chrome-ink-deep: #06122e;
@@ -1069,27 +1087,23 @@ const rankInstrExamples = rankInstrExampleIds
       position: sticky;
       top: 0;
       z-index: 30;
-      isolation: isolate;
-      padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
-      background: linear-gradient(
-        180deg,
-        rgba(133, 206, 209, 0.98) 0%,
-        rgba(133, 206, 209, 0.92) 55%,
-        rgba(133, 206, 209, 0) 100%
-      );
-      backdrop-filter: blur(5px);
     }
   }
 
   .mag-app-deckpile__top {
     position: relative;
     z-index: 30;
-    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem var(--pile-gutter) calc(var(--pile-gutter) * 2);
+    gap: 0.35rem;
+    min-height: calc(var(--chrome-bar-h) + 0.55rem);
+    padding:
+      calc(env(safe-area-inset-top, 0px) + var(--chrome-top-pad))
+      var(--pile-gutter)
+      0.5rem;
+    box-sizing: border-box;
+    background: transparent;
   }
 
   .mag-app-deckpile__top-start,
@@ -1132,15 +1146,21 @@ const rankInstrExamples = rankInstrExampleIds
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
     justify-items: center;
+    align-items: center;
+    min-height: var(--chrome-bar-h);
     overflow-x: clip;
     overflow-y: visible;
-    padding-bottom: max(0.85rem, calc(var(--deck-card-w-effective) * 0.04));
+    padding: 0;
   }
 
   .mag-app-deckpile__chrome {
     grid-row: 1;
     grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: var(--chrome-bar-h);
     transform: translateX(108%);
     opacity: 0;
     pointer-events: none;
@@ -1222,7 +1242,8 @@ const rankInstrExamples = rankInstrExampleIds
     align-items: center;
     gap: 0.3rem;
     margin: 0;
-    padding: 0.3rem 0.15rem;
+    min-height: var(--chrome-bar-h);
+    padding: 0 0.15rem;
     border: 0;
     background: transparent;
     color: rgba(226, 218, 200, 0.92);
@@ -1257,51 +1278,60 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text {
-    color: color-mix(in srgb, var(--chrome-ink) 88%, #1e3a7a);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:hover,
   .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:focus-visible {
-    color: var(--chrome-ink-deep);
+    color: rgba(255, 255, 255, 0.88);
   }
 
   .mag-app-deckpile__section-title {
     margin: 0;
-    font-family: var(--display);
-    font-size: var(--chrome-title-size);
-    font-weight: 600;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: var(--pile-title-size);
+    font-weight: 700;
     font-style: normal;
-    line-height: 1.02;
-    letter-spacing: -0.022em;
-    color: var(--chrome-ink);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: #fff;
     text-wrap: balance;
     text-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.55),
-      0 2px 0 rgba(255, 255, 255, 0.18),
-      0 3px 10px rgba(6, 18, 46, 0.22),
-      0 0 1px rgba(12, 29, 85, 0.85);
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 3px rgba(2, 8, 18, 0.48),
+      0 -1px 0 rgba(255, 255, 255, 0.12);
   }
 
   .mag-app-deckpile__chrome--deck .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--suits .mag-app-deckpile__section-title,
   .mag-app-deckpile__chrome--ranks .mag-app-deckpile__section-title {
-    color: var(--chrome-ink-deep);
-    font-weight: 600;
-    letter-spacing: -0.018em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--chrome-bar-h);
+    font-size: var(--pile-title-size);
+    line-height: 1.05;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     text-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.62),
-      0 2px 0 rgba(255, 255, 255, 0.22),
-      0 4px 12px rgba(6, 18, 46, 0.28),
-      0 0 1px rgba(199, 163, 106, 0.35);
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 3px rgba(2, 8, 18, 0.48),
+      0 -1px 0 rgba(255, 255, 255, 0.12);
   }
 
   .mag-app-deckpile__section-title--lines {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.04em;
+    justify-content: center;
+    gap: 0.02em;
+    min-height: var(--chrome-bar-h);
     line-height: 1.05;
+    font-size: var(--pile-title-size);
   }
 
   .mag-app-deckpile__section-title-line {
@@ -1321,9 +1351,9 @@ const rankInstrExamples = rankInstrExampleIds
 
   .mag-app-deckpile__brand-wrap :global(img.magister-logo.mag-app-deckpile__brand) {
     display: block;
-    width: min(calc(var(--deck-card-w-effective) * 0.496), 7.4rem);
-    max-width: 100%;
-    height: auto;
+    width: auto;
+    height: var(--chrome-bar-h);
+    max-width: min(calc(var(--deck-card-w-effective) * 0.82), 11.5rem);
     object-fit: contain;
     object-position: center;
   }
@@ -1333,11 +1363,15 @@ const rankInstrExamples = rankInstrExampleIds
     z-index: 60;
   }
 
+  .mag-app-deckpile__top-end .mag-app-deckpile__float {
+    min-height: var(--chrome-bar-h);
+  }
+
   .mag-app-deckpile__float {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    min-height: 2.2rem;
+    min-height: var(--chrome-bar-h);
     padding: 0.25rem 0.15rem;
     border: 0;
     border-radius: 0;
@@ -1438,12 +1472,6 @@ const rankInstrExamples = rankInstrExampleIds
     }
   }
 
-  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-suits-submenu),
-  .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-ranks-submenu) {
-    min-height: 100svh;
-    height: auto;
-    overflow: visible;
-  }
 
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
   :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
@@ -1632,6 +1660,15 @@ const rankInstrExamples = rankInstrExampleIds
   .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
   .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:hover:not(.is-expanded),
   .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
+    --pile-lift-y: -4px;
+  }
+
+  .mag-app-deckpile__card.is-tap-lift {
+    --pile-lift-y: -8px;
+  }
+
+  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card.is-tap-lift,
+  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card.is-tap-lift {
     --pile-lift-y: -4px;
   }
 

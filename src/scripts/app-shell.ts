@@ -43,6 +43,7 @@ export function mountAppShell(): void {
   const ageGate = root.querySelector<HTMLElement>('[data-app-age]');
   const ageBlocked = root.querySelector<HTMLElement>('[data-app-age-blocked]');
   const hub = root.querySelector<HTMLElement>('[data-app-hub]');
+  const hubSurface = root.querySelector<HTMLElement>('[data-hub-surface]');
   const pileWrap = root.querySelector<HTMLElement>('[data-deckpile-wrap]');
   const pileRig = root.querySelector<HTMLElement>('[data-pile-rig]');
   const pileShell = root.querySelector<HTMLElement>('[data-deckpile-shell]');
@@ -135,6 +136,19 @@ export function mountAppShell(): void {
 
   type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
 
+  const HUB_SURFACE_PANELS: readonly PanelId[] = ['deck', 'deck-ranks', 'deck-courts'];
+
+  function syncHubSurface(): void {
+    if (!hubSurface) return;
+    const hubOpen = Boolean(hub && !hub.hidden);
+    const themedPanelOpen = HUB_SURFACE_PANELS.some((id) => {
+      const panel = panels[id];
+      return Boolean(panel && !panel.hidden);
+    });
+    hubSurface.hidden = !(hubOpen || themedPanelOpen);
+    hubSurface.setAttribute('aria-hidden', hubSurface.hidden ? 'true' : 'false');
+  }
+
   const panels: Record<PanelId, HTMLElement | null> = {
     deck: root.querySelector<HTMLElement>('[data-panel="deck"]'),
     'deck-ranks': root.querySelector<HTMLElement>('[data-panel="deck-ranks"]'),
@@ -154,6 +168,7 @@ export function mountAppShell(): void {
 
   document.documentElement.classList.add('mag-app-active');
   document.body.classList.add('mag-app-body');
+  syncHubSurface();
 
   function resetPile(): void {
     const suitsStack = getSuitsStack();
@@ -342,29 +357,31 @@ export function mountAppShell(): void {
   }
 
   function collapsePileCard(card: HTMLElement): void {
-    card.classList.remove('is-expanded');
+    card.classList.remove('is-expanded', 'is-tap-lift');
     card.setAttribute('aria-expanded', 'false');
     blurPileCard(card);
     scheduleDeckpileStageSync();
   }
 
-  function setPileExpanded(card: HTMLElement): void {
-    const stack = card.closest<HTMLElement>('[data-pile-stack]');
-    if (!stack) return;
-    const prev = stack.querySelector<HTMLElement>('.mag-app-deckpile__card.is-expanded');
-    if (prev && prev !== card) collapsePileCard(prev);
-    stack.querySelectorAll<HTMLElement>('.mag-app-deckpile__card').forEach((el) => {
-      const on = el === card;
-      el.classList.toggle('is-expanded', on);
-      el.setAttribute('aria-expanded', on ? 'true' : 'false');
-    });
-    scheduleDeckpileStageSync();
+  const PILE_TAP_LIFT_MS = 340;
+
+  function runPileNavigate(card: HTMLElement, run: () => void): void {
+    if (card.dataset.soon === '1') return;
+    if (reduceMotion) {
+      run();
+      return;
+    }
+    card.classList.add('is-tap-lift');
+    window.setTimeout(() => {
+      run();
+    }, PILE_TAP_LIFT_MS);
   }
 
   function hidePanels(): void {
     Object.values(panels).forEach((panel) => {
       if (panel) panel.hidden = true;
     });
+    syncHubSurface();
   }
 
   function showHub(): void {
@@ -388,6 +405,7 @@ export function mountAppShell(): void {
       exitDeckSubmenu({ instant: true });
     }
     scheduleDeckpileStageSync();
+    syncHubSurface();
   }
 
   function showPanel(name: PanelId, returnTo?: PanelId | null): void {
@@ -405,6 +423,7 @@ export function mountAppShell(): void {
     hidePanels();
     panel.hidden = false;
     panel.scrollIntoView({ block: 'start', behavior: 'auto' });
+    syncHubSurface();
   }
 
   function closeLangMenu(): void {
@@ -561,20 +580,14 @@ export function mountAppShell(): void {
 
   bindDeckpileStageSync();
 
-  root.querySelectorAll<HTMLElement>('[data-pile-stack] .mag-app-deckpile__card').forEach((card) => {
+  root.querySelectorAll<HTMLElement>('[data-pile-stack="suits"] .mag-app-deckpile__card').forEach((card) => {
     card.addEventListener('mouseenter', () => {
       if (!finePointer.matches) return;
       const stack = card.closest<HTMLElement>('[data-pile-stack]');
       if (!stack) return;
-      if (stack.dataset.pileStack === 'suits') {
-        const anchor = stack.querySelector<HTMLElement>('.mag-app-deckpile__card--suit.is-suit-anchor');
-        if (!anchor || anchor === card) return;
-        clearSuitReveal(stack);
-        return;
-      }
-      const expanded = stack.querySelector<HTMLElement>('.mag-app-deckpile__card.is-expanded');
-      if (!expanded || expanded === card) return;
-      collapsePileCard(expanded);
+      const anchor = stack.querySelector<HTMLElement>('.mag-app-deckpile__card--suit.is-suit-anchor');
+      if (!anchor || anchor === card) return;
+      clearSuitReveal(stack);
     });
   });
 
@@ -590,12 +603,13 @@ export function mountAppShell(): void {
       toggleSuitCard(card);
       return;
     }
-    if (card.classList.contains('is-expanded')) {
-      if (card.dataset.door) activateDoor(card);
-      else if (card.dataset.deckItem) activateDeckItem(card);
+    if (card.dataset.door) {
+      runPileNavigate(card, () => activateDoor(card));
       return;
     }
-    setPileExpanded(card);
+    if (card.dataset.deckItem) {
+      runPileNavigate(card, () => activateDeckItem(card));
+    }
   });
 
   window.addEventListener('magister:play-closed', () => {
