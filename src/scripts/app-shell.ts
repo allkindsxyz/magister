@@ -2,6 +2,7 @@ const AGE_COOKIE = 'magister_age_16';
 const LEGACY_AGE_COOKIE = 'magister_age_14';
 const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const SUIT_STACK_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
+import { trackEvent } from '../lib/analytics';
 import { mountInstructionCards } from './instruction-cards';
 import { parseRoomFromLocation } from './online-table';
 
@@ -467,6 +468,7 @@ export function mountAppShell(): void {
     panel.hidden = false;
     panel.scrollIntoView({ block: 'start', behavior: 'auto' });
     syncHubSurface();
+    trackEvent('app_panel', { panel: name });
   }
 
   function closeLangMenu(): void {
@@ -483,6 +485,7 @@ export function mountAppShell(): void {
   }
 
   function openGame(game: string): void {
+    trackEvent('play_game', { game });
     showPanel('play');
     window.dispatchEvent(new CustomEvent('magister:open-game', { detail: { game } }));
   }
@@ -508,6 +511,7 @@ export function mountAppShell(): void {
 
   function activateDoor(door: HTMLElement): void {
     const action = door.dataset.door;
+    if (action) trackEvent('hub_door', { door: action });
     if (action === 'deck') {
       enterDeckSubmenu();
       return;
@@ -540,11 +544,13 @@ export function mountAppShell(): void {
 
   function confirmAge(): void {
     writeCookie(AGE_COOKIE, '1', AGE_MAX_AGE);
+    trackEvent('age_gate', { result: 'yes' });
     showHub();
     openOnlineFromInviteLink();
   }
 
   function denyAge(): void {
+    trackEvent('age_gate', { result: 'no' });
     if (ageGate) ageGate.hidden = true;
     if (ageBlocked) ageBlocked.hidden = false;
   }

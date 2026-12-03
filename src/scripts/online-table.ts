@@ -1,4 +1,5 @@
 import type { OnlineCopy } from '../i18n/onlineCopy';
+import { trackEvent } from '../lib/analytics';
 import {
   ONLINE_CARD_BACK,
   ONLINE_DECK,
@@ -2575,6 +2576,7 @@ export function mountOnlineTable(
         return;
       }
       roomId = data.roomId;
+      trackEvent('online_room_create');
       rememberInviteUrl(data.inviteUrl ?? buildInviteUrl(roomId));
       if (data.playerToken) {
         playerToken = data.playerToken;

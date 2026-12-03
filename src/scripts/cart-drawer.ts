@@ -11,6 +11,7 @@ import {
   setLineQty,
   type CartLine,
 } from '../lib/cart';
+import { trackEvent } from '../lib/analytics';
 import { formatPrice } from '../lib/pricing';
 import { SKUS } from '../lib/catalog';
 import type { Lang } from '../i18n/utils';
@@ -370,6 +371,7 @@ export function mountCartDrawer(root: HTMLElement): void {
         else setPreorderError(ui.preorder_error);
         return;
       }
+      trackEvent('preorder_submit', { items: lines.length, lang });
       showPreorderSuccess();
     } catch {
       setPreorderError(ui.preorder_error);

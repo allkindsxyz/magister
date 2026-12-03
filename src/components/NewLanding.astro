@@ -431,10 +431,8 @@ const specs = [
 </div>
 
 <script>
+  import { trackEvent } from '../lib/analytics';
   import { addToCart, OPEN_EVENT } from '../lib/cart';
-
-  // Later: Art Edition clicks and purchases, waitlist signups, the two-deck checkbox,
-  // interactive completion, FAQ opens, and scroll depth to #editions.
 
   const WORLD = 'clubs';
   const COUNT = 7;
@@ -547,6 +545,7 @@ const specs = [
         waitBtn.disabled = false;
         return;
       }
+      trackEvent('waitlist_submit', { two_deck: data.get('twoDeck') === 'on' });
       wait.replaceWith(doneNote());
     } catch {
       showWaitError('store');
