@@ -358,6 +358,7 @@ export function mountAppShell(): void {
     pileWrap.classList.add('is-learn-timed-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
+    window.dispatchEvent(new CustomEvent('magister:fw-timed-warm'));
   }
 
   const PILE_SLIDE_MS = 680;

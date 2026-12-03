@@ -155,6 +155,7 @@ export function mountPlayGames(): void {
   const live = must(root, '#play-live');
   const isApp = root.dataset.playVariant === 'app';
   let timedDoorEntry = false;
+  let timedDeckImagesWarmed = false;
   const recordBtn = must<HTMLButtonElement>(root, '.play-record-open');
   const backBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-back');
   const closeBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-close');
@@ -746,11 +747,37 @@ export function mountPlayGames(): void {
     playMenu.hidden = true;
   }
 
+  function warmTimedDeckImages(): void {
+    if (timedDeckImagesWarmed) return;
+    timedDeckImagesWarmed = true;
+    const urls = [data.cardBack, ...cards.map((card) => card.image)].filter(Boolean);
+    const run = (): void => {
+      void Promise.all(
+        urls.map(
+          (url) =>
+            new Promise<void>((resolve) => {
+              const img = new Image();
+              img.decoding = 'async';
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+              img.src = url;
+            }),
+        ),
+      );
+    };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(run, { timeout: 4000 });
+    } else {
+      window.setTimeout(run, 120);
+    }
+  }
+
   function openGame(game: string): void {
     hidePlayMenu();
     if (game === 'fw-timed') {
       timedDoorEntry = true;
       setPressed('learn');
+      warmTimedDeckImages();
       show('fw-spread-intro');
       return;
     }
@@ -1515,6 +1542,7 @@ export function mountPlayGames(): void {
   }
 
   function beginSpread(): void {
+    warmTimedDeckImages();
     sortToken += 1;
     const token = sortToken;
     window.clearInterval(sortTimer);
@@ -1984,7 +2012,10 @@ export function mountPlayGames(): void {
     }
     else if (action === 'record-close') recordSheet.hidden = true;
     else if (action === 'fw-enter') enterWorlds();
-    else if (action === 'fw-timed') show('fw-spread-intro');
+    else if (action === 'fw-timed') {
+      warmTimedDeckImages();
+      show('fw-spread-intro');
+    }
     else if (action === 'fw-back') show('fw-threshold');
     else if (action === 'fw-back-worlds') show('fw-worlds');
     else if (action === 'fw-back-suit') showSuit();
@@ -2081,7 +2112,6 @@ export function mountPlayGames(): void {
 
   window.addEventListener('magister:play-fate-enter', () => {
     if (!isApp) return;
-    fatePileOpen = true;
     setPressed('birthday');
     resetBirthFlip();
     birthFocus?.focus({ preventScroll: true });
@@ -2089,8 +2119,11 @@ export function mountPlayGames(): void {
 
   window.addEventListener('magister:play-fate-exit', () => {
     if (!isApp) return;
-    fatePileOpen = false;
     resetBirthFlip();
     setPressed(null);
+  });
+
+  window.addEventListener('magister:fw-timed-warm', () => {
+    warmTimedDeckImages();
   });
 }
