@@ -6,16 +6,20 @@ const PIPS = ['2', '3', '4', '5', '6', '7', '8', '9', '10'];
 type QuizCard = {
   id: string;
   value: string;
+  suit: string;
+  symbol: string;
   image: string;
   title: string;
+  summary: string;
+  description: string;
   label: string;
 };
 
-type ExampleCard = {
-  image: string;
-  label: string;
-  caption?: string;
-};
+function summaryLine(card: QuizCard): string {
+  const text = card.summary.trim();
+  const sentence = text.split(/(?<=[.!?。])\s/)[0] ?? text;
+  return sentence.length > 180 ? `${sentence.slice(0, 177).trimEnd()}…` : sentence;
+}
 
 function parseJson<T>(raw: string | undefined): T | null {
   if (!raw) return null;
@@ -26,6 +30,139 @@ function parseJson<T>(raw: string | undefined): T | null {
   }
 }
 
+function bindRanksLoupe(stage: HTMLElement): {
+  hide: () => void;
+  isActive: () => boolean;
+  hadLoupeGesture: () => boolean;
+  clearLoupeGesture: () => void;
+} {
+  const loupe = document.createElement('div');
+  loupe.className = 'mag-app-ranks-loupe';
+  loupe.hidden = true;
+  document.body.append(loupe);
+  const lensSize = (): number => (window.matchMedia('(max-width: 859px)').matches ? 222 : 264);
+  let hold = 0;
+  let active = false;
+  let loupeGesture = false;
+  let img: HTMLImageElement | null = null;
+  let startX = 0;
+  let startY = 0;
+  let pointer = -1;
+
+  const hide = (): void => {
+    window.clearTimeout(hold);
+    hold = 0;
+    active = false;
+    img = null;
+    pointer = -1;
+    loupe.hidden = true;
+  };
+
+  const place = (image: HTMLImageElement, x: number, y: number, lift: number): void => {
+    const rect = image.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) return;
+    const zoom = 2.5;
+    const lens = lensSize();
+    const localX = Math.min(Math.max(x - rect.left, 0), rect.width);
+    const localY = Math.min(Math.max(y - rect.top, 0), rect.height);
+    const src = image.currentSrc || image.src;
+    const left = Math.min(Math.max(8, x - lens / 2), window.innerWidth - lens - 8);
+    const top = Math.min(Math.max(8, y - lens / 2 - lift), window.innerHeight - lens - 8);
+    loupe.hidden = false;
+    loupe.style.width = `${lens}px`;
+    loupe.style.height = `${lens}px`;
+    loupe.style.left = `${left}px`;
+    loupe.style.top = `${top}px`;
+    loupe.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+    loupe.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+    loupe.style.backgroundPosition = `${lens / 2 - localX * zoom}px ${lens / 2 - localY * zoom}px`;
+  };
+
+  const cardImage = (target: EventTarget | null): HTMLImageElement | null => {
+    if (!(target instanceof Element)) return null;
+    const found = target.closest('[data-ranks-quiz-img]');
+    return found instanceof HTMLImageElement ? found : null;
+  };
+
+  stage.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || pointer >= 0) return;
+    const found = cardImage(event.target);
+    if (!found) {
+      if (active) hide();
+      return;
+    }
+    active = true;
+    place(found, event.clientX, event.clientY, 0);
+  });
+  stage.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') hide();
+  });
+
+  stage.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const found = cardImage(event.target);
+      if (!touch || !found) return;
+      pointer = touch.identifier;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      img = found;
+      loupeGesture = false;
+      window.clearTimeout(hold);
+      hold = window.setTimeout(() => {
+        if (!img) return;
+        active = true;
+        loupeGesture = true;
+        place(img, startX, startY, lensSize() * 0.65);
+      }, 260);
+    },
+    { passive: true },
+  );
+
+  stage.addEventListener(
+    'touchmove',
+    (event) => {
+      const touch = [...event.touches].find((item) => item.identifier === pointer);
+      if (!touch) return;
+      if (!active) {
+        if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 8) {
+          window.clearTimeout(hold);
+          hold = 0;
+          img = null;
+          pointer = -1;
+        }
+        return;
+      }
+      event.preventDefault();
+      if (img) place(img, touch.clientX, touch.clientY, lensSize() * 0.65);
+    },
+    { passive: false },
+  );
+
+  const endTouch = (event: TouchEvent): void => {
+    if ([...event.changedTouches].some((item) => item.identifier === pointer)) hide();
+  };
+  stage.addEventListener('touchend', endTouch);
+  stage.addEventListener('touchcancel', endTouch);
+
+  stage.addEventListener('contextmenu', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-ranks-quiz-img]')) {
+      event.preventDefault();
+    }
+  });
+
+  return {
+    hide,
+    isActive: () => active,
+    hadLoupeGesture: () => loupeGesture,
+    clearLoupeGesture: () => {
+      loupeGesture = false;
+    },
+  };
+}
+
 export function mountRanksPile(): void {
   const stack = document.querySelector<HTMLElement>('[data-pile-stack="ranks"]');
   if (!stack) return;
@@ -33,35 +170,89 @@ export function mountRanksPile(): void {
   const copy = parseJson<RanksPileCopy>(
     document.getElementById('magister-ranks-pile-copy')?.textContent ?? undefined,
   );
-  const examples =
-    parseJson<ExampleCard[]>(
-      document.getElementById('magister-ranks-instr-examples')?.textContent ?? undefined,
-    ) ?? [];
   const pool =
     parseJson<QuizCard[]>(document.getElementById('magister-ranks-quiz-pool')?.textContent ?? undefined) ??
     [];
   if (!copy || pool.length === 0) return;
 
-  const quizBtn = stack.querySelector<HTMLButtonElement>('[data-ranks-quiz]');
-  const flipRoot = stack.querySelector<HTMLElement>('.mag-app-ranks-quiz__flip');
+  const deckWrap = stack.querySelector<HTMLElement>('[data-ranks-deck-wrap]');
+  const stage = stack.querySelector<HTMLElement>('.mag-app-ranks-lesson__stage');
+  const cardShell = stack.querySelector<HTMLElement>('[data-ranks-card]');
+  const cardPeek = stack.querySelector<HTMLElement>('[data-ranks-card-peek]');
   const quizImg = stack.querySelector<HTMLImageElement>('[data-ranks-quiz-img]');
-  const prompt = stack.querySelector<HTMLElement>('[data-ranks-quiz-prompt]');
+  const quizImgPeek = stack.querySelector<HTMLImageElement>('[data-ranks-quiz-img-peek]');
+  const quizPanel = stack.querySelector<HTMLElement>('[data-ranks-quiz-panel]');
   const dial = stack.querySelector<HTMLElement>('[data-ranks-quiz-dial]');
   const reply = stack.querySelector<HTMLElement>('[data-ranks-quiz-reply]');
   const replyLine = stack.querySelector<HTMLElement>('[data-ranks-quiz-line]');
   const nextBtn = stack.querySelector<HTMLButtonElement>('[data-ranks-quiz-next]');
-  const instrImg = stack.querySelector<HTMLImageElement>('[data-ranks-instr-img]');
-  const instrCaption = stack.querySelector<HTMLElement>('[data-ranks-instr-caption]');
-  if (!quizBtn || !flipRoot || !quizImg || !dial || !reply || !replyLine || !nextBtn || !prompt) return;
+  const kicker = stack.querySelector<HTMLElement>('[data-ranks-kicker]');
+  const rankEl = stack.querySelector<HTMLElement>('[data-ranks-rank]');
+  const symbolEl = stack.querySelector<HTMLElement>('[data-ranks-symbol]');
+  const cardTitle = stack.querySelector<HTMLElement>('[data-ranks-card-title]');
+  const cardCopyEl = stack.querySelector<HTMLElement>('[data-ranks-card-copy]');
+  const ledeEl = stack.querySelector<HTMLElement>('[data-ranks-lede]');
+  const summaryEl = stack.querySelector<HTMLElement>('[data-ranks-summary]');
+  const storyBtn = stack.querySelector<HTMLButtonElement>('[data-ranks-story]');
+  const storyFull = stack.querySelector<HTMLElement>('[data-ranks-story-full]');
+  const zoomRoot = document.querySelector<HTMLElement>('[data-ranks-zoom]');
+  const zoomImg = document.querySelector<HTMLImageElement>('[data-ranks-zoom-img]');
+  const zoomToggle = document.querySelector<HTMLButtonElement>('[data-ranks-zoom-toggle]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const LIFT_BEFORE_ZOOM_MS = 200;
+
+  if (
+    !deckWrap ||
+    !stage ||
+    !cardShell ||
+    !cardPeek ||
+    !quizImg ||
+    !quizImgPeek ||
+    !quizPanel ||
+    !dial ||
+    !reply ||
+    !replyLine ||
+    !nextBtn ||
+    !kicker ||
+    !rankEl ||
+    !symbolEl ||
+    !cardTitle ||
+    !cardCopyEl ||
+    !ledeEl ||
+    !summaryEl ||
+    !storyBtn ||
+    !storyFull ||
+    !zoomRoot ||
+    !zoomImg ||
+    !zoomToggle
+  ) {
+    return;
+  }
 
   let quizQueue = shuffle([...pool]);
   let quizAt = 0;
-  let locked = false;
-  let flipped = false;
+  let awaitingNext = false;
+  let zoomOpen = false;
   let seenAt = 0;
-  let missedAt = 0;
-  let exampleAt = 0;
-  let exampleTimer = 0;
+  let loupeCtl: ReturnType<typeof bindRanksLoupe> | null = null;
+  let pendingQueue: QuizCard[] | null = null;
+
+  function hideCardPeek(): void {
+    cardPeek.hidden = true;
+    quizImgPeek.removeAttribute('src');
+  }
+
+  function showCardPeek(card: QuizCard): void {
+    quizImgPeek.src = card.image;
+    cardPeek.hidden = false;
+  }
+
+  function peekCardAfterCurrent(): QuizCard | undefined {
+    if (quizAt + 1 < quizQueue.length) return quizQueue[quizAt + 1];
+    if (!pendingQueue) pendingQueue = shuffle([...pool]);
+    return pendingQueue[0];
+  }
 
   function pickLine(poolLines: string[], at: number): string {
     return poolLines[at % poolLines.length] ?? poolLines[0] ?? '';
@@ -72,7 +263,7 @@ export function mountRanksPile(): void {
     PIPS.forEach((value) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'mag-app-ranks-quiz__pick';
+      btn.className = 'mag-app-ranks-lesson__pick';
       btn.dataset.rankValue = value;
       btn.textContent = value;
       dial.append(btn);
@@ -83,121 +274,283 @@ export function mountRanksPile(): void {
     return quizQueue[quizAt];
   }
 
-  function paintQuiz(): void {
+  let zoomLiftTimer = 0;
+
+  function clearCardLift(): void {
+    window.clearTimeout(zoomLiftTimer);
+    zoomLiftTimer = 0;
+    cardShell.classList.remove('is-tap-lift');
+  }
+
+  function closeZoom(): void {
+    if (!zoomOpen) return;
+    zoomOpen = false;
+    zoomRoot.hidden = true;
+    document.body.classList.remove('mag-app-ranks-zoom-open');
+    clearCardLift();
+    zoomImg.removeAttribute('src');
+  }
+
+  function revealZoom(): void {
+    const card = currentQuizCard();
+    if (!card || zoomOpen) return;
+    loupeCtl?.hide();
+    zoomImg.src = card.image;
+    zoomImg.alt = card.title;
+    zoomOpen = true;
+    zoomRoot.hidden = false;
+    document.body.classList.add('mag-app-ranks-zoom-open');
+    clearCardLift();
+  }
+
+  function openZoom(): void {
+    if (reduceMotion) {
+      revealZoom();
+      return;
+    }
+    cardShell.classList.add('is-tap-lift');
+    window.clearTimeout(zoomLiftTimer);
+    zoomLiftTimer = window.setTimeout(() => {
+      revealZoom();
+    }, LIFT_BEFORE_ZOOM_MS);
+  }
+
+  function wantsLiftBeforeZoom(pointerType: string): boolean {
+    return !reduceMotion && pointerType === 'mouse' && finePointer.matches;
+  }
+
+  function activateZoom(pointerType: string): void {
+    if (wantsLiftBeforeZoom(pointerType)) openZoom();
+    else revealZoom();
+  }
+
+  function toggleZoom(): void {
+    if (zoomOpen) closeZoom();
+    else revealZoom();
+  }
+
+  function resetStoryPanel(): void {
+    storyFull.hidden = true;
+    storyFull.replaceChildren();
+    storyBtn.textContent = copy.read_story_inline;
+    storyBtn.setAttribute('aria-expanded', 'false');
+    storyBtn.setAttribute('aria-label', copy.read_story);
+  }
+
+  function fillStory(card: QuizCard): boolean {
+    storyFull.replaceChildren();
+    for (const part of card.description.split(/\n+/)) {
+      const text = part.trim();
+      if (!text) continue;
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      storyFull.append(paragraph);
+    }
+    return storyFull.childElementCount > 0;
+  }
+
+  function toggleStory(): void {
     const card = currentQuizCard();
     if (!card) return;
-    locked = false;
-    flipped = false;
-    quizBtn.classList.remove('is-flipped', 'is-answered');
-    quizBtn.setAttribute('aria-expanded', 'false');
-    flipRoot.classList.remove('is-flipped');
-    prompt.hidden = true;
-    dial.hidden = true;
-    reply.hidden = true;
-    nextBtn.hidden = true;
-    quizImg.src = '/media/card-back.jpg';
-    quizImg.alt = '';
+    if (!storyFull.hidden) {
+      resetStoryPanel();
+      return;
+    }
+    if (!fillStory(card)) return;
+    storyFull.hidden = false;
+    storyBtn.textContent = copy.fold_story;
+    storyBtn.setAttribute('aria-expanded', 'true');
+    storyBtn.setAttribute('aria-label', copy.fold_story);
+  }
+
+  function setCardCopyVisible(visible: boolean): void {
+    cardCopyEl.classList.toggle('is-revealed', visible);
+    cardCopyEl.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  }
+
+  function paintCardCopy(card: QuizCard): void {
+    kicker.dataset.suit = card.suit;
+    rankEl.textContent = card.value;
+    symbolEl.textContent = card.symbol;
+    const title = card.title.trim();
+    cardTitle.textContent = /[.!?。…]$/.test(title) ? title : `${title}.`;
+    const brief = summaryLine(card);
+    summaryEl.textContent = brief;
+    resetStoryPanel();
+    const hasStory = card.description.trim().length > 0;
+    storyBtn.hidden = !hasStory;
+    ledeEl.hidden = brief.length === 0 && !hasStory;
+  }
+
+  function clearDialMarks(): void {
     dial.querySelectorAll('button').forEach((btn) => {
       btn.disabled = false;
-      btn.classList.remove('is-hit', 'is-miss');
+      btn.classList.remove('is-hit', 'is-miss', 'is-nay');
     });
+  }
+
+  function showCard(): void {
+    const card = currentQuizCard();
+    if (!card) return;
+    awaitingNext = false;
+    closeZoom();
+    stack.classList.remove('is-answered');
+    reply.hidden = true;
+    nextBtn.hidden = true;
+    clearDialMarks();
+    quizImg.src = card.image;
+    quizImg.alt = '';
+    paintCardCopy(card);
+    setCardCopyVisible(false);
+    quizPanel.classList.remove('is-dismissed');
+    hideCardPeek();
+    cardShell.classList.remove('is-card-exit', 'is-card-enter', 'is-card-snap');
   }
 
   function resetQueue(): void {
-    quizQueue = shuffle([...pool]);
+    quizQueue = pendingQueue ?? shuffle([...pool]);
+    pendingQueue = null;
     quizAt = 0;
-    paintQuiz();
+    showCard();
   }
 
-  function revealQuiz(): void {
-    if (locked || flipped) return;
+  function pulseNay(btn: HTMLButtonElement): void {
+    btn.classList.remove('is-nay');
+    btn.classList.add('is-miss');
+    if (!reduceMotion) {
+      void btn.offsetWidth;
+      btn.classList.add('is-nay');
+    }
+    window.setTimeout(() => {
+      btn.classList.remove('is-nay', 'is-miss');
+    }, reduceMotion ? 0 : 460);
+  }
+
+  function passPick(picked: string): void {
     const card = currentQuizCard();
     if (!card) return;
-    flipped = true;
-    flipRoot.classList.add('is-flipped');
-    quizBtn.classList.add('is-flipped');
-    quizBtn.setAttribute('aria-expanded', 'true');
-    quizImg.src = card.image;
-    quizImg.alt = card.title;
-    prompt.hidden = false;
-    dial.hidden = false;
-  }
-
-  function lockDial(picked: string, ok: boolean): void {
+    awaitingNext = true;
+    stack.classList.add('is-answered');
     dial.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
       btn.disabled = true;
-      if (btn.dataset.rankValue === picked) {
-        btn.classList.add(ok ? 'is-hit' : 'is-miss');
+      if (btn.dataset.rankValue === picked) btn.classList.add('is-hit');
+      if (btn.dataset.rankValue === card.value && btn.dataset.rankValue !== picked) {
+        btn.classList.add('is-hit');
       }
     });
-  }
-
-  function settle(ok: boolean, picked: string): void {
-    const card = currentQuizCard();
-    if (!card) return;
-    locked = true;
-    quizBtn.classList.add('is-answered');
-    const line = ok ? pickLine(copy.correct, seenAt++) : pickLine(copy.wrong, missedAt++);
+    const line = pickLine(copy.correct, seenAt++);
     replyLine.textContent = `${card.label}. ${line}`;
-    reply.hidden = false;
+    reply.hidden = true;
     nextBtn.hidden = false;
-    lockDial(picked, ok);
+    quizPanel.classList.add('is-dismissed');
+    quizImg.alt = card.title;
+    setCardCopyVisible(true);
   }
 
   function onPick(value: string): void {
-    if (locked || !flipped) return;
+    if (awaitingNext) return;
     const card = currentQuizCard();
     if (!card) return;
-    settle(value === card.value, value);
+    const btn = dial.querySelector<HTMLButtonElement>(`[data-rank-value="${value}"]`);
+    if (value === card.value) {
+      passPick(value);
+      return;
+    }
+    if (btn) pulseNay(btn);
   }
 
   function onNext(): void {
-    if (!locked) return;
-    if (quizAt + 1 < quizQueue.length) {
-      quizAt += 1;
-      paintQuiz();
+    if (!awaitingNext) return;
+    const advance = (): void => {
+      if (quizAt + 1 < quizQueue.length) {
+        quizAt += 1;
+        pendingQueue = null;
+        showCard();
+        return;
+      }
+      resetQueue();
+    };
+    if (reduceMotion) {
+      advance();
       return;
     }
-    resetQueue();
-  }
-
-  function tickExample(): void {
-    if (examples.length === 0) return;
-    exampleAt = (exampleAt + 1) % examples.length;
-    const item = examples[exampleAt];
-    if (!item) return;
-    if (instrImg) {
-      instrImg.src = item.image;
-    }
-    if (instrCaption) {
-      instrCaption.textContent = item.caption ?? item.label;
-    }
-  }
-
-  function startExampleRotation(): void {
-    window.clearInterval(exampleTimer);
-    if (examples.length < 2) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = reduceMotion ? 0 : 5200;
-    if (delay === 0) return;
-    exampleTimer = window.setInterval(tickExample, delay);
-  }
-
-  function stopExampleRotation(): void {
-    window.clearInterval(exampleTimer);
-    exampleTimer = 0;
+    const peek = peekCardAfterCurrent();
+    if (peek) showCardPeek(peek);
+    cardShell.classList.add('is-card-exit');
+    const onEnd = (event: TransitionEvent): void => {
+      if (event.propertyName !== 'transform') return;
+      cardShell.removeEventListener('transitionend', onEnd);
+      cardShell.classList.remove('is-card-exit');
+      cardShell.classList.add('is-card-snap');
+      advance();
+      requestAnimationFrame(() => {
+        cardShell.classList.remove('is-card-snap');
+      });
+    };
+    cardShell.addEventListener('transitionend', onEnd);
   }
 
   fillDial();
   resetQueue();
 
-  quizBtn.addEventListener('click', (event) => {
+  loupeCtl = bindRanksLoupe(stage);
+
+  const cardTapTarget = (target: EventTarget | null): boolean => {
+    return target instanceof Element && Boolean(target.closest('[data-ranks-quiz-img]'));
+  };
+
+  const onCardActivate = (event: PointerEvent): void => {
     event.stopPropagation();
-    if (!flipped) {
-      revealQuiz();
+    if (loupeCtl?.hadLoupeGesture()) {
+      loupeCtl.clearLoupeGesture();
       return;
     }
-    if (locked && event.target === nextBtn) return;
+    if (zoomOpen) {
+      closeZoom();
+      return;
+    }
+    activateZoom(event.pointerType);
+  };
+
+  deckWrap.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!cardTapTarget(event.target) || zoomOpen) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (!wantsLiftBeforeZoom(event.pointerType)) return;
+      if (loupeCtl?.hadLoupeGesture()) return;
+      cardShell.classList.add('is-tap-lift');
+    },
+    { passive: true },
+  );
+
+  deckWrap.addEventListener(
+    'pointerup',
+    (event) => {
+      if (!cardTapTarget(event.target)) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      onCardActivate(event);
+    },
+    { passive: true },
+  );
+
+  deckWrap.addEventListener(
+    'pointercancel',
+    () => {
+      if (!zoomOpen) clearCardLift();
+    },
+    { passive: true },
+  );
+
+  stage.addEventListener('click', (event) => {
+    if (finePointer.matches) return;
+    if (!cardTapTarget(event.target)) return;
+    event.preventDefault();
+  });
+
+  storyBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleStory();
   });
 
   dial.addEventListener('click', (event) => {
@@ -212,16 +565,29 @@ export function mountRanksPile(): void {
     onNext();
   });
 
+  zoomToggle.addEventListener('click', (event) => {
+    event.preventDefault();
+    toggleZoom();
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && zoomOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeZoom();
+    }
+  });
+
   window.addEventListener('magister:ranks-pile-enter', () => {
     seenAt = 0;
-    missedAt = 0;
     resetQueue();
-    startExampleRotation();
   });
 
   window.addEventListener('magister:ranks-pile-exit', () => {
-    stopExampleRotation();
-    paintQuiz();
+    loupeCtl?.hide();
+    closeZoom();
+    clearCardLift();
+    showCard();
   });
 }
 

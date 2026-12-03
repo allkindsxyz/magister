@@ -150,6 +150,8 @@ type CardJson = {
   value: string;
   suit: string;
   title: Record<Lang, string>;
+  summary: Record<Lang, string>;
+  description: Record<Lang, string>;
   image: string;
 };
 
@@ -163,29 +165,42 @@ const pipQuizCards = Object.values(cardJsonModules)
   .map((card) => ({
     id: card.id,
     value: card.value,
+    suit: card.suit,
+    symbol: suitSymbols[card.suit] ?? '',
     image: card.image,
     title: card.title[lang],
+    summary: card.summary[lang],
+    description: card.description[lang],
     label: `${card.value} ${suitSymbols[card.suit] ?? ''} — ${card.title[lang]}`,
   }));
 
-const rankInstrExampleIds = ['6-diamonds', '4-hearts', '9-spades', '3-clubs', '8-diamonds', '5-hearts'];
-const rankInstrExamples = rankInstrExampleIds
-  .map((id) => {
-    const card = Object.values(cardJsonModules)
-      .map((mod) => mod.default)
-      .find((entry) => entry.id === id);
-    if (!card) return undefined;
-    const symbol = suitSymbols[card.suit] ?? '';
-    return {
-      id: card.id,
-      value: card.value,
-      image: card.image,
-      title: card.title[lang],
-      label: `${card.value} ${symbol} — ${card.title[lang]}`,
-      caption: `${card.value} ${symbol}`,
-    };
-  })
-  .filter((card): card is NonNullable<typeof card> => card !== undefined);
+const courtValues = new Set(['A', 'J', 'Q', 'K']);
+const courtsSuitPickerOrder: SuitWorldId[] = ['hearts', 'diamonds', 'clubs', 'spades'];
+
+const courtQuizCards = Object.values(cardJsonModules)
+  .map((mod) => mod.default)
+  .filter((card) => courtValues.has(card.value))
+  .map((card) => ({
+    id: card.id,
+    value: card.value,
+    suit: card.suit,
+    symbol: suitSymbols[card.suit] ?? '',
+    image: card.image,
+    title: card.title[lang],
+    summary: card.summary[lang],
+    description: card.description[lang],
+    label: `${card.value} ${suitSymbols[card.suit] ?? ''} — ${card.title[lang]}`,
+  }));
+
+const courtsSuitChoices = courtsSuitPickerOrder
+  .map((suitId) => copy.suit_worlds.find((s) => s.id === suitId))
+  .filter((s): s is SuitWorldCopy => s !== undefined)
+  .map((suit) => ({
+    id: suit.id,
+    symbol: suitSymbols[suit.id] ?? '',
+    title: suit.title,
+  }));
+
 ---
 
 <div
@@ -255,6 +270,9 @@ const rankInstrExamples = rankInstrExampleIds
                 <span class="mag-app-deckpile__section-title-line">{copy.deck_menu.ranks_line1}</span>
                 <span class="mag-app-deckpile__section-title-line">{copy.deck_menu.ranks_line2}</span>
               </h1>
+            </div>
+            <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--courts" data-chrome-track="courts">
+              <h1 class="mag-app-deckpile__section-title">{copy.deck_topics_courts_title}</h1>
             </div>
           </div>
         </div>
@@ -437,82 +455,231 @@ const rankInstrExamples = rankInstrExampleIds
             is:inline
             set:html={JSON.stringify(copy.ranks_pile)}
           />
-          <script
-            id="magister-ranks-instr-examples"
-            type="application/json"
-            is:inline
-            set:html={JSON.stringify(rankInstrExamples)}
-          />
           <div class="mag-app-deckpile__track mag-app-deckpile__track--ranks" data-pile-track="ranks">
-            <div
-              class="mag-app-deckpile__stack mag-app-deckpile__stack--ranks"
-              data-pile-stack="ranks"
-              style="--pile-count: 2"
-            >
-              <button
-                type="button"
-                class="mag-app-deckpile__card mag-app-deckpile__card--ranks-quiz"
-                data-ranks-quiz
-                style={`--pile-i: 0; --pile-rot: ${(deckSubRotPattern[0] ?? 0).toFixed(2)}deg; --pile-shift: ${(deckSubShiftPattern[0] ?? 0).toFixed(1)}px`}
-                aria-label={copy.ranks_pile.quiz_cover}
-                aria-expanded="false"
-              >
-                <span class="mag-app-ranks-quiz">
-                  <span class="mag-app-ranks-quiz__flip">
-                    <span class="mag-app-ranks-quiz__face mag-app-ranks-quiz__face--cover">
-                      <span class="mag-app-deckpile__frame">
-                        <img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
-                        <span class="mag-app-deckpile__copy">
-                          <strong class="mag-app-deckpile__title">{copy.ranks_pile.quiz_cover}</strong>
-                        </span>
-                      </span>
-                    </span>
-                    <span class="mag-app-ranks-quiz__face mag-app-ranks-quiz__face--play">
-                      <span class="mag-app-deckpile__frame mag-app-deckpile__frame--face mag-app-deckpile__frame--ranks-play">
-                        <img data-ranks-quiz-img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
-                      </span>
-                      <span class="mag-app-ranks-quiz__panel">
-                        <p class="mag-app-ranks-quiz__prompt" data-ranks-quiz-prompt hidden>
-                          {copy.ranks_pile.quiz_prompt}
-                        </p>
-                        <div class="mag-app-ranks-quiz__dial" data-ranks-quiz-dial hidden></div>
-                        <div class="mag-app-ranks-quiz__reply" data-ranks-quiz-reply hidden>
-                          <p class="mag-app-ranks-quiz__reply-line" data-ranks-quiz-line></p>
-                          <button class="mag-app-ranks-quiz__next" type="button" data-ranks-quiz-next hidden>
-                            {copy.ranks_pile.next_card}
-                          </button>
-                        </div>
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              </button>
-              <div
-                class="mag-app-deckpile__card mag-app-deckpile__card--ranks-instr"
-                data-ranks-instruction
-                style={`--pile-i: 1; --pile-rot: ${(deckSubRotPattern[1] ?? 0).toFixed(2)}deg; --pile-shift: ${(deckSubShiftPattern[1] ?? 0).toFixed(1)}px`}
-              >
-                <span class="mag-app-deckpile__frame mag-app-deckpile__frame--ranks-instr">
-                  <div class="mag-app-ranks-instr__layout">
-                    <figure class="mag-app-ranks-instr__visual">
+            <section class="mag-app-ranks-lesson" data-pile-stack="ranks">
+              <p class="mag-app-ranks-lesson__intro">{copy.ranks_pile.instruction_body}</p>
+
+              <div class="mag-app-ranks-lesson__stage">
+                <div class="mag-app-ranks-lesson__deck" data-ranks-deck-wrap>
+                  <span class="mag-app-ranks-lesson__pile" aria-hidden="true"></span>
+                  <div
+                    class="mag-app-ranks-lesson__card mag-app-ranks-lesson__card--peek"
+                    data-ranks-card-peek
+                    hidden
+                    aria-hidden="true"
+                  >
+                    <span class="mag-app-ranks-lesson__frame mag-app-ranks-lesson__frame--face">
                       <img
-                        data-ranks-instr-img
-                        src={rankInstrExamples[0]?.image ?? '/cards/6-diamonds.webp'}
+                        data-ranks-quiz-img-peek
+                        src="/media/card-back.jpg"
                         alt=""
-                        width={280}
-                        height={400}
                         decoding="async"
                         draggable="false"
                       />
-                      <figcaption class="mag-app-ranks-instr__caption" data-ranks-instr-caption>
-                        {rankInstrExamples[0]?.caption ?? '6 ♦'}
-                      </figcaption>
-                    </figure>
-                    <p class="mag-app-ranks-instr__body">{copy.ranks_pile.instruction_body}</p>
+                    </span>
                   </div>
-                </span>
+                  <div class="mag-app-ranks-lesson__card mag-app-ranks-lesson__card--active" data-ranks-card>
+                    <span class="mag-app-ranks-lesson__frame mag-app-ranks-lesson__frame--face">
+                      <img
+                        data-ranks-quiz-img
+                        src="/media/card-back.jpg"
+                        alt=""
+                        decoding="async"
+                        draggable="false"
+                      />
+                    </span>
+                  </div>
+                </div>
+                <p class="mag-app-ranks-lesson__hints">
+                  <span
+                    class="mag-app-ranks-lesson__hint-icon"
+                    role="img"
+                    title={`${copy.ranks_pile.hint_zoom}. ${copy.ranks_pile.hint_loupe}`}
+                    aria-label={`${copy.ranks_pile.hint_zoom}. ${copy.ranks_pile.hint_loupe}`}
+                  >
+                    <svg
+                      class="mag-app-ranks-lesson__hint-svg"
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="10.5" cy="10.5" r="6.25" stroke="currentColor" stroke-width="1.85" />
+                      <path
+                        d="M15.2 15.2 20 20"
+                        stroke="currentColor"
+                        stroke-width="1.85"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                </p>
               </div>
-            </div>
+
+              <div class="mag-app-ranks-lesson__copy-slot" data-ranks-copy-slot>
+                <div class="mag-app-ranks-lesson__quiz" data-ranks-quiz-panel>
+                  <p class="mag-app-ranks-lesson__prompt">{copy.ranks_pile.quiz_prompt}</p>
+                  <div class="mag-app-ranks-lesson__dial" data-ranks-quiz-dial></div>
+                  <div class="mag-app-ranks-lesson__reply" data-ranks-quiz-reply hidden>
+                    <p class="mag-app-ranks-lesson__reply-line" data-ranks-quiz-line></p>
+                  </div>
+                </div>
+                <div class="mag-app-ranks-lesson__copy" data-ranks-card-copy aria-hidden="true">
+                  <h3 class="mag-app-ranks-lesson__headline" data-ranks-kicker>
+                    <span class="mag-app-ranks-lesson__pip" aria-hidden="true">
+                      <span class="mag-app-ranks-lesson__rank" data-ranks-rank></span>
+                      <span class="mag-app-ranks-lesson__suit" data-ranks-symbol></span>
+                    </span>
+                    <span class="mag-app-ranks-lesson__card-title" data-ranks-card-title></span>
+                  </h3>
+                  <p class="mag-app-ranks-lesson__lede" data-ranks-lede hidden>
+                    <span class="mag-app-ranks-lesson__summary" data-ranks-summary></span>
+                    <button type="button" class="mag-app-ranks-lesson__story-toggle" data-ranks-story hidden>
+                      {copy.ranks_pile.read_story_inline}
+                    </button>
+                  </p>
+                  <button
+                    class="mag-app-btn mag-app-btn--accent mag-app-ranks-lesson__next"
+                    type="button"
+                    data-ranks-quiz-next
+                    hidden
+                  >
+                    {copy.ranks_pile.next_card}
+                  </button>
+                  <div class="mag-app-ranks-lesson__story-full" data-ranks-story-full hidden></div>
+                </div>
+              </div>
+
+            </section>
+          </div>
+          <script
+            id="magister-courts-quiz-pool"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(courtQuizCards)}
+          />
+          <script
+            id="magister-courts-pile-copy"
+            type="application/json"
+            is:inline
+            set:html={JSON.stringify(copy.courts_pile)}
+          />
+          <div class="mag-app-deckpile__track mag-app-deckpile__track--courts" data-pile-track="courts">
+            <section class="mag-app-ranks-lesson" data-pile-stack="courts">
+              <p class="mag-app-ranks-lesson__intro">{copy.courts_pile.instruction_body}</p>
+
+              <div class="mag-app-ranks-lesson__suit-panel">
+                <p class="mag-app-ranks-lesson__prompt">{copy.courts_pile.choose_suit}</p>
+                <div class="mag-app-ranks-lesson__dial" data-courts-suit-dial>
+                  {
+                    courtsSuitChoices.map((suit) => (
+                      <button
+                        type="button"
+                        class="mag-app-ranks-lesson__pick mag-app-ranks-lesson__pick--suit"
+                        data-suit-id={suit.id}
+                        aria-pressed="false"
+                        aria-label={suit.title}
+                      >
+                        {suit.symbol}
+                      </button>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div class="mag-app-ranks-lesson__stage">
+                <div class="mag-app-ranks-lesson__deck" data-courts-deck-wrap>
+                  <span class="mag-app-ranks-lesson__pile" aria-hidden="true"></span>
+                  <div
+                    class="mag-app-ranks-lesson__card mag-app-ranks-lesson__card--peek"
+                    data-courts-card-peek
+                    hidden
+                    aria-hidden="true"
+                  >
+                    <span class="mag-app-ranks-lesson__frame mag-app-ranks-lesson__frame--face">
+                      <img
+                        data-courts-quiz-img-peek
+                        src="/media/card-back.jpg"
+                        alt=""
+                        decoding="async"
+                        draggable="false"
+                      />
+                    </span>
+                  </div>
+                  <div class="mag-app-ranks-lesson__card mag-app-ranks-lesson__card--active" data-courts-card>
+                    <span class="mag-app-ranks-lesson__frame mag-app-ranks-lesson__frame--face">
+                      <img
+                        data-courts-quiz-img
+                        src="/media/card-back.jpg"
+                        alt=""
+                        decoding="async"
+                        draggable="false"
+                      />
+                    </span>
+                  </div>
+                </div>
+                <p class="mag-app-ranks-lesson__hints">
+                  <span
+                    class="mag-app-ranks-lesson__hint-icon"
+                    role="img"
+                    title={`${copy.courts_pile.hint_zoom}. ${copy.courts_pile.hint_loupe}`}
+                    aria-label={`${copy.courts_pile.hint_zoom}. ${copy.courts_pile.hint_loupe}`}
+                  >
+                    <svg
+                      class="mag-app-ranks-lesson__hint-svg"
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="10.5" cy="10.5" r="6.25" stroke="currentColor" stroke-width="1.85" />
+                      <path
+                        d="M15.2 15.2 20 20"
+                        stroke="currentColor"
+                        stroke-width="1.85"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                </p>
+              </div>
+
+              <div class="mag-app-ranks-lesson__copy-slot" data-courts-copy-slot>
+                <div class="mag-app-ranks-lesson__quiz" data-courts-quiz-panel hidden>
+                  <p class="mag-app-ranks-lesson__prompt">{copy.courts_pile.quiz_prompt}</p>
+                  <div class="mag-app-ranks-lesson__dial" data-courts-quiz-dial></div>
+                  <div class="mag-app-ranks-lesson__reply" data-courts-quiz-reply hidden>
+                    <p class="mag-app-ranks-lesson__reply-line" data-courts-quiz-line></p>
+                  </div>
+                </div>
+                <div class="mag-app-ranks-lesson__copy" data-courts-card-copy aria-hidden="true">
+                  <h3 class="mag-app-ranks-lesson__headline" data-courts-kicker>
+                    <span class="mag-app-ranks-lesson__pip" aria-hidden="true">
+                      <span class="mag-app-ranks-lesson__rank" data-courts-rank></span>
+                      <span class="mag-app-ranks-lesson__suit" data-courts-symbol></span>
+                    </span>
+                    <span class="mag-app-ranks-lesson__card-title" data-courts-card-title></span>
+                  </h3>
+                  <p class="mag-app-ranks-lesson__lede" data-courts-lede hidden>
+                    <span class="mag-app-ranks-lesson__summary" data-courts-summary></span>
+                    <button type="button" class="mag-app-ranks-lesson__story-toggle" data-courts-story hidden>
+                      {copy.courts_pile.read_story_inline}
+                    </button>
+                  </p>
+                  <button
+                    class="mag-app-btn mag-app-btn--accent mag-app-ranks-lesson__next"
+                    type="button"
+                    data-courts-quiz-next
+                    hidden
+                  >
+                    {copy.courts_pile.next_card}
+                  </button>
+                  <div class="mag-app-ranks-lesson__story-full" data-courts-story-full hidden></div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
         </div>
@@ -727,12 +894,32 @@ const rankInstrExamples = rankInstrExampleIds
     </div>
   </section>
 
+  <div
+    class="mag-app-ranks-zoom"
+    data-ranks-zoom
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-label={copy.ranks_pile.hint_zoom}
+  >
+    <button
+      type="button"
+      class="mag-app-ranks-zoom__sheet"
+      data-ranks-zoom-toggle
+      aria-label={copy.ranks_pile.zoom_close}
+    >
+      <img data-ranks-zoom-img src="/media/card-back.jpg" alt="" decoding="async" draggable="false" />
+    </button>
+  </div>
+
 </div>
 
 <script>
   import { mountAppShell } from '../scripts/app-shell';
+  import { mountCourtsPile } from '../scripts/courts-pile';
   import { mountRanksPile } from '../scripts/ranks-pile';
   mountRanksPile();
+  mountCourtsPile();
   mountAppShell();
 </script>
 
@@ -1186,7 +1373,7 @@ const rankInstrExamples = rankInstrExampleIds
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu)
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
     .mag-app-deckpile__chrome--deck {
     transform: translateX(0);
     opacity: 1;
@@ -1213,6 +1400,20 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__chrome--ranks {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--deck,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--suits,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--ranks {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__chrome--courts {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1422,7 +1623,8 @@ const rankInstrExamples = rankInstrExampleIds
     padding-top: var(--hub-stage-gap);
   }
 
-  .mag-app-deckpile-wrap.is-stage-centered:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+  .mag-app-deckpile-wrap.is-stage-centered:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
+    .mag-app-deckpile {
     flex: 0 0 auto;
     justify-content: center;
     padding-top: 0;
@@ -1441,11 +1643,12 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   @media (max-height: 720px) and (max-width: 720px) {
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu) {
       gap: 0;
     }
 
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile__top {
+    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu):not(.is-courts-submenu)
+      .mag-app-deckpile__top {
       padding-bottom: calc(var(--pile-gutter) * 0.85);
     }
 
@@ -1476,21 +1679,25 @@ const rankInstrExamples = rankInstrExampleIds
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
   :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
   :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
-  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)) {
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
+  :global(html.mag-app-active:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)),
+  :global(body.mag-app-body:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)) {
     height: auto;
     min-height: 100%;
     overflow-y: auto;
   }
 
   :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-suits-submenu)),
-  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)) {
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-ranks-submenu)),
+  :global(#main-content:has([data-app] .mag-app-deckpile-wrap.is-courts-submenu)) {
     min-height: 100%;
     height: auto;
     overflow: visible;
   }
 
   .mag-app:has(.mag-app-deckpile-wrap.is-suits-submenu),
-  .mag-app:has(.mag-app-deckpile-wrap.is-ranks-submenu) {
+  .mag-app:has(.mag-app-deckpile-wrap.is-ranks-submenu),
+  .mag-app:has(.mag-app-deckpile-wrap.is-courts-submenu) {
     min-height: 100svh;
     height: auto;
     overflow-x: clip;
@@ -1498,14 +1705,16 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile-wrap.is-suits-submenu,
-  .mag-app-deckpile-wrap.is-ranks-submenu {
+  .mag-app-deckpile-wrap.is-ranks-submenu,
+  .mag-app-deckpile-wrap.is-courts-submenu {
     flex: 0 0 auto;
     min-height: auto;
     overflow: visible;
   }
 
   .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile,
-  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile {
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile {
     flex: 0 0 auto;
     min-height: min-content;
     overflow: visible;
@@ -1515,10 +1724,18 @@ const rankInstrExamples = rankInstrExampleIds
     padding-top: clamp(0.15rem, 0.8vh, 0.55rem);
   }
 
-  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__rig,
-  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__rig {
+  .mag-app-deckpile-wrap.is-suits-submenu .mag-app-deckpile__rig {
     flex: 0 0 auto;
     align-items: center;
+    justify-items: center;
+    overflow: visible;
+    padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
+  }
+
+  .mag-app-deckpile-wrap.is-ranks-submenu .mag-app-deckpile__rig,
+  .mag-app-deckpile-wrap.is-courts-submenu .mag-app-deckpile__rig {
+    flex: 0 0 auto;
+    align-items: start;
     justify-items: center;
     overflow: visible;
     padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
@@ -1561,7 +1778,8 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile__track--suits,
-  .mag-app-deckpile__track--ranks {
+  .mag-app-deckpile__track--ranks,
+  .mag-app-deckpile__track--courts {
     transform: translateX(108%);
     opacity: 0;
     pointer-events: none;
@@ -1594,6 +1812,21 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--ranks {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--hub,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--deck,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--suits,
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--ranks {
+    transform: translateX(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--courts {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -1711,228 +1944,640 @@ const rankInstrExamples = rankInstrExampleIds
     box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
-  .mag-app-deckpile__stack[data-pile-stack='ranks'] {
-    --pile-step: max(
-      calc(var(--deck-card-w-effective) * 0.132),
-      calc(var(--pile-title-size) * 1.02 + var(--pile-blurb-size) * 1.45 + 0.52rem),
-      2.65rem
-    );
+  .mag-app-deckpile__track--ranks,
+  .mag-app-deckpile__track--courts {
+    width: 100%;
+    max-width: min(var(--deck-card-w-effective), 100%);
   }
 
-  .mag-app-deckpile__card--ranks-instr {
-    cursor: default;
+  .mag-app-ranks-lesson__suit-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .mag-app-ranks-lesson.is-awaiting-suit .mag-app-ranks-lesson__hints {
+    visibility: hidden;
     pointer-events: none;
   }
 
-  .mag-app-deckpile__frame--ranks-instr {
-    display: block;
-    height: 100%;
-    overflow: hidden;
-    padding: 0.74rem 0.8rem 0.88rem;
-    background: #ffffff;
-    color: #121820;
-    border-color: rgba(18, 24, 32, 0.2);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      var(--card-edge-thick);
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='hearts'],
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='diamonds'] {
+    color: #c45656;
   }
 
-  .mag-app-deckpile__frame--ranks-instr::after {
-    opacity: 0;
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='clubs'],
+  .mag-app-ranks-lesson__pick--suit[data-suit-id='spades'] {
+    color: #0a0a0a;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.85);
   }
 
-  .mag-app-ranks-instr__layout {
-    position: relative;
-    z-index: 3;
-    display: grid;
-    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
-    column-gap: 0.62rem;
-    row-gap: 0.42rem;
-    align-items: start;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
+  .mag-app-ranks-lesson__pick--suit.is-suit-active {
+    border-color: rgba(236, 208, 155, 0.95);
+    background: rgba(12, 29, 85, 0.92);
+    box-shadow: 0 0 0 1px rgba(236, 208, 155, 0.35);
   }
 
-  .mag-app-ranks-instr__visual {
-    margin: 0;
+  .mag-app-ranks-lesson__pick--suit {
+    flex: 0 0 3.1rem;
+    max-width: 3.4rem;
+    font-size: clamp(1.45rem, calc(var(--deck-card-w-effective) * 0.065), 1.85rem);
+  }
+
+  .mag-app-ranks-lesson {
     display: flex;
     flex-direction: column;
-    gap: 0.38rem;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    min-width: 0;
-  }
-
-  .mag-app-deckpile__frame--ranks-instr .mag-app-ranks-instr__visual img {
-    position: relative;
-    inset: auto;
-    display: block;
+    align-items: stretch;
+    gap: clamp(0.85rem, 2.8vh, 1.35rem);
     width: 100%;
-    height: auto;
-    max-width: 100%;
-    max-height: none;
-    border-radius: 0.35rem;
-    border: 1px solid rgba(18, 24, 32, 0.14);
-    box-shadow: 0 3px 8px rgba(18, 24, 32, 0.12);
-    aspect-ratio: 5 / 7.1;
-    object-fit: cover;
-    object-position: center top;
   }
 
-  .mag-app-ranks-instr__caption {
+  .mag-app-ranks-lesson__intro {
     margin: 0;
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 1.02);
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: 0.02em;
-    color: rgba(18, 24, 32, 0.94);
-    text-align: center;
-    text-wrap: pretty;
-  }
-
-  .mag-app-ranks-instr__body {
-    margin: 0;
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: start;
     font-family: Manrope, system-ui, sans-serif;
     font-size: var(--pile-blurb-size);
     font-weight: 600;
-    line-height: 1.4;
-    color: rgba(18, 24, 32, 0.9);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.94);
+    text-align: center;
     text-wrap: pretty;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.45),
+      0 1px 3px rgba(2, 8, 18, 0.35);
   }
 
-  .mag-app-ranks-quiz {
+  .mag-app-ranks-lesson__stage {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+  }
+
+  .mag-app-ranks-lesson__copy-slot {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-areas: 'slot';
+    width: 100%;
+    min-height: clamp(9rem, 32vh, 16.5rem);
+    margin: 0 auto;
+  }
+
+  .mag-app-ranks-lesson__copy-slot > .mag-app-ranks-lesson__quiz,
+  .mag-app-ranks-lesson__copy-slot > .mag-app-ranks-lesson__copy {
+    grid-area: slot;
+    width: min(100%, var(--pile-card-w), 88vw);
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .mag-app-ranks-lesson__deck {
+    position: relative;
+    display: block;
+    width: min(var(--pile-card-w), 88vw);
+    aspect-ratio: 5 / 7.1;
+    margin: 0 auto;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .mag-app-ranks-lesson__deck * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mag-app-ranks-lesson__pile {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 0.55rem;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(0.22rem, 0.28rem) rotate(1.2deg);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 45%),
+      url('/media/card-back.jpg') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.72);
+  }
+
+  .mag-app-ranks-lesson__pile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--card-stack-shadow);
+    transform: translate(-0.18rem, -0.15rem) rotate(-0.85deg);
+    background: url('/media/card-back.jpg') center / cover no-repeat;
+    border: 1px solid rgba(2, 8, 20, 0.65);
+    z-index: -1;
+  }
+
+  .mag-app-ranks-lesson__card--peek {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     display: block;
     width: 100%;
     height: 100%;
+    pointer-events: none;
   }
 
-  .mag-app-ranks-quiz__flip {
+  .mag-app-ranks-lesson__card--peek[hidden] {
+    display: none !important;
+  }
+
+  .mag-app-ranks-lesson__card--active {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 220ms var(--carousel-ease),
+      box-shadow 220ms var(--carousel-ease),
+      opacity 320ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mag-app-ranks-lesson__card--active.is-tap-lift {
+      transform: translateY(-8px);
+    }
+
+    .mag-app-ranks-lesson__card--active.is-tap-lift .mag-app-ranks-lesson__frame {
+      box-shadow:
+        0 18px 40px rgba(2, 8, 18, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .mag-app-ranks-lesson__card--active:hover:not(.is-card-exit) {
+      transform: translateY(-6px);
+    }
+
+    .mag-app-ranks-lesson__card--active:hover:not(.is-card-exit) .mag-app-ranks-lesson__frame {
+      box-shadow:
+        0 16px 36px rgba(2, 8, 18, 0.46),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  .mag-app-ranks-lesson__card.is-card-exit {
+    transform: translate(42%, 48%) rotate(7deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mag-app-ranks-lesson__card.is-card-snap {
+    transition: none !important;
+    transform: none;
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mag-app-ranks-lesson__frame--face img {
+      cursor: zoom-in;
+    }
+  }
+
+  .mag-app-ranks-lesson__frame--face img {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .mag-app-ranks-lesson__frame {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 560ms var(--carousel-ease);
+    border-radius: 0.55rem;
+    overflow: hidden;
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: #0c1d55;
+    box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
+    transition: box-shadow 220ms var(--carousel-ease);
   }
 
-  .mag-app-ranks-quiz__flip.is-flipped {
-    transform: rotateY(180deg);
-  }
-
-  .mag-app-ranks-quiz__face {
+  .mag-app-ranks-lesson__frame img {
     position: absolute;
     inset: 0;
-    backface-visibility: hidden;
-  }
-
-  .mag-app-ranks-quiz__face--play {
-    transform: rotateY(180deg);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .mag-app-deckpile__frame--ranks-play {
-    flex: 1 1 auto;
-    min-height: 0;
     display: block;
-  }
-
-  .mag-app-deckpile__frame--ranks-play img {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center top;
   }
 
-  .mag-app-ranks-quiz__panel {
-    position: relative;
-    z-index: 4;
-    margin-top: auto;
+  .mag-app-ranks-lesson__copy {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.45rem 0.55rem 0.55rem;
-    background: linear-gradient(180deg, rgba(4, 15, 35, 0.02) 0%, rgba(4, 15, 35, 0.72) 100%);
+    align-items: stretch;
+    gap: 0.4rem;
+    width: 100%;
+    text-align: left;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  .mag-app-ranks-quiz__prompt {
+  .mag-app-ranks-lesson__copy.is-revealed {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .mag-app-ranks-lesson__headline {
     margin: 0;
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 0.96);
+    max-width: 100%;
+    padding-left: 5ch;
+    font-weight: inherit;
+    line-height: 1.12;
+    color: #fff;
+    text-align: left;
+    text-indent: -5ch;
+    text-wrap: pretty;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 3px rgba(2, 8, 18, 0.48);
+  }
+
+  .mag-app-ranks-lesson__pip {
+    display: inline;
+    margin-right: 0.38rem;
+    font-family: 'Newsreader', 'Iowan Old Style', 'Baskerville', Georgia, serif;
+    font-size: calc(var(--pile-title-size) * 0.8);
+    font-weight: 400;
+    line-height: 1.12;
+    font-variant-numeric: tabular-nums;
+    vertical-align: baseline;
+  }
+
+  .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__suit {
+    white-space: nowrap;
+  }
+
+  .mag-app-ranks-lesson__headline[data-suit='hearts'] .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__headline[data-suit='hearts'] .mag-app-ranks-lesson__suit,
+  .mag-app-ranks-lesson__headline[data-suit='diamonds'] .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__headline[data-suit='diamonds'] .mag-app-ranks-lesson__suit {
+    color: #c45656;
+  }
+
+  .mag-app-ranks-lesson__headline[data-suit='clubs'] .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__headline[data-suit='clubs'] .mag-app-ranks-lesson__suit,
+  .mag-app-ranks-lesson__headline[data-suit='spades'] .mag-app-ranks-lesson__rank,
+  .mag-app-ranks-lesson__headline[data-suit='spades'] .mag-app-ranks-lesson__suit {
+    color: #0a0a0a;
+  }
+
+  .mag-app-ranks-lesson__card-title {
+    display: inline;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: calc(var(--pile-title-size) * 0.8);
     font-weight: 700;
-    line-height: 1.3;
-    color: #f0e7d5;
+    letter-spacing: -0.035em;
+    color: #fff;
+    vertical-align: baseline;
+    white-space: normal;
+  }
+
+  .mag-app-ranks-lesson__lede {
+    margin: 0;
+    width: 100%;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: var(--pile-blurb-size);
+    font-weight: 600;
+    line-height: 1.45;
+    color: rgba(226, 218, 200, 0.94);
+    text-align: left;
+    text-wrap: pretty;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.52),
+      0 1px 2px rgba(2, 8, 18, 0.38);
+  }
+
+  .mag-app-ranks-lesson__summary {
+    display: inline;
+  }
+
+  .mag-app-ranks-lesson__story-toggle {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    padding-left: 0.28em;
+    border: 0;
+    background: none;
+    vertical-align: baseline;
+    color: rgba(236, 208, 155, 0.96);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: rgba(236, 208, 155, 0.45);
+    text-underline-offset: 0.16em;
+    white-space: nowrap;
+  }
+
+  .mag-app-ranks-lesson__story-toggle:hover,
+  .mag-app-ranks-lesson__story-toggle:focus-visible {
+    color: #fff;
+  }
+
+  .mag-app-ranks-lesson__story-full {
+    width: 100%;
+    margin: 0.2rem 0 0;
+    color: rgba(226, 218, 200, 0.94);
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: var(--pile-blurb-size);
+    font-weight: 600;
+    line-height: 1.55;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .mag-app-ranks-lesson__story-full p {
+    margin: 0;
+  }
+
+  .mag-app-ranks-lesson__story-full p + p {
+    margin-top: 0.65rem;
+  }
+
+  .mag-app-ranks-lesson__hints {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    width: 100%;
+  }
+
+  .mag-app-ranks-lesson__hint-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.88);
+    filter: drop-shadow(0 1px 2px rgba(2, 8, 18, 0.45));
+  }
+
+  .mag-app-ranks-lesson__hint-svg {
+    display: block;
+  }
+
+  .mag-app-ranks-lesson__quiz {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .mag-app-ranks-lesson__quiz.is-dismissed {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .mag-app-ranks-lesson__prompt {
+    margin: 0;
+    font-family: Inter, Manrope, system-ui, sans-serif;
+    font-size: clamp(0.8rem, 3.15vw, calc(var(--pile-title-size) * 0.88));
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-align: left;
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 3px rgba(2, 8, 18, 0.48);
+  }
+
+  .mag-app-ranks-lesson__dial {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.35rem;
+  }
+
+  .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__prompt {
+    width: 100%;
+    text-align: center;
+  }
+
+  .mag-app-ranks-lesson__suit-panel .mag-app-ranks-lesson__dial {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    gap: 0.45rem;
+  }
+
+  [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz {
+    align-items: center;
+  }
+
+  [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz .mag-app-ranks-lesson__prompt {
+    width: 100%;
+    text-align: center;
+  }
+
+  [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz .mag-app-ranks-lesson__dial {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    gap: 0.45rem;
+  }
+
+  [data-pile-stack='courts'] .mag-app-ranks-lesson__quiz .mag-app-ranks-lesson__pick {
+    flex: 0 0 2.75rem;
+  }
+
+  .mag-app-ranks-lesson__pick {
+    appearance: none;
+    flex: 1 0 2.55rem;
+    min-height: 2.75rem;
+    max-width: 3.4rem;
+    padding: 0.28rem 0.4rem;
+    border-radius: 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(8, 20, 48, 0.45);
+    color: #fff;
+    font-family: var(--display);
+    font-size: clamp(1.25rem, calc(var(--deck-card-w-effective) * 0.058), 1.65rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    cursor: pointer;
     text-shadow: 0 1px 2px rgba(2, 8, 18, 0.45);
   }
 
-  .mag-app-ranks-quiz__dial {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.28rem;
+  .mag-app-ranks-lesson__pick:hover:not(:disabled) {
+    border-color: rgba(236, 208, 155, 0.75);
+    background: rgba(12, 29, 85, 0.72);
   }
 
-  .mag-app-ranks-quiz__pick {
-    appearance: none;
-    min-width: 1.85rem;
-    padding: 0.24rem 0.38rem;
-    border-radius: 0.35rem;
-    border: 1px solid rgba(236, 208, 155, 0.42);
-    background: rgba(12, 29, 85, 0.82);
-    color: #f0e7d5;
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 0.92);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .mag-app-ranks-quiz__pick:hover:not(:disabled) {
-    border-color: rgba(236, 208, 155, 0.8);
-    background: rgba(18, 40, 96, 0.92);
-  }
-
-  .mag-app-ranks-quiz__pick.is-hit {
+  .mag-app-ranks-lesson__pick.is-hit {
     border-color: #9dd04a;
     background: rgba(70, 118, 31, 0.85);
   }
 
-  .mag-app-ranks-quiz__pick.is-miss {
+  .mag-app-ranks-lesson__pick.is-miss {
     border-color: #e08b74;
     background: rgba(112, 37, 28, 0.88);
   }
 
-  .mag-app-ranks-quiz__reply-line {
+  .mag-app-ranks-lesson__pick.is-nay {
+    animation: mag-app-ranks-pick-nay 0.42s ease;
+  }
+
+  @keyframes mag-app-ranks-pick-nay {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    18% {
+      transform: translateX(-6px);
+    }
+    36% {
+      transform: translateX(6px);
+    }
+    54% {
+      transform: translateX(-4px);
+    }
+    72% {
+      transform: translateX(4px);
+    }
+  }
+
+  .mag-app-ranks-lesson__reply {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: center;
+  }
+
+  .mag-app-ranks-lesson__reply-line {
     margin: 0;
     font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 0.9);
+    font-size: calc(var(--pile-blurb-size) * 1.02);
     font-weight: 600;
-    line-height: 1.32;
-    color: #f0e7d5;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.42);
   }
 
-  .mag-app-ranks-quiz__next {
-    appearance: none;
-    align-self: flex-start;
-    margin-top: 0.15rem;
-    padding: 0.34rem 0.62rem;
-    border-radius: 0.4rem;
-    border: 1px solid rgba(236, 208, 155, 0.55);
-    background: rgba(199, 163, 106, 0.22);
-    color: #f8edd2;
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 0.88);
-    font-weight: 700;
-    cursor: pointer;
+  .mag-app-ranks-lesson__next {
+    align-self: center;
+    margin-top: 0.55rem;
+    min-width: min(100%, 14rem);
   }
 
-  .mag-app-deckpile__card--ranks-quiz.is-answered .mag-app-ranks-quiz__dial {
-    opacity: 0.72;
+  .mag-app-ranks-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 420;
+    background: rgba(4, 12, 24, 0.88);
+    animation: mag-app-ranks-zoom-in 240ms ease;
+  }
+
+  @keyframes mag-app-ranks-zoom-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .mag-app-ranks-zoom[hidden] {
+    display: none !important;
+  }
+
+  .mag-app-ranks-zoom__sheet {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding:
+      max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+
+  .mag-app-ranks-zoom__sheet img {
+    display: block;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: min(94vw, 28rem);
+    max-height: min(92svh, 42rem);
+    object-fit: contain;
+    border-radius: 0.55rem;
+    box-shadow: 0 18px 48px rgba(2, 8, 18, 0.55);
+    pointer-events: none;
+    animation: mag-app-ranks-zoom-img 300ms var(--carousel-ease);
+  }
+
+  @keyframes mag-app-ranks-zoom-img {
+    from {
+      transform: scale(0.94);
+      opacity: 0.82;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .mag-app-ranks-zoom {
+      animation-duration: 160ms;
+    }
+
+    .mag-app-ranks-zoom__sheet img {
+      animation: none;
+    }
+  }
+
+  .mag-app-ranks-loupe {
+    position: fixed;
+    z-index: 130;
+    border: 2px solid rgba(236, 208, 155, 0.92);
+    border-radius: 50%;
+    box-shadow:
+      0 0.7rem 1.8rem rgba(0, 0, 0, 0.5),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    background-color: #0c1d55;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mag-app-ranks-lesson__card {
+      transition: none;
+    }
+
+    .mag-app-ranks-zoom,
+    .mag-app-ranks-zoom__sheet img {
+      animation: none;
+    }
+
+    .mag-app-ranks-lesson__pick.is-nay {
+      animation: none;
+    }
   }
 
   .mag-app-deckpile__frame {
@@ -1968,7 +2613,7 @@ const rankInstrExamples = rankInstrExampleIds
     );
   }
 
-  .mag-app-deckpile__frame:not(.mag-app-deckpile__frame--ranks-instr) img {
+  .mag-app-deckpile__frame img {
     position: absolute;
     inset: 0;
     width: 100%;

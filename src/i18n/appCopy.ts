@@ -38,11 +38,34 @@ export type DeckTopicsCopy = {
 
 export type RanksPileCopy = {
   instruction_body: string;
-  quiz_cover: string;
+  hint_zoom: string;
+  hint_loupe: string;
+  deck_aria: string;
   quiz_prompt: string;
   next_card: string;
+  zoom_close: string;
+  read_story: string;
+  read_story_inline: string;
+  fold_story: string;
   correct: string[];
   wrong: string[];
+};
+
+export type CourtsPileCopy = {
+  instruction_body: string;
+  choose_suit: string;
+  hint_zoom: string;
+  hint_loupe: string;
+  deck_aria: string;
+  quiz_prompt: string;
+  next_card: string;
+  zoom_close: string;
+  read_story: string;
+  read_story_inline: string;
+  fold_story: string;
+  correct: string[];
+  wrong: string[];
+  rank_labels: Record<'A' | 'J' | 'Q' | 'K', string>;
 };
 
 export type HubDoorCopy = {
@@ -104,6 +127,7 @@ export type AppCopy = {
   deck_intro: DeckIntroCopy;
   suit_worlds: SuitWorldCopy[];
   ranks_pile: RanksPileCopy;
+  courts_pile: CourtsPileCopy;
   lang_label: string;
   site: string;
 };
@@ -181,11 +205,34 @@ const en: AppCopy = {
   ranks_pile: {
     instruction_body:
       'Study the card carefully. The number of figures in the scene is the rank. Sometimes seeing is not enough — you also need the card’s story.',
-    quiz_cover: 'Check yourself',
-    quiz_prompt: 'Which number rank is this card?',
+    hint_zoom: 'Tap the card for fullscreen',
+    hint_loupe: 'Press and drag to magnify',
+    deck_aria: 'Quiz deck',
+    quiz_prompt: 'Guess the number rank',
     next_card: 'Next card',
+    zoom_close: 'Close fullscreen view',
+    read_story: "Read the card's full story",
+    read_story_inline: 'Read more',
+    fold_story: 'Fold',
     correct: ['Correct.', 'Yes — that rank fits.', 'You counted it right.'],
     wrong: ['Not quite — count again.', 'Another try on the next card.', 'Look closer at the figures.'],
+  },
+  courts_pile: {
+    instruction_body:
+      'Ace, jack, queen and king are defined by the story and the main character on the card.',
+    choose_suit: 'Choose a suit',
+    hint_zoom: 'Tap the card for fullscreen',
+    hint_loupe: 'Press and drag to magnify',
+    deck_aria: 'Court-card quiz deck',
+    quiz_prompt: 'Guess the rank',
+    next_card: 'Next card',
+    zoom_close: 'Close fullscreen view',
+    read_story: "Read the card's full story",
+    read_story_inline: 'Read more',
+    fold_story: 'Fold',
+    correct: ['Correct.', 'Yes — that rank fits.', 'You read it right.'],
+    wrong: ['Not quite — look at the story.', 'Another try on the next card.', 'Who leads the scene?'],
+    rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
   },
   suit_worlds: [
     {
@@ -336,11 +383,34 @@ const ru: AppCopy = {
   ranks_pile: {
     instruction_body:
       'Внимательно рассмотри карту. Количество персонажей на карте и есть номинал. Но иногда недостаточно видеть — надо знать и историю карты.',
-    quiz_cover: 'Проверить себя',
-    quiz_prompt: 'Какой числовой номинал у этой карты?',
+    hint_zoom: 'Нажми на карту — полный экран',
+    hint_loupe: 'Нажми и води — лупа',
+    deck_aria: 'Колода для тренировки',
+    quiz_prompt: 'Угадай номинал',
     next_card: 'Следующая карта',
+    zoom_close: 'Закрыть полноэкранный вид',
+    read_story: 'Читать полную историю карты',
+    read_story_inline: 'читать дальше',
+    fold_story: 'Свернуть',
     correct: ['Верно.', 'Да, этот номинал подходит.', 'Ты посчитал правильно.'],
     wrong: ['Не совсем — пересчитай.', 'Попробуем на следующей карте.', 'Присмотрись к фигурам.'],
+  },
+  courts_pile: {
+    instruction_body:
+      'Туз, валет, дама и король определяют по сюжету и главному персонажу карты.',
+    choose_suit: 'Выберите масть',
+    hint_zoom: 'Нажми на карту — полный экран',
+    hint_loupe: 'Нажми и води — лупа',
+    deck_aria: 'Колода для тренировки',
+    quiz_prompt: 'Угадай номинал',
+    next_card: 'Следующая карта',
+    zoom_close: 'Закрыть полноэкранный вид',
+    read_story: 'Читать полную историю карты',
+    read_story_inline: 'читать дальше',
+    fold_story: 'Свернуть',
+    correct: ['Верно.', 'Да, этот номинал подходит.', 'Ты угадал правильно.'],
+    wrong: ['Не совсем — смотри на сюжет.', 'Попробуем на следующей карте.', 'Кто главный на карте?'],
+    rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
   },
   suit_worlds: [
     {
@@ -494,11 +564,34 @@ const be: AppCopy = {
   ranks_pile: {
     instruction_body:
       'Уважліва разгледзь карту. Колькасць персанажаў на карце — гэта і ёсць валант. Але часам аднаго выгляду мала — трэба ведаць і гісторыю карты.',
-    quiz_cover: 'Праверыць сябе',
-    quiz_prompt: 'Які лічбавы валант у гэтай карты?',
+    hint_zoom: 'Націсні на карту — поўны экран',
+    hint_loupe: 'Націсні і вядзі — лупа',
+    deck_aria: 'Калода для трэніроўкі',
+    quiz_prompt: 'Згадай валант',
     next_card: 'Наступная карта',
+    zoom_close: 'Закрыць поўнаэкранны выгляд',
+    read_story: 'Чытаць поўную гісторыю карты',
+    read_story_inline: 'чытаць далей',
+    fold_story: 'Згарнуць',
     correct: ['Верна.', 'Так, гэты валант падыходзіць.', 'Ты пасочыў правільна.'],
     wrong: ['Не зусім — пералічы яшчэ раз.', 'Спробуем на наступнай карце.', 'Прыглядзіся да фігур.'],
+  },
+  courts_pile: {
+    instruction_body:
+      'Туз, валет, дама і кароль вызначаюцца па сюжэце і галоўным персанажу карты.',
+    choose_suit: 'Абярыце масть',
+    hint_zoom: 'Націсні на карту — поўны экран',
+    hint_loupe: 'Націсні і вядзі — лупа',
+    deck_aria: 'Калода для трэніроўкі',
+    quiz_prompt: 'Згадай валант',
+    next_card: 'Наступная карта',
+    zoom_close: 'Закрыць поўнаэкранны выгляд',
+    read_story: 'Чытаць поўную гісторыю карты',
+    read_story_inline: 'чытаць далей',
+    fold_story: 'Згарнуць',
+    correct: ['Верна.', 'Так, гэты валант падыходзіць.', 'Ты згадаў правільна.'],
+    wrong: ['Не зусім — глядзі на сюжэт.', 'Спробуем на наступнай карце.', 'Хто галоўны на карце?'],
+    rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
   },
   suit_worlds: [
     {
@@ -646,11 +739,33 @@ const zh: AppCopy = {
   ranks_pile: {
     instruction_body:
       '请仔细看牌。画面中人物的数量就是点数。但有时光看画面不够——还需要了解这张牌的故事。',
-    quiz_cover: '检验一下',
-    quiz_prompt: '这张牌的数字点数是几？',
+    hint_zoom: '点击牌面全屏查看',
+    hint_loupe: '按住并拖动 — 放大镜',
+    deck_aria: '练习牌堆',
+    quiz_prompt: '猜点数',
     next_card: '下一张牌',
+    zoom_close: '关闭全屏查看',
+    read_story: '阅读这张牌的完整故事',
+    read_story_inline: '阅读更多',
+    fold_story: '收起',
     correct: ['正确。', '是的，这个点数对。', '你数对了。'],
     wrong: ['还不太对——再数一次。', '下一张再试。', '请更仔细地看人物。'],
+  },
+  courts_pile: {
+    instruction_body: 'A、J、Q、K 要根据牌面的故事与主要人物来断定。',
+    choose_suit: '选择花色',
+    hint_zoom: '点击牌面全屏查看',
+    hint_loupe: '按住并拖动 — 放大镜',
+    deck_aria: '人头牌练习牌堆',
+    quiz_prompt: '猜点数',
+    next_card: '下一张牌',
+    zoom_close: '关闭全屏查看',
+    read_story: '阅读这张牌的完整故事',
+    read_story_inline: '阅读更多',
+    fold_story: '收起',
+    correct: ['正确。', '是的，这个点数对。', '你猜对了。'],
+    wrong: ['还不太对——看故事。', '下一张再试。', '谁是画面的主角？'],
+    rank_labels: { A: 'A', J: 'J', Q: 'Q', K: 'K' },
   },
   suit_worlds: [
     {

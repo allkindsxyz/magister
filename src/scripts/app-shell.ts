@@ -72,7 +72,8 @@ export function mountAppShell(): void {
       mqDesktop.matches ||
       mqShortPhone.matches ||
       pileWrap.classList.contains('is-suits-submenu') ||
-      pileWrap.classList.contains('is-ranks-submenu');
+      pileWrap.classList.contains('is-ranks-submenu') ||
+      pileWrap.classList.contains('is-courts-submenu');
 
     if (forceTop) {
       pileWrap.classList.add('is-stage-top');
@@ -162,7 +163,7 @@ export function mountAppShell(): void {
   };
 
   let panelReturn: PanelId | null = null;
-  let deckSubmenuPending: false | 'deck' | 'suits' | 'ranks' = false;
+  let deckSubmenuPending: false | 'deck' | 'suits' | 'ranks' | 'courts' = false;
 
   const instructions = mountInstructionCards(root.querySelector<HTMLElement>('[data-instruction-root]'));
 
@@ -265,7 +266,7 @@ export function mountAppShell(): void {
     if (instant) {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
-    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu');
+    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu', 'is-courts-submenu');
     pileWrap.classList.add('is-deck-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
@@ -283,10 +284,43 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-suits-submenu');
+    pileWrap.classList.remove('is-suits-submenu', 'is-courts-submenu');
     pileWrap.classList.add('is-ranks-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:ranks-pile-enter'));
+    scheduleDeckpileStageSync();
+  }
+
+  function enterCourtsSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    closeLangMenu();
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    if (!pileWrap.classList.contains('is-deck-submenu')) {
+      pileWrap.classList.add('is-deck-submenu');
+    }
+    pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu');
+    pileWrap.classList.add('is-courts-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    window.dispatchEvent(new CustomEvent('magister:courts-pile-enter'));
+    scheduleDeckpileStageSync();
+  }
+
+  function exitCourtsSubmenu(options?: { instant?: boolean }): void {
+    if (!pileWrap?.classList.contains('is-courts-submenu')) return;
+    const instant = useInstantDeckMotion(options);
+    scrollPileScreenTop(instant);
+    resetPile();
+    if (instant) {
+      pileWrap.classList.add('is-deck-submenu--instant');
+    }
+    pileWrap.classList.remove('is-courts-submenu');
+    if (instant) flushDeckSubmenuMotion();
+    window.dispatchEvent(new CustomEvent('magister:courts-pile-exit'));
     scheduleDeckpileStageSync();
   }
 
@@ -317,7 +351,7 @@ export function mountAppShell(): void {
     if (!pileWrap.classList.contains('is-deck-submenu')) {
       pileWrap.classList.add('is-deck-submenu');
     }
-    pileWrap.classList.remove('is-ranks-submenu');
+    pileWrap.classList.remove('is-ranks-submenu', 'is-courts-submenu');
     pileWrap.classList.add('is-suits-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
@@ -345,7 +379,7 @@ export function mountAppShell(): void {
     if (instant) {
       pileWrap.classList.add('is-deck-submenu--instant');
     }
-    pileWrap.classList.remove('is-deck-submenu', 'is-suits-submenu', 'is-ranks-submenu');
+    pileWrap.classList.remove('is-deck-submenu', 'is-suits-submenu', 'is-ranks-submenu', 'is-courts-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
   }
@@ -399,6 +433,9 @@ export function mountAppShell(): void {
     } else if (submenuPending === 'ranks') {
       enterDeckSubmenu({ instant: true });
       enterRanksSubmenu({ instant: true });
+    } else if (submenuPending === 'courts') {
+      enterDeckSubmenu({ instant: true });
+      enterCourtsSubmenu({ instant: true });
     } else if (submenuPending === 'deck') {
       enterDeckSubmenu({ instant: true });
     } else {
@@ -414,6 +451,8 @@ export function mountAppShell(): void {
     if (returnTo !== undefined) panelReturn = returnTo;
     if (pileWrap?.classList.contains('is-ranks-submenu')) {
       deckSubmenuPending = 'ranks';
+    } else if (pileWrap?.classList.contains('is-courts-submenu')) {
+      deckSubmenuPending = 'courts';
     } else if (pileWrap?.classList.contains('is-suits-submenu')) {
       deckSubmenuPending = 'suits';
     } else if (pileWrap?.classList.contains('is-deck-submenu')) {
@@ -455,7 +494,7 @@ export function mountAppShell(): void {
       return;
     }
     if (item === 'courts') {
-      showPanel('deck-courts', 'deck');
+      enterCourtsSubmenu();
       return;
     }
     if (item === 'catalog') {
@@ -535,6 +574,8 @@ export function mountAppShell(): void {
     if (action === 'deck-submenu-back') {
       if (pileWrap?.classList.contains('is-ranks-submenu')) {
         exitRanksSubmenu();
+      } else if (pileWrap?.classList.contains('is-courts-submenu')) {
+        exitCourtsSubmenu();
       } else if (pileWrap?.classList.contains('is-suits-submenu')) {
         exitSuitsSubmenu();
       } else {
@@ -566,7 +607,8 @@ export function mountAppShell(): void {
       return;
     }
     if (action === 'deck-courts') {
-      showPanel('deck-courts', 'deck');
+      deckSubmenuPending = 'courts';
+      showHub();
       return;
     }
     if (action === 'deck-catalog') {
@@ -597,7 +639,7 @@ export function mountAppShell(): void {
     const card = target.closest<HTMLButtonElement>('.mag-app-deckpile__card');
     if (!card || !pileRig.contains(card)) return;
     const stack = card.closest<HTMLElement>('[data-pile-stack]');
-    if (stack?.dataset.pileStack === 'ranks') return;
+    if (stack?.dataset.pileStack === 'ranks' || stack?.dataset.pileStack === 'courts') return;
     event.preventDefault();
     if (card.dataset.suitWorld) {
       toggleSuitCard(card);
@@ -626,6 +668,11 @@ export function mountAppShell(): void {
       if (pileWrap?.classList.contains('is-ranks-submenu') && hub && !hub.hidden) {
         event.preventDefault();
         exitRanksSubmenu();
+        return;
+      }
+      if (pileWrap?.classList.contains('is-courts-submenu') && hub && !hub.hidden) {
+        event.preventDefault();
+        exitCourtsSubmenu();
         return;
       }
       if (pileWrap?.classList.contains('is-suits-submenu') && hub && !hub.hidden) {
