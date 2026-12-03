@@ -365,8 +365,8 @@ const en: AppCopy = {
       cta: 'Play online',
     },
     play: {
-      title: 'Magic, Mysticism, Quiz',
-      blurb: 'Fate Card, Ask the Magister, Mysteries.',
+      title: 'Mysteries',
+      blurb: 'Fate Card, Ask the Magister, Initiation.',
       detail: [],
       cta: 'Choose a game',
     },
@@ -441,7 +441,7 @@ const en: AppCopy = {
       blurb: 'Ask a question, draw a card, get a hint.',
     },
     mysteries: {
-      title: 'Mysteries',
+      title: 'Initiation',
       blurb: 'Coming soon.',
     },
   },
@@ -621,8 +621,8 @@ const ru: AppCopy = {
       cta: 'Играть онлайн',
     },
     play: {
-      title: 'Магия, Мистика, Квиз',
-      blurb: 'Карта Судьбы, Вопрос Магистру, Мистерии.',
+      title: 'Мистерии',
+      blurb: 'Карта Судьбы, Вопрос Магистру, Инициация.',
       detail: [],
       cta: 'Выбрать игру',
     },
@@ -697,7 +697,7 @@ const ru: AppCopy = {
       blurb: 'Задайте вопрос, вытяните карту, получите подсказку.',
     },
     mysteries: {
-      title: 'Мистерии',
+      title: 'Инициация',
       blurb: 'Скоро.',
     },
   },
@@ -874,8 +874,8 @@ const be: AppCopy = {
       cta: 'Гуляць анлайн',
     },
     play: {
-      title: 'Магія, Містыка, Квіз',
-      blurb: 'Карта Лёсу, Пытанне Магістру, Містэрыі.',
+      title: 'Містэрыі',
+      blurb: 'Карта Лёсу, Пытанне Магістру, Ініцыяцыя.',
       detail: [],
       cta: 'Абраць гульню',
     },
@@ -950,7 +950,7 @@ const be: AppCopy = {
       blurb: 'Задайце пытанне, выцягніце карту, атрымайце падказку.',
     },
     mysteries: {
-      title: 'Містэрыі',
+      title: 'Ініцыяцыя',
       blurb: 'Хутка.',
     },
   },
@@ -1119,8 +1119,8 @@ const zh: AppCopy = {
       cta: '在线游玩',
     },
     play: {
-      title: '魔法、神秘、问答',
-      blurb: '命运牌、问 Magister、奥秘。',
+      title: '奥秘',
+      blurb: '命运牌、问 Magister、启迪。',
       detail: [],
       cta: '选择玩法',
     },
@@ -1195,7 +1195,7 @@ const zh: AppCopy = {
       blurb: '提出问题，抽一张牌，得到提示。',
     },
     mysteries: {
-      title: '奥秘',
+      title: '启迪',
       blurb: '即将到来。',
     },
   },

@@ -217,7 +217,7 @@ const en: GamesCopy = {
     birthday_blurb: 'Enter your date of birth and discover the card associated with that day.',
     lore_title: 'The Four Worlds',
     lore_blurb: 'Questions about every card — from the scene itself to its hidden meanings.',
-    mysteries_title: 'Mysteries',
+    mysteries_title: 'Initiation',
     mysteries_blurb: 'A new way to read the deck is being prepared.',
   },
   learn: {
@@ -477,7 +477,7 @@ const ru: GamesCopy = {
     birthday_blurb: 'Введите дату рождения и узнайте карту, связанную с этим днём.',
     lore_title: 'Четыре мира',
     lore_blurb: 'Вопросы о каждой карте — от самого сюжета до скрытых смыслов.',
-    mysteries_title: 'Мистерии',
+    mysteries_title: 'Инициация',
     mysteries_blurb: 'Готовится новый способ читать колоду.',
   },
   learn: {
@@ -735,7 +735,7 @@ const be: GamesCopy = {
     birth_lock: 'Адкрыецца пасля праходжання «Ініцыяцыі»',
     birthday_title: 'Карта Лёсу',
     birthday_blurb: 'Увядзіце дату нараджэння і даведайцеся карту, звязаную з гэтым днём.',
-    mysteries_title: 'Містэрыі',
+    mysteries_title: 'Ініцыяцыя',
     mysteries_blurb: 'Рыхтуецца новы спосаб чытаць калоду.',
     lore_title: 'Чатыры светы',
     lore_blurb: 'Пытанні пра кожную карту — ад самога сюжэта да схаваных сэнсаў.',
@@ -998,7 +998,7 @@ const zh: GamesCopy = {
     birthday_blurb: '输入你的出生日期，发现与那一天相关的牌。',
     lore_title: '四个世界',
     lore_blurb: '关于每一张牌的问题——从画面本身到隐藏的含义。',
-    mysteries_title: '奥秘',
+    mysteries_title: '启迪',
     mysteries_blurb: '新的读牌方式正在筹备。',
   },
   learn: {
