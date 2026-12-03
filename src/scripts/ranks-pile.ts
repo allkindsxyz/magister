@@ -14,6 +14,7 @@ type QuizCard = {
 type ExampleCard = {
   image: string;
   label: string;
+  caption?: string;
 };
 
 function parseJson<T>(raw: string | undefined): T | null {
@@ -169,7 +170,7 @@ export function mountRanksPile(): void {
       instrImg.src = item.image;
     }
     if (instrCaption) {
-      instrCaption.textContent = item.label;
+      instrCaption.textContent = item.caption ?? item.label;
     }
   }
 

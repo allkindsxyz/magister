@@ -164,8 +164,22 @@ const pipQuizCards = Object.values(cardJsonModules)
 
 const rankInstrExampleIds = ['6-diamonds', '4-hearts', '9-spades', '3-clubs', '8-diamonds', '5-hearts'];
 const rankInstrExamples = rankInstrExampleIds
-  .map((id) => pipQuizCards.find((card) => card.id === id))
-  .filter((card): card is (typeof pipQuizCards)[number] => card !== undefined);
+  .map((id) => {
+    const card = Object.values(cardJsonModules)
+      .map((mod) => mod.default)
+      .find((entry) => entry.id === id);
+    if (!card) return undefined;
+    const symbol = suitSymbols[card.suit] ?? '';
+    return {
+      id: card.id,
+      value: card.value,
+      image: card.image,
+      title: card.title[lang],
+      label: `${card.value} ${symbol} — ${card.title[lang]}`,
+      caption: `${card.value} ${symbol}`,
+    };
+  })
+  .filter((card): card is NonNullable<typeof card> => card !== undefined);
 ---
 
 <div
@@ -204,7 +218,7 @@ const rankInstrExamples = rankInstrExampleIds
   </section>
 
   <main class="mag-app-hub mag-app-hub--deckpile" data-app-hub hidden>
-    <div class="mag-app-deckpile-wrap" data-deckpile-wrap>
+    <div class="mag-app-deckpile-wrap is-stage-top" data-deckpile-wrap>
       <header class="mag-app-deckpile__top">
         <div class="mag-app-deckpile__top-start">
           <button
@@ -230,7 +244,10 @@ const rankInstrExamples = rankInstrExampleIds
               <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.suits}</h1>
             </div>
             <div class="mag-app-deckpile__chrome mag-app-deckpile__chrome--ranks" data-chrome-track="ranks">
-              <h1 class="mag-app-deckpile__section-title">{copy.deck_menu.ranks}</h1>
+              <h1 class="mag-app-deckpile__section-title mag-app-deckpile__section-title--lines">
+                <span class="mag-app-deckpile__section-title-line">{copy.deck_menu.ranks_line1}</span>
+                <span class="mag-app-deckpile__section-title-line">{copy.deck_menu.ranks_line2}</span>
+              </h1>
             </div>
           </div>
         </div>
@@ -266,8 +283,9 @@ const rankInstrExamples = rankInstrExampleIds
           </div>
         </div>
       </header>
-      <div class="mag-app-deckpile">
-        <div class="mag-app-deckpile__rig" data-pile-rig>
+      <div class="mag-app-deckpile__shell" data-deckpile-shell>
+        <div class="mag-app-deckpile">
+          <div class="mag-app-deckpile__rig" data-pile-rig>
           <div class="mag-app-deckpile__track mag-app-deckpile__track--hub" data-pile-track="hub">
             <div
               class="mag-app-deckpile__stack"
@@ -468,28 +486,28 @@ const rankInstrExamples = rankInstrExampleIds
                 style={`--pile-i: 1; --pile-rot: ${(deckSubRotPattern[1] ?? 0).toFixed(2)}deg; --pile-shift: ${(deckSubShiftPattern[1] ?? 0).toFixed(1)}px`}
               >
                 <span class="mag-app-deckpile__frame mag-app-deckpile__frame--ranks-instr">
-                  <figure class="mag-app-ranks-instr__sample">
-                    <img
-                      data-ranks-instr-img
-                      src={rankInstrExamples[0]?.image ?? '/cards/6-diamonds.webp'}
-                      alt=""
-                      width={280}
-                      height={400}
-                      decoding="async"
-                      draggable="false"
-                    />
-                    <figcaption class="mag-app-ranks-instr__caption" data-ranks-instr-caption>
-                      {rankInstrExamples[0]?.label ?? ''}
-                    </figcaption>
-                  </figure>
-                  <p class="mag-app-ranks-instr__text">{copy.ranks_pile.instruction_primary}</p>
-                  <p class="mag-app-ranks-instr__text mag-app-ranks-instr__text--muted">
-                    {copy.ranks_pile.instruction_secondary}
-                  </p>
+                  <div class="mag-app-ranks-instr__layout">
+                    <figure class="mag-app-ranks-instr__visual">
+                      <img
+                        data-ranks-instr-img
+                        src={rankInstrExamples[0]?.image ?? '/cards/6-diamonds.webp'}
+                        alt=""
+                        width={280}
+                        height={400}
+                        decoding="async"
+                        draggable="false"
+                      />
+                      <figcaption class="mag-app-ranks-instr__caption" data-ranks-instr-caption>
+                        {rankInstrExamples[0]?.caption ?? '6 ♦'}
+                      </figcaption>
+                    </figure>
+                    <p class="mag-app-ranks-instr__body">{copy.ranks_pile.instruction_body}</p>
+                  </div>
                 </span>
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -717,9 +735,10 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   body.mag-app-body {
-    background: #080d18;
+    background-color: #0b5563;
     color: #f0e7d5;
     min-height: 100dvh;
+    min-height: 100svh;
   }
 
   body.mag-app-body .skip-link {
@@ -855,14 +874,23 @@ const rankInstrExamples = rankInstrExampleIds
     flex-direction: column;
   }
 
-  :global(html.mag-app-active:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]))),
-  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]))) {
+  :global(html.mag-app-active:has([data-app])) {
+    min-height: 100%;
     background-color: #0b5563;
   }
 
-  :global(#main-content:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]))) {
-    min-height: 100%;
+  :global(body.mag-app-body) {
     background-color: #0b5563;
+  }
+
+  :global(body.mag-app-body:has([data-app] [data-app-hub]:not([hidden]), [data-app] [data-panel="deck"]:not([hidden]), [data-app] [data-panel="deck-ranks"]:not([hidden]), [data-app] [data-panel="deck-courts"]:not([hidden]))) {
+    min-height: 100%;
+  }
+
+  :global(#main-content:has([data-app])) {
+    min-height: 100%;
+    padding-bottom: 0;
+    background: transparent;
   }
 
   .mag-app:is(
@@ -895,8 +923,7 @@ const rankInstrExamples = rankInstrExampleIds
       );
     background-repeat: no-repeat;
     background-position: top center;
-    background-size: 100% 100vh;
-    background-size: 100% 100svh;
+    background-size: 100% 100%;
   }
 
   .mag-app:is(
@@ -916,12 +943,8 @@ const rankInstrExamples = rankInstrExampleIds
     )::after {
     content: '';
     position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 100vh;
-    height: 100svh;
-    max-height: 100%;
+    inset: 0;
+    min-height: 100%;
     z-index: 0;
     pointer-events: none;
     -webkit-backdrop-filter: blur(26px) saturate(1.22) contrast(1.03);
@@ -995,6 +1018,8 @@ const rankInstrExamples = rankInstrExampleIds
 
   .mag-app-deckpile-wrap {
     overflow: visible;
+    --hub-stage-gap: clamp(0.45rem, 2.2vh, 1.05rem);
+    --hub-stage-slack: 1.5rem;
     --pile-slide-dur: 680ms;
     --pile-gutter: clamp(1rem, 4.8vw, 1.55rem);
     --deck-card-w-effective: 22.5rem;
@@ -1019,6 +1044,41 @@ const rankInstrExamples = rankInstrExampleIds
     gap: 0.2rem;
     min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     margin: 0;
+  }
+
+  .mag-app-deckpile-wrap.is-stage-centered {
+    flex: 1 1 auto;
+  }
+
+  .mag-app-deckpile__shell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .mag-app-deckpile-wrap.is-stage-centered .mag-app-deckpile__shell {
+    justify-content: center;
+  }
+
+  @media (max-width: 720px) {
+    .mag-app-deckpile__top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      isolation: isolate;
+      padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+      background: linear-gradient(
+        180deg,
+        rgba(133, 206, 209, 0.98) 0%,
+        rgba(133, 206, 209, 0.92) 55%,
+        rgba(133, 206, 209, 0) 100%
+      );
+      backdrop-filter: blur(5px);
+    }
   }
 
   .mag-app-deckpile__top {
@@ -1236,6 +1296,18 @@ const rankInstrExamples = rankInstrExampleIds
       0 0 1px rgba(199, 163, 106, 0.35);
   }
 
+  .mag-app-deckpile__section-title--lines {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.04em;
+    line-height: 1.05;
+  }
+
+  .mag-app-deckpile__section-title-line {
+    display: block;
+  }
+
   .mag-app-deckpile__brand-wrap {
     display: block;
     width: fit-content;
@@ -1308,17 +1380,29 @@ const rankInstrExamples = rankInstrExampleIds
     position: relative;
     z-index: 1;
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     justify-content: flex-start;
     align-items: center;
     min-height: 0;
     width: 100%;
-    padding-top: clamp(0.25rem, 1vh, 0.75rem);
+    padding-top: var(--hub-stage-gap);
   }
 
-  @media (max-width: 720px) {
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
-      justify-content: safe center;
+  .mag-app-deckpile-wrap.is-stage-centered:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding-top: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine), (min-width: 721px) {
+    .mag-app-deckpile-wrap {
+      justify-content: flex-start;
+    }
+
+    .mag-app-deckpile {
+      flex: 1 1 auto;
+      justify-content: flex-start;
+      padding-top: var(--hub-stage-gap);
     }
   }
 
@@ -1328,23 +1412,11 @@ const rankInstrExamples = rankInstrExampleIds
     }
 
     .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile__top {
-      padding-bottom: calc(var(--pile-gutter) * 1.25);
+      padding-bottom: calc(var(--pile-gutter) * 0.85);
     }
 
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
+    .mag-app-deckpile-wrap.is-stage-centered .mag-app-deckpile__shell {
       justify-content: flex-start;
-      padding-top: 0;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine), (min-width: 721px) {
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) {
-      justify-content: flex-start;
-    }
-
-    .mag-app-deckpile-wrap:not(.is-suits-submenu):not(.is-ranks-submenu) .mag-app-deckpile {
-      justify-content: flex-start;
-      padding-top: clamp(0.35rem, 1.5vh, 1rem);
     }
   }
 
@@ -1356,8 +1428,14 @@ const rankInstrExamples = rankInstrExampleIds
     justify-items: center;
     overflow-x: clip;
     overflow-y: visible;
-    padding: 0 var(--pile-gutter) max(2.25rem, env(safe-area-inset-bottom));
+    padding: 0 var(--pile-gutter) var(--hub-stage-gap);
     box-sizing: border-box;
+  }
+
+  @media (max-width: 720px) {
+    .mag-app-deckpile__rig {
+      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+    }
   }
 
   .mag-app-hub--deckpile:has(.mag-app-deckpile-wrap.is-suits-submenu),
@@ -1610,15 +1688,15 @@ const rankInstrExamples = rankInstrExampleIds
   }
 
   .mag-app-deckpile__frame--ranks-instr {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    padding: 0.78rem 0.82rem 0.92rem;
-    background: linear-gradient(180deg, #faf6ee 0%, #f1e9db 100%);
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    padding: 0.74rem 0.8rem 0.88rem;
+    background: #ffffff;
     color: #121820;
-    border-color: rgba(18, 24, 32, 0.22);
+    border-color: rgba(18, 24, 32, 0.2);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
       var(--card-edge-thick);
   }
 
@@ -1626,20 +1704,40 @@ const rankInstrExamples = rankInstrExampleIds
     opacity: 0;
   }
 
-  .mag-app-ranks-instr__sample {
-    margin: 0;
+  .mag-app-ranks-instr__layout {
+    position: relative;
+    z-index: 3;
     display: grid;
-    grid-template-columns: minmax(0, 5.1rem) minmax(0, 1fr);
-    gap: 0.55rem;
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+    column-gap: 0.62rem;
+    row-gap: 0.42rem;
     align-items: start;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
   }
 
-  .mag-app-ranks-instr__sample img {
+  .mag-app-ranks-instr__visual {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-width: 0;
+  }
+
+  .mag-app-deckpile__frame--ranks-instr .mag-app-ranks-instr__visual img {
+    position: relative;
+    inset: auto;
     display: block;
     width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
     border-radius: 0.35rem;
-    border: 1px solid rgba(18, 24, 32, 0.16);
-    box-shadow: 0 3px 8px rgba(18, 24, 32, 0.14);
+    border: 1px solid rgba(18, 24, 32, 0.14);
+    box-shadow: 0 3px 8px rgba(18, 24, 32, 0.12);
     aspect-ratio: 5 / 7.1;
     object-fit: cover;
     object-position: center top;
@@ -1648,25 +1746,26 @@ const rankInstrExamples = rankInstrExampleIds
   .mag-app-ranks-instr__caption {
     margin: 0;
     font-family: Manrope, system-ui, sans-serif;
-    font-size: calc(var(--pile-blurb-size) * 0.98);
+    font-size: calc(var(--pile-blurb-size) * 1.02);
     font-weight: 700;
-    line-height: 1.35;
-    color: rgba(18, 24, 32, 0.92);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    color: rgba(18, 24, 32, 0.94);
+    text-align: center;
     text-wrap: pretty;
   }
 
-  .mag-app-ranks-instr__text {
+  .mag-app-ranks-instr__body {
     margin: 0;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
     font-family: Manrope, system-ui, sans-serif;
     font-size: var(--pile-blurb-size);
     font-weight: 600;
-    line-height: 1.38;
+    line-height: 1.4;
     color: rgba(18, 24, 32, 0.9);
     text-wrap: pretty;
-  }
-
-  .mag-app-ranks-instr__text--muted {
-    color: rgba(18, 24, 32, 0.72);
   }
 
   .mag-app-ranks-quiz {
@@ -1832,7 +1931,7 @@ const rankInstrExamples = rankInstrExampleIds
     );
   }
 
-  .mag-app-deckpile__frame img {
+  .mag-app-deckpile__frame:not(.mag-app-deckpile__frame--ranks-instr) img {
     position: absolute;
     inset: 0;
     width: 100%;

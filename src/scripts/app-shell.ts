@@ -45,8 +45,93 @@ export function mountAppShell(): void {
   const hub = root.querySelector<HTMLElement>('[data-app-hub]');
   const pileWrap = root.querySelector<HTMLElement>('[data-deckpile-wrap]');
   const pileRig = root.querySelector<HTMLElement>('[data-pile-rig]');
+  const pileShell = root.querySelector<HTMLElement>('[data-deckpile-shell]');
+  const chromeTop = root.querySelector<HTMLElement>('.mag-app-deckpile__top');
   const langMenu = root.querySelector<HTMLElement>('[data-lang-menu]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const mqDesktop = window.matchMedia('(hover: hover) and (pointer: fine), (min-width: 721px)');
+  const mqPhone = window.matchMedia('(max-width: 720px)');
+  const mqShortPhone = window.matchMedia('(max-width: 720px) and (max-height: 720px)');
+  const STAGE_CENTER_MIN_SLACK = 24;
+
+  let stageSyncFrame = 0;
+
+  function readStageSlackThreshold(): number {
+    if (!pileWrap) return STAGE_CENTER_MIN_SLACK;
+    const raw = getComputedStyle(pileWrap).getPropertyValue('--hub-stage-slack').trim();
+    const parsed = Number.parseFloat(raw);
+    return Number.isFinite(parsed) ? parsed : STAGE_CENTER_MIN_SLACK;
+  }
+
+  function syncDeckpileStage(): void {
+    if (!pileWrap || !pileRig || hub?.hidden) return;
+
+    const forceTop =
+      mqDesktop.matches ||
+      mqShortPhone.matches ||
+      pileWrap.classList.contains('is-suits-submenu') ||
+      pileWrap.classList.contains('is-ranks-submenu');
+
+    if (forceTop) {
+      pileWrap.classList.add('is-stage-top');
+      pileWrap.classList.remove('is-stage-centered');
+      return;
+    }
+
+    if (!mqPhone.matches) {
+      pileWrap.classList.add('is-stage-top');
+      pileWrap.classList.remove('is-stage-centered');
+      return;
+    }
+
+    const viewportH = window.visualViewport?.height ?? window.innerHeight;
+    const topRect = chromeTop?.getBoundingClientRect();
+    const stageTop = topRect?.bottom ?? 0;
+    const stageBottom = viewportH;
+    const available = Math.max(0, stageBottom - stageTop);
+    const contentH = pileRig.getBoundingClientRect().height;
+    const slack = available - contentH;
+    const threshold = readStageSlackThreshold();
+
+    if (slack >= threshold) {
+      pileWrap.classList.add('is-stage-centered');
+      pileWrap.classList.remove('is-stage-top');
+    } else {
+      pileWrap.classList.add('is-stage-top');
+      pileWrap.classList.remove('is-stage-centered');
+    }
+  }
+
+  function scheduleDeckpileStageSync(): void {
+    if (stageSyncFrame) window.cancelAnimationFrame(stageSyncFrame);
+    stageSyncFrame = window.requestAnimationFrame(() => {
+      stageSyncFrame = 0;
+      syncDeckpileStage();
+    });
+  }
+
+  function bindDeckpileStageSync(): void {
+    if (!pileWrap || !pileRig) return;
+    syncDeckpileStage();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            scheduleDeckpileStageSync();
+          })
+        : null;
+
+    resizeObserver?.observe(pileRig);
+    if (chromeTop) resizeObserver?.observe(chromeTop);
+    if (pileShell) resizeObserver?.observe(pileShell);
+
+    window.addEventListener('resize', scheduleDeckpileStageSync, { passive: true });
+    window.visualViewport?.addEventListener('resize', scheduleDeckpileStageSync, { passive: true });
+    mqDesktop.addEventListener('change', scheduleDeckpileStageSync);
+    mqPhone.addEventListener('change', scheduleDeckpileStageSync);
+    mqShortPhone.addEventListener('change', scheduleDeckpileStageSync);
+  }
 
   type PanelId = 'deck' | 'deck-ranks' | 'deck-courts' | 'cards' | 'learn' | 'play' | 'instructions' | 'online' | 'buy';
 
@@ -168,6 +253,7 @@ export function mountAppShell(): void {
     pileWrap.classList.remove('is-suits-submenu', 'is-ranks-submenu');
     pileWrap.classList.add('is-deck-submenu');
     if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
   }
 
   function enterRanksSubmenu(options?: { instant?: boolean }): void {
@@ -186,6 +272,7 @@ export function mountAppShell(): void {
     pileWrap.classList.add('is-ranks-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:ranks-pile-enter'));
+    scheduleDeckpileStageSync();
   }
 
   function exitRanksSubmenu(options?: { instant?: boolean }): void {
@@ -199,6 +286,7 @@ export function mountAppShell(): void {
     pileWrap.classList.remove('is-ranks-submenu');
     if (instant) flushDeckSubmenuMotion();
     window.dispatchEvent(new CustomEvent('magister:ranks-pile-exit'));
+    scheduleDeckpileStageSync();
   }
 
   function enterSuitsSubmenu(options?: { instant?: boolean }): void {
@@ -217,6 +305,7 @@ export function mountAppShell(): void {
     pileWrap.classList.remove('is-ranks-submenu');
     pileWrap.classList.add('is-suits-submenu');
     if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
   }
 
   function exitSuitsSubmenu(options?: { instant?: boolean }): void {
@@ -229,6 +318,7 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove('is-suits-submenu');
     if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
   }
 
   function exitDeckSubmenu(options?: { instant?: boolean }): void {
@@ -242,6 +332,7 @@ export function mountAppShell(): void {
     }
     pileWrap.classList.remove('is-deck-submenu', 'is-suits-submenu', 'is-ranks-submenu');
     if (instant) flushDeckSubmenuMotion();
+    scheduleDeckpileStageSync();
   }
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -254,6 +345,7 @@ export function mountAppShell(): void {
     card.classList.remove('is-expanded');
     card.setAttribute('aria-expanded', 'false');
     blurPileCard(card);
+    scheduleDeckpileStageSync();
   }
 
   function setPileExpanded(card: HTMLElement): void {
@@ -266,6 +358,7 @@ export function mountAppShell(): void {
       el.classList.toggle('is-expanded', on);
       el.setAttribute('aria-expanded', on ? 'true' : 'false');
     });
+    scheduleDeckpileStageSync();
   }
 
   function hidePanels(): void {
@@ -294,6 +387,7 @@ export function mountAppShell(): void {
     } else {
       exitDeckSubmenu({ instant: true });
     }
+    scheduleDeckpileStageSync();
   }
 
   function showPanel(name: PanelId, returnTo?: PanelId | null): void {
@@ -464,6 +558,8 @@ export function mountAppShell(): void {
       openGame('learn');
     }
   });
+
+  bindDeckpileStageSync();
 
   root.querySelectorAll<HTMLElement>('[data-pile-stack] .mag-app-deckpile__card').forEach((card) => {
     card.addEventListener('mouseenter', () => {

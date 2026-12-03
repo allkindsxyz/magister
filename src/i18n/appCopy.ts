@@ -11,6 +11,8 @@ export type HubDoorId = 'deck' | 'learn' | 'online' | 'play' | 'lore' | 'buy';
 export type DeckMenuCopy = {
   suits: string;
   ranks: string;
+  ranks_line1: string;
+  ranks_line2: string;
   courts: string;
   catalog: string;
 };
@@ -35,8 +37,7 @@ export type DeckTopicsCopy = {
 };
 
 export type RanksPileCopy = {
-  instruction_primary: string;
-  instruction_secondary: string;
+  instruction_body: string;
   quiz_cover: string;
   quiz_prompt: string;
   next_card: string;
@@ -153,6 +154,8 @@ const en: AppCopy = {
   deck_menu: {
     suits: 'How to read the suits',
     ranks: 'How to read number ranks',
+    ranks_line1: 'How to read',
+    ranks_line2: 'number ranks',
     courts: 'How to read court cards',
     catalog: 'Browse all cards',
   },
@@ -176,10 +179,8 @@ const en: AppCopy = {
     signoff: 'Dr. Klein’s author deck',
   },
   ranks_pile: {
-    instruction_primary:
-      'A card’s number rank is the count of figures in the painting. Count every character you can see.',
-    instruction_secondary:
-      'Sometimes the scene is not enough — you need the card’s story before the rank becomes clear.',
+    instruction_body:
+      'Study the card carefully. The number of figures in the scene is the rank. Sometimes seeing is not enough — you also need the card’s story.',
     quiz_cover: 'Check yourself',
     quiz_prompt: 'Which number rank is this card?',
     next_card: 'Next card',
@@ -308,6 +309,8 @@ const ru: AppCopy = {
   deck_menu: {
     suits: 'Как определять масти',
     ranks: 'Как определять числовые номиналы',
+    ranks_line1: 'Как определять',
+    ranks_line2: 'числовые номиналы',
     courts: 'Как определять старшие карты',
     catalog: 'Смотреть все карты',
   },
@@ -331,10 +334,8 @@ const ru: AppCopy = {
     signoff: 'Авторская колода Dr. Klein',
   },
   ranks_pile: {
-    instruction_primary:
-      'Номинал карты определяется количеством персонажей. Пересчитай каждую фигуру на картине.',
-    instruction_secondary:
-      'Иногда картины недостаточно — нужно узнать историю карты, и только тогда номинал становится ясен.',
+    instruction_body:
+      'Внимательно рассмотри карту. Количество персонажей на карте и есть номинал. Но иногда недостаточно видеть — надо знать и историю карты.',
     quiz_cover: 'Проверить себя',
     quiz_prompt: 'Какой числовой номинал у этой карты?',
     next_card: 'Следующая карта',
@@ -466,6 +467,8 @@ const be: AppCopy = {
   deck_menu: {
     suits: 'Як вызначаць масті',
     ranks: 'Як вызначаць лічбавыя валанты',
+    ranks_line1: 'Як вызначаць',
+    ranks_line2: 'лічбавыя валанты',
     courts: 'Як вызначаць старэйшыя карты',
     catalog: 'Глядзець усе карты',
   },
@@ -489,10 +492,8 @@ const be: AppCopy = {
     signoff: 'Аўтарская калода Dr. Klein',
   },
   ranks_pile: {
-    instruction_primary:
-      'Лічбавы валант карты — гэта колькасць персанажаў на карціне. Пералічы кожную фігуру.',
-    instruction_secondary:
-      'Іногда адной карціны мало — трэба ведаць гісторыю карты, і толькі тады валант становіцца зразумелым.',
+    instruction_body:
+      'Уважліва разгледзь карту. Колькасць персанажаў на карце — гэта і ёсць валант. Але часам аднаго выгляду мала — трэба ведаць і гісторыю карты.',
     quiz_cover: 'Праверыць сябе',
     quiz_prompt: 'Які лічбавы валант у гэтай карты?',
     next_card: 'Наступная карта',
@@ -619,6 +620,8 @@ const zh: AppCopy = {
   deck_menu: {
     suits: '如何辨认花色',
     ranks: '如何辨认数字点数',
+    ranks_line1: '如何辨认',
+    ranks_line2: '数字点数',
     courts: '如何辨认人头牌',
     catalog: '查看全部牌',
   },
@@ -641,8 +644,8 @@ const zh: AppCopy = {
     signoff: 'Dr. Klein 亲笔牌组',
   },
   ranks_pile: {
-    instruction_primary: '数字点数等于画面中人物的数量。请数清画中的每一个人物。',
-    instruction_secondary: '有时只看画面不够——需要了解这张牌的故事，点数才会明朗。',
+    instruction_body:
+      '请仔细看牌。画面中人物的数量就是点数。但有时光看画面不够——还需要了解这张牌的故事。',
     quiz_cover: '检验一下',
     quiz_prompt: '这张牌的数字点数是几？',
     next_card: '下一张牌',
