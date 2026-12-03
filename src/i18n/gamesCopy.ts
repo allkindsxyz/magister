@@ -283,7 +283,7 @@ const en: GamesCopy = {
     result_tally: '{true} of 52 · {errors} missed',
     board_ready: 'All 52 cards read true.',
     board_need: 'To reach the records, name all 52 cards within five minutes.',
-    congrats_magister: 'Congratulations — you are the Magister!',
+    congrats_magister: 'Congratulations, you are the Magister!',
     your_result: 'Your result: {time}',
     your_place: 'Your place: №{place} of {total}',
     play_again: 'Play again',
@@ -803,6 +803,7 @@ const be: GamesCopy = {
     your_result: 'Ваш вынік: {time}',
     your_place: 'Ваша месца: №{place} з {total}',
     play_again: 'Гуляць зноў',
+
     place_kicker: 'Месца ў летапісе',
     place_no: '№{place}',
     place_of: 'з {total}',
@@ -1060,6 +1061,7 @@ const zh: GamesCopy = {
     your_result: '你的成绩：{time}',
     your_place: '你的名次：第{place} / 共 {total}',
     play_again: '再玩一次',
+
     place_kicker: '编年中的名次',
     place_no: '第{place}',
     place_of: '共 {total}',

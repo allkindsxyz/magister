@@ -380,7 +380,7 @@ const en: AppCopy = {
     },
     classic: {
       title: 'Other games',
-      blurb: 'What else you can play with Magister cards.',
+      blurb: 'What else you can play with Magister cards',
     },
     timed: {
       title: 'Game “Four Worlds”',
@@ -388,7 +388,7 @@ const en: AppCopy = {
     },
   },
   learn_rules: {
-    kicker: 'MAGISTER',
+    kicker: 'GAME “MAGISTER”',
     players: '2–6 players',
     goal: 'Goal — be the first to empty your hand',
     steps: [
@@ -400,7 +400,7 @@ const en: AppCopy = {
     win: 'The first player to get rid of all cards becomes the Magister!',
   },
   learn_timed: {
-    kicker: 'Four Worlds solitaire',
+    kicker: 'Solitaire “Four Worlds”',
     players: '1 player',
     steps: [
       'Shuffle the deck.',
@@ -414,12 +414,12 @@ const en: AppCopy = {
   learn_classic: {
     classic_title: 'Classic games',
     classic_body:
-      'Magister cards are a classic 4-suit deck of 52 cards plus 2 jokers. As you get to know the cards, you can play classic games such as:',
+      'Magister cards are a classic 4-suit deck of 52 cards plus 2 jokers. As you get to know the cards, you can play classic card games such as:',
     games: ['Durak', 'I Doubt It', 'Thousand, and more'],
     omen_title: 'Divination cards',
     omen_body:
       'Each Magister card is a story, characters, and a moral. Ask the Magister a question, draw a card, and get a hint.',
-    omen_fate: 'You can also find your Fate Card by your date of birth.',
+    omen_fate: 'You can also discover your “Fate Card” by your date of birth.',
   },
   lang_label: 'Language',
   site: 'Shop',
@@ -888,7 +888,7 @@ const be: AppCopy = {
       'Выцягваючы па адной карце, падзеліце ўсе карты на 4 масці.',
       'Разлажыце карты па намінале ад 2 да туза ў кожнай масці.',
     ],
-    win: 'Калі ўклаліся ў 5 хвілін — вы Магістр!',
+    win: 'Калі вы ўклаліся ў 5 хвілін — вы Магістр!',
     play_title: 'Гуляць у Чатыры светы анлайн',
     play_blurb: 'Разгадай усю калоду за 5 хвілін.',
   },
@@ -1091,7 +1091,7 @@ const zh: AppCopy = {
       blurb: '纸牌游戏规则。',
     },
     classic: {
-      title: '其他玩法',
+      title: '其他游戏',
       blurb: 'Magister 牌还能怎么玩',
     },
     timed: {
@@ -1100,7 +1100,7 @@ const zh: AppCopy = {
     },
   },
   learn_rules: {
-    kicker: 'MAGISTER',
+    kicker: '游戏「MAGISTER」',
     players: '2–6 人',
     goal: '目标——最先清空手牌',
     steps: [
@@ -1112,7 +1112,7 @@ const zh: AppCopy = {
     win: '最先出完所有牌的玩家成为 Magister！',
   },
   learn_timed: {
-    kicker: '四世界纸牌接龙',
+    kicker: '接龙「四世界」',
     players: '1 人',
     steps: [
       '洗牌。',
@@ -1124,14 +1124,14 @@ const zh: AppCopy = {
     play_blurb: '5 分钟内解开整副牌。',
   },
   learn_classic: {
-    classic_title: '经典玩法',
+    classic_title: '经典游戏',
     classic_body:
-      'Magister 是一副经典四花色牌组：52 张牌加 2 张王牌。熟悉这些牌之后，你完全可以用来玩这些经典纸牌游戏：',
+      'Magister 牌是一副经典四花色牌组：52 张牌加 2 张王牌。熟悉这些牌之后，你完全可以用来玩这些经典纸牌游戏：',
     games: ['杜拉克', '我怀疑', '千分等'],
-    omen_title: '预言牌',
+    omen_title: '预测卡牌',
     omen_body:
-      '每张 Magister 牌都是一段故事、人物与寓意。向 Magister 提问、抽一张牌，即可得到提示。',
-    omen_fate: '你也可以按出生日期查出自己的「命运牌」。',
+      '每张 Magister 牌都是一段故事、人物与寓意。向 Magister 提问，抽出一张牌，即可得到提示。',
+    omen_fate: '你也可以按出生日期得知自己的「命运牌」。',
   },
   lang_label: '语言',
   site: '商店',
