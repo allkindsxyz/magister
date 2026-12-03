@@ -951,16 +951,18 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   .play-games--app .play-stage.is-fw-timed .fw-spread-best {
     max-width: 28rem;
     margin-top: 1.1rem;
-    color: rgba(226, 218, 200, 0.92);
+    color: #fff;
     font-family: Manrope, system-ui, sans-serif;
     font-size: clamp(0.95rem, 3.4vw, 1.08rem);
     font-weight: 500;
     line-height: 1.45;
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.38);
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.45),
+      0 1px 3px rgba(2, 8, 18, 0.35);
   }
 
   .play-games--app .play-stage.is-fw-timed .fw-spread-best strong {
-    color: #ecd09b;
+    color: #fff;
     font-family: Inter, Manrope, system-ui, sans-serif;
     font-weight: 700;
   }
@@ -1049,11 +1051,14 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
 
   .play-games--app .play-stage.is-fw-timed .fw-spread-count,
   .play-games--app .play-stage.is-fw-timed .fw-spread-back {
-    color: rgba(226, 218, 200, 0.9);
+    color: #fff;
     font-family: Manrope, system-ui, sans-serif;
     font-weight: 600;
     letter-spacing: 0.01em;
     text-transform: none;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.45),
+      0 1px 2px rgba(2, 8, 18, 0.35);
   }
 
   .play-games--app .play-stage.is-fw-timed .fw-result {

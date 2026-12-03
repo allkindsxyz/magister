@@ -21,8 +21,8 @@ const { lang } = Astro.props;
 const copy = appCopy[lang];
 const onlineMenu = onlineCopy[lang];
 const price = formatPrice(PRICES.standard, lang);
-/** Bottom → top in pile paint after reverse: rules under, timed on top. */
-const learnMenuOrder: LearnMenuItemId[] = ['rules', 'classic', 'timed'];
+/** Bottom → top in pile paint after reverse: rules under, timed second, classic on top. */
+const learnMenuOrder: LearnMenuItemId[] = ['rules', 'timed', 'classic'];
 /** Under → over: play door under, rules on top. */
 const learnTimedOrder = ['play', 'rules'] as const;
 const learnTimedArt = '/media/poster-four-worlds-still.jpg';
@@ -4835,6 +4835,14 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     height: var(--pile-card-h);
     box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
     transform: translate(var(--pile-shift, 0px), 0) rotate(var(--pile-rot, 0deg));
+  }
+
+  .mag-app-learn-timed__play .mag-app-deckpile__title,
+  .mag-app-learn-timed__play .mag-app-deckpile__blurb {
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.62),
+      0 2px 4px rgba(2, 8, 18, 0.55);
   }
 
   .mag-app-learn-timed__play.mag-app-deckpile__card:hover,

@@ -366,7 +366,7 @@ const en: AppCopy = {
   },
   learn_menu: {
     rules: {
-      title: 'How to play Magister',
+      title: 'Game “Magister”',
       blurb: 'The card game rules.',
     },
     classic: {
@@ -374,7 +374,7 @@ const en: AppCopy = {
       blurb: 'Durak, Tysiacha, and any classic game.',
     },
     timed: {
-      title: 'Four Worlds',
+      title: 'Game “Four Worlds”',
       blurb: 'Solve the whole deck in 5 minutes.',
     },
   },
@@ -599,7 +599,7 @@ const ru: AppCopy = {
   },
   learn_menu: {
     rules: {
-      title: 'Как играть в Магистр',
+      title: 'Игра «Магистр»',
       blurb: 'Правила карточной игры.',
     },
     classic: {
@@ -607,7 +607,7 @@ const ru: AppCopy = {
       blurb: 'Дурак, Тысяча и любые классические.',
     },
     timed: {
-      title: 'Четыре мира',
+      title: 'Игра «Четыре мира»',
       blurb: 'Разгадай всю колоду за 5 минут.',
     },
   },
@@ -829,7 +829,7 @@ const be: AppCopy = {
   },
   learn_menu: {
     rules: {
-      title: 'Як гуляць у Магістр',
+      title: 'Гульня «Магістр»',
       blurb: 'Правілы картачнай гульні.',
     },
     classic: {
@@ -837,7 +837,7 @@ const be: AppCopy = {
       blurb: 'Дурак, Тысяча і любыя класічныя.',
     },
     timed: {
-      title: 'Чатыры светы',
+      title: 'Гульня «Чатыры светы»',
       blurb: 'Разгадай усю калоду за 5 хвілін.',
     },
   },
@@ -1051,7 +1051,7 @@ const zh: AppCopy = {
   },
   learn_menu: {
     rules: {
-      title: '如何玩 Magister',
+      title: '游戏「Magister」',
       blurb: '纸牌游戏规则。',
     },
     classic: {
@@ -1059,7 +1059,7 @@ const zh: AppCopy = {
       blurb: '杜拉克、千分及其他经典玩法。',
     },
     timed: {
-      title: '四世界',
+      title: '游戏「四世界」',
       blurb: '5 分钟内解开整副牌。',
     },
   },
