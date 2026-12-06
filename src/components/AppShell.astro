@@ -1367,6 +1367,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     --app-dim: #aaa9b5;
     --app-gold: #c7a36a;
     --app-gold-hot: #ecd09b;
+    --app-fabric-ink: #0a1628;
+    --app-fabric-ink-muted: #1e3454;
+    --app-fabric-ink-strong: #0c1d55;
+    --app-fabric-ink-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
     --app-line: rgba(199, 163, 106, 0.28);
     --card-radius: clamp(0.55rem, 4.6%, 0.9rem);
     --slide-gap: 0.85rem;
@@ -1860,12 +1864,9 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-style: normal;
     line-height: 1.05;
     letter-spacing: -0.035em;
-    color: #fff;
+    color: var(--app-fabric-ink);
     text-wrap: balance;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.62),
-      0 2px 3px rgba(2, 8, 18, 0.48),
-      0 -1px 0 rgba(255, 255, 255, 0.12);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-deckpile__chrome--deck .mag-app-deckpile__section-title,
@@ -1882,13 +1883,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     min-height: var(--chrome-bar-h);
     font-size: var(--pile-title-size);
     line-height: 1.05;
-    color: #fff;
+    color: var(--app-fabric-ink);
     font-weight: 700;
     letter-spacing: -0.035em;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.62),
-      0 2px 3px rgba(2, 8, 18, 0.48),
-      0 -1px 0 rgba(255, 255, 255, 0.12);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-deckpile__section-title--lines {
@@ -3084,12 +3082,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-size: var(--pile-blurb-size);
     font-weight: 600;
     line-height: 1.45;
-    color: rgba(255, 255, 255, 0.94);
+    color: var(--app-fabric-ink-muted);
     text-align: center;
     text-wrap: pretty;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.45),
-      0 1px 3px rgba(2, 8, 18, 0.35);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-ranks-lesson__stage {
@@ -4046,10 +4042,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.08;
-    color: var(--app-gold-hot);
+    color: var(--app-fabric-ink);
     text-align: center;
     text-wrap: balance;
-    text-shadow: 0 1px 0 rgba(8, 13, 24, 0.35);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-intro__title::after {
@@ -4058,14 +4054,14 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     width: min(4.5rem, 38%);
     height: 1px;
     margin: 0.45rem auto 0;
-    background: linear-gradient(90deg, transparent, rgba(199, 163, 106, 0.85), transparent);
+    background: linear-gradient(90deg, transparent, rgba(30, 52, 84, 0.55), transparent);
     opacity: 0.9;
   }
 
   .mag-app-intro__lead {
     margin: 0.55rem auto 0;
     max-width: 22rem;
-    color: var(--app-dim);
+    color: var(--app-fabric-ink-muted);
     font-size: 0.9rem;
     line-height: 1.45;
     text-align: center;
@@ -4705,8 +4701,8 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-panel--online .mag-app-deckpile__section-title {
-    color: #0a1628;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+    color: var(--app-fabric-ink);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-panel--online .mag-app-deckpile__back-text {
@@ -4731,13 +4727,13 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-size: 1.42rem;
     line-height: 1;
     letter-spacing: 0;
-    color: #0a1628;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+    color: var(--app-fabric-ink);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-panel--online .mag-app-online-menu__toggle:hover,
   .mag-app-panel--online .mag-app-online-menu__toggle:focus-visible {
-    color: #0c1d55;
+    color: var(--app-fabric-ink-strong);
     background: rgba(255, 255, 255, 0.22);
   }
 
@@ -5314,10 +5310,8 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-weight: 700;
     line-height: 1.08;
     letter-spacing: -0.03em;
-    color: #e9e1cf;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.62),
-      0 2px 3px rgba(2, 8, 18, 0.48);
+    color: var(--app-fabric-ink);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-panel__bar--surface .mag-app-back.mag-app-nav-back {
@@ -5356,14 +5350,26 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-family: Manrope, system-ui, sans-serif;
     font-size: clamp(0.9rem, calc(var(--surface-shell) * 0.034), 1rem);
     line-height: 1.45;
-    color: rgba(226, 218, 200, 0.9);
+    color: var(--app-fabric-ink-muted);
     text-wrap: pretty;
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.38);
+    text-shadow: var(--app-fabric-ink-shadow);
   }
 
   .mag-app-deck-intro__signoff {
     font-size: clamp(0.8rem, calc(var(--surface-shell) * 0.03), 0.92rem);
-    color: rgba(200, 220, 224, 0.82);
+    color: var(--app-fabric-ink-muted);
+  }
+
+  .mag-app-panel--play .play-games--app .play-stage.is-title .fw-title-name,
+  .mag-app-panel--play .play-games--app .play-stage.is-title .fw-worlds-title {
+    color: var(--app-fabric-ink);
+    text-shadow: var(--app-fabric-ink-shadow);
+  }
+
+  .mag-app-panel--play .play-games--app .play-stage.is-title .fw-title-lead,
+  .mag-app-panel--play .play-games--app .play-stage.is-title .fw-kicker {
+    color: var(--app-fabric-ink-muted);
+    text-shadow: none;
   }
 
   .mag-app-deck-menu__list {

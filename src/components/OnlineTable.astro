@@ -325,8 +325,8 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online {
-    --online-setup-ink: #0a1628;
-    --online-setup-ink-muted: #1e3454;
+    --online-setup-ink: var(--app-fabric-ink, #0a1628);
+    --online-setup-ink-muted: var(--app-fabric-ink-muted, #1e3454);
     --online-setup-surface: rgba(246, 242, 234, 0.48);
     --online-setup-surface-solid: rgba(255, 252, 247, 0.62);
     --online-setup-border: rgba(255, 255, 255, 0.38);

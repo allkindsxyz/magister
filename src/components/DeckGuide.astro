@@ -401,6 +401,21 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
     text-align: center;
   }
 
+  .mag-app-panel--guide .fw-title-name,
+  .mag-app-panel--guide .fw-worlds-title,
+  .mag-app-panel--guide .mag-guide-step-title.fw-suit-name {
+    color: var(--app-fabric-ink, #0a1628);
+    text-shadow: var(--app-fabric-ink-shadow, 0 1px 0 rgba(255, 255, 255, 0.38));
+  }
+
+  .mag-app-panel--guide .fw-title-lead,
+  .mag-app-panel--guide .mag-guide-hub-note,
+  .mag-app-panel--guide .mag-guide-footnote,
+  .mag-app-panel--guide .mag-guide-quote {
+    color: var(--app-fabric-ink-muted, #1e3454);
+    text-shadow: var(--app-fabric-ink-shadow, 0 1px 0 rgba(255, 255, 255, 0.38));
+  }
+
   .mag-app-panel--guide .mag-guide-hub-title.fw-title-name {
     font-size: clamp(2.6rem, 11vw, 4.2rem);
     line-height: 0.96;
@@ -410,7 +425,6 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
     max-width: 22rem;
     margin-inline: auto;
     text-align: center;
-    color: var(--play-dim);
   }
 
   .mag-app-panel--guide .mag-guide-fan.fw-fan {
@@ -469,7 +483,6 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
 
   .mag-app-panel--guide .mag-guide-footnote {
     margin: 0.65rem 0 0;
-    color: var(--play-dim);
     font-size: 0.9rem;
     line-height: 1.5;
   }
@@ -516,7 +529,6 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
 
   .mag-app-panel--guide .mag-guide-quote {
     font-style: italic;
-    color: var(--play-dim);
   }
 
   .mag-app-panel--guide .mag-guide-sr {
