@@ -740,6 +740,27 @@ export function mountAppShell(): void {
   }
 
   const PILE_TAP_LIFT_MS = 340;
+  let pileTouchLiftCard: HTMLElement | null = null;
+  let pileTouchLiftAt = 0;
+
+  function pileCardFromTarget(target: EventTarget | null): HTMLButtonElement | null {
+    if (!(target instanceof Element)) return null;
+    const card = target.closest<HTMLButtonElement>('.mag-app-deckpile__card');
+    if (!card || !pileRig?.contains(card)) return null;
+    const stackId = card.closest<HTMLElement>('[data-pile-stack]')?.dataset.pileStack;
+    if (stackId === 'ranks' || stackId === 'courts' || stackId === 'catalog') return null;
+    return card;
+  }
+
+  function beginPileTouchLift(card: HTMLElement): void {
+    if (reduceMotion || card.dataset.soon === '1' || card.dataset.hubStub === '1') return;
+    if (pileTouchLiftCard && pileTouchLiftCard !== card) {
+      pileTouchLiftCard.classList.remove('is-tap-lift');
+    }
+    card.classList.add('is-tap-lift');
+    pileTouchLiftCard = card;
+    pileTouchLiftAt = performance.now();
+  }
 
   function runPileNavigate(card: HTMLElement, run: () => void): void {
     if (card.dataset.soon === '1' || card.dataset.hubStub === '1') return;
@@ -747,10 +768,18 @@ export function mountAppShell(): void {
       run();
       return;
     }
-    card.classList.add('is-tap-lift');
+    if (!card.classList.contains('is-tap-lift')) {
+      card.classList.add('is-tap-lift');
+      pileTouchLiftAt = performance.now();
+    } else if (pileTouchLiftAt === 0) {
+      pileTouchLiftAt = performance.now();
+    }
+    const delay = Math.max(0, PILE_TAP_LIFT_MS - (performance.now() - pileTouchLiftAt));
     window.setTimeout(() => {
+      pileTouchLiftCard = null;
+      pileTouchLiftAt = 0;
       run();
-    }, PILE_TAP_LIFT_MS);
+    }, delay);
   }
 
   function hidePanels(): void {
@@ -1185,6 +1214,28 @@ export function mountAppShell(): void {
       clearSuitReveal(stack);
     });
   });
+
+  pileRig?.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType === 'mouse') return;
+      const card = pileCardFromTarget(event.target);
+      if (!card) return;
+      beginPileTouchLift(card);
+    },
+    { passive: true },
+  );
+
+  pileRig?.addEventListener(
+    'pointercancel',
+    () => {
+      if (!pileTouchLiftCard) return;
+      pileTouchLiftCard.classList.remove('is-tap-lift');
+      pileTouchLiftCard = null;
+      pileTouchLiftAt = 0;
+    },
+    { passive: true },
+  );
 
   pileRig?.addEventListener('click', (event) => {
     const target = event.target;

@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 import { deepDiveDeck, resolveDeepDive } from '../content/deep-dive';
 import { resolveOracle } from '../content/oracle';
 import MagisterLogo from './MagisterLogo.astro';
+import AppNavBack from './AppNavBack.astro';
 
 interface Props {
   lang: Lang;
@@ -160,10 +161,16 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     <button class="play-scrim" type="button" data-action="close" hidden aria-label={copy.back}></button>
     <div class="play-stage" id="play-stage" hidden>
       <div class="play-stage-bar">
-        <button class="play-nav-back" type="button" data-action="close">
-          <span class="play-nav-mark" aria-hidden="true">←</span>
-          <span class="play-nav-label">{copy.back}</span>
-        </button>
+        {
+          isApp ? (
+            <AppNavBack label={copy.back} tone="play" class="play-nav-back" data-action="close" />
+          ) : (
+            <button class="play-nav-back" type="button" data-action="close">
+              <span class="play-nav-mark" aria-hidden="true">←</span>
+              <span class="play-nav-label">{copy.back}</span>
+            </button>
+          )
+        }
         <button class="play-nav-close" type="button" data-action="close" hidden>
           <span aria-hidden="true">×</span>
           {copy.zoom_close}

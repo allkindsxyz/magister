@@ -16,6 +16,8 @@ import Gallery from './Gallery.astro';
 import Games from './Games.astro';
 import InstructionCards from './InstructionCards.astro';
 import OnlineTable from './OnlineTable.astro';
+import AppNavBack from './AppNavBack.astro';
+import AppNavBackMirror from './AppNavBackMirror.astro';
 import { onlineCopy } from '../i18n/onlineCopy';
 
 type DeckSubItemId = 'suits' | 'ranks' | 'courts' | 'catalog';
@@ -305,14 +307,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     <div class="mag-app-deckpile-wrap is-stage-top" data-deckpile-wrap>
       <header class="mag-app-deckpile__top">
         <div class="mag-app-deckpile__top-start">
-          <button
-            type="button"
+          <AppNavBack
+            label={copy.back}
+            tone="chrome"
             class="mag-app-deckpile__back-text"
             data-app-action="deck-submenu-back"
-          >
-            <span aria-hidden="true">←</span>
-            {copy.back}
-          </button>
+          />
         </div>
         <div class="mag-app-deckpile__top-center">
           <div class="mag-app-deckpile__chrome-rig">
@@ -1127,14 +1127,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   <section class="mag-app-panel mag-app-panel--deck mag-app-panel--surface" data-panel="deck" hidden>
     <header class="mag-app-panel__bar mag-app-panel__bar--surface">
-      <button
-        class="mag-app-back mag-app-back--surface mag-app-back--pill"
-        type="button"
+      <AppNavBack
+        label={copy.back}
+        tone="surface"
+        class="mag-app-back mag-app-back--surface"
         data-app-action="back"
-      >
-        <span aria-hidden="true">←</span>
-        {copy.back}
-      </button>
+      />
       <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.hub_doors.deck.title}</h2>
       <span class="mag-app-panel__bar-end" aria-hidden="true" />
     </header>
@@ -1188,14 +1186,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     hidden
   >
     <header class="mag-app-panel__bar mag-app-panel__bar--surface">
-      <button
-        class="mag-app-back mag-app-back--surface mag-app-back--pill"
-        type="button"
+      <AppNavBack
+        label={copy.back}
+        tone="surface"
+        class="mag-app-back mag-app-back--surface"
         data-app-action="back"
-      >
-        <span aria-hidden="true">←</span>
-        {copy.back}
-      </button>
+      />
       <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.deck_topics_ranks_title}</h2>
       <span class="mag-app-panel__bar-end" aria-hidden="true" />
     </header>
@@ -1215,14 +1211,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     hidden
   >
     <header class="mag-app-panel__bar mag-app-panel__bar--surface">
-      <button
-        class="mag-app-back mag-app-back--surface mag-app-back--pill"
-        type="button"
+      <AppNavBack
+        label={copy.back}
+        tone="surface"
+        class="mag-app-back mag-app-back--surface"
         data-app-action="back"
-      >
-        <span aria-hidden="true">←</span>
-        {copy.back}
-      </button>
+      />
       <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.deck_topics_courts_title}</h2>
       <span class="mag-app-panel__bar-end" aria-hidden="true" />
     </header>
@@ -1240,17 +1234,11 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       <div class="play-app-root">
         <div class="play-stage mag-app-cards-stage">
           <div class="play-stage-bar mag-app-cards-bar">
-            <button class="play-nav-back" type="button" data-app-action="back">
-              <span class="play-nav-mark" aria-hidden="true">←</span>
-              <span class="play-nav-label">{copy.back}</span>
-            </button>
+            <AppNavBack label={copy.back} tone="play" class="play-nav-back" data-app-action="back" />
             <p class="play-stage-name play-stage-name--logo-only">
               <MagisterLogo class="play-stage-logo" level width={704} height={308} />
             </p>
-            <span class="play-nav-back play-stage-bar__mirror" aria-hidden="true">
-              <span class="play-nav-mark" aria-hidden="true">←</span>
-              <span class="play-nav-label">{copy.back}</span>
-            </span>
+            <AppNavBackMirror tone="play" class="play-nav-back play-stage-bar__mirror" />
           </div>
           <Gallery lang={lang} variant="app" />
         </div>
@@ -1268,10 +1256,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     <div class="mag-app-online-shell">
       <header class="mag-app-deckpile__top mag-app-online-chrome">
         <div class="mag-app-deckpile__top-start">
-          <button type="button" class="mag-app-deckpile__back-text" data-app-action="back">
-            <span aria-hidden="true">←</span>
-            {copy.back}
-          </button>
+          <AppNavBack
+            label={copy.back}
+            tone="chrome"
+            class="mag-app-deckpile__back-text"
+            data-app-action="back"
+          />
         </div>
         <div class="mag-app-deckpile__top-center">
           <h1 class="mag-app-deckpile__section-title">{copy.hub_doors.online.title}</h1>
@@ -1311,10 +1301,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   <section class="mag-app-panel" data-panel="buy" hidden>
     <header class="mag-app-panel__bar">
-      <button class="mag-app-back" type="button" data-app-action="back">
-        <span aria-hidden="true">←</span>
-        {copy.buy_back}
-      </button>
+      <AppNavBack label={copy.buy_back} tone="chrome" class="mag-app-back" data-app-action="back" />
       <h2 class="mag-app-panel__title">{copy.buy_title}</h2>
     </header>
     <div class="mag-app-panel__body mag-app-buy">
@@ -1620,6 +1607,8 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     width: min(100%, calc(var(--deck-card-w-effective) * 1.12));
     max-width: 100%;
     min-width: 0;
+    padding-inline: calc(var(--app-nav-back-size, 2.35rem) + 0.2rem);
+    box-sizing: border-box;
     text-align: center;
     pointer-events: none;
     overflow: visible;
@@ -1839,23 +1828,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-deckpile__back-text {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin: 0;
-    min-height: var(--chrome-bar-h);
-    padding: 0 0.15rem;
-    border: 0;
-    background: transparent;
-    color: rgba(226, 218, 200, 0.92);
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: 0.88rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.4);
+    position: relative;
     opacity: 0;
     pointer-events: none;
     transition:
@@ -1877,18 +1850,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text {
-    color: #fff;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.55),
-      0 2px 4px rgba(2, 8, 18, 0.42);
-  }
-
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:hover,
-  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-deckpile__back-text:focus-visible {
-    color: rgba(255, 255, 255, 0.88);
   }
 
   .mag-app-deckpile__section-title {
@@ -2774,6 +2735,8 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     background: transparent;
     cursor: pointer;
     text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     box-shadow: var(--card-stack-shadow);
     transform: translate(
         calc(-50% + var(--pile-shift, 0px)),
@@ -2790,16 +2753,23 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     box-shadow: var(--card-stack-shadow), var(--card-table-shadow);
   }
 
-  .mag-app-deckpile__card:hover:not(.is-expanded),
-  .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
-    --pile-lift-y: -8px;
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
+      --pile-lift-y: -8px;
+    }
 
-  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:hover:not(.is-expanded),
-  .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
-  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:hover:not(.is-expanded),
-  .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
-    --pile-lift-y: -4px;
+    .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:focus-visible:not(.is-expanded) {
+      --pile-lift-y: -4px;
+    }
+
+    .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:hover:not(.is-suit-anchor),
+    .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:focus-visible:not(.is-suit-anchor) {
+      --pile-lift-y: -6px;
+    }
   }
 
   .mag-app-deckpile__card.is-tap-lift {
@@ -2839,11 +2809,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
 
   .mag-app-deckpile__stack.is-suit-reveal {
     padding-bottom: var(--pile-suit-push, calc(var(--pile-card-h) * 0.5));
-  }
-
-  .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:hover:not(.is-suit-anchor),
-  .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:focus-visible:not(.is-suit-anchor) {
-    --pile-lift-y: -6px;
   }
 
   .mag-app-deckpile__stack.is-suit-reveal .mag-app-deckpile__card--suit.is-suit-anchor {
@@ -3219,17 +3184,17 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       opacity 320ms ease;
   }
 
+  .mag-app-ranks-lesson__card--active.is-tap-lift {
+    transform: translateY(-8px);
+  }
+
+  .mag-app-ranks-lesson__card--active.is-tap-lift .mag-app-ranks-lesson__frame {
+    box-shadow:
+      0 18px 40px rgba(2, 8, 18, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .mag-app-ranks-lesson__card--active.is-tap-lift {
-      transform: translateY(-8px);
-    }
-
-    .mag-app-ranks-lesson__card--active.is-tap-lift .mag-app-ranks-lesson__frame {
-      box-shadow:
-        0 18px 40px rgba(2, 8, 18, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.12);
-    }
-
     .mag-app-ranks-lesson__card--active:hover:not(.is-card-exit) {
       transform: translateY(-6px);
     }
@@ -3900,8 +3865,15 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     }
   }
 
-  @media (hover: none) {
-    .mag-app-deckpile__card:hover:not(.is-expanded) {
+  @media (hover: none), (pointer: coarse) {
+    .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__card:focus-visible:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='hub'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:hover:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='deck'] .mag-app-deckpile__card:focus-visible:not(.is-expanded),
+    .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:hover:not(.is-suit-anchor),
+    .mag-app-deckpile__stack[data-pile-stack='suits'] .mag-app-deckpile__card--suit:focus-visible:not(.is-suit-anchor) {
       --pile-lift-y: 0px;
     }
   }
@@ -4739,15 +4711,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     transform: none;
     opacity: 1;
     pointer-events: auto;
-    color: #fff;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.55),
-      0 2px 4px rgba(2, 8, 18, 0.42);
-  }
-
-  .mag-app-panel--online .mag-app-deckpile__back-text:hover,
-  .mag-app-panel--online .mag-app-deckpile__back-text:focus-visible {
-    color: rgba(255, 255, 255, 0.88);
   }
 
   .mag-app-panel--online .mag-app-online-menu {
@@ -4879,22 +4842,6 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     }
   }
 
-  @media (max-width: 520px) {
-    .mag-app-panel--cards .mag-app-cards-bar .play-nav-back,
-    .mag-app-panel--cards .mag-app-cards-bar .play-stage-bar__mirror {
-      min-width: 0;
-      padding-inline: 0.85rem;
-    }
-
-    .mag-app-panel--cards .mag-app-cards-bar .play-nav-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
-  }
-
   .mag-app-panel__bar:not(.mag-app-panel__bar--online) {
     display: flex;
     align-items: center;
@@ -4906,17 +4853,9 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     font-size: 1.25rem;
   }
 
-  .mag-app-back {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.2rem;
-    border: 0;
-    background: transparent;
+  .mag-app-panel__bar .mag-app-back.mag-app-nav-back {
+    flex: none;
     color: var(--app-parchment);
-    font: inherit;
-    cursor: pointer;
   }
 
   .mag-app-panel__body {
@@ -5344,6 +5283,7 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-panel__title--surface {
+    grid-column: 2;
     margin: 0;
     justify-self: center;
     text-align: center;
@@ -5358,37 +5298,16 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
       0 2px 3px rgba(2, 8, 18, 0.48);
   }
 
-  .mag-app-panel__bar-end {
-    justify-self: end;
-    width: 100%;
-    min-height: 2.35rem;
-  }
-
-  .mag-app-back--surface.mag-app-back--pill {
+  .mag-app-panel__bar--surface .mag-app-back.mag-app-nav-back {
+    grid-column: 1;
     justify-self: start;
-    width: max-content;
-    max-width: 100%;
-    min-height: 2.35rem;
-    padding: 0.42rem 0.9rem;
-    border-radius: 0.55rem;
-    border: 1px solid rgba(2, 8, 20, 0.88);
-    background: rgba(12, 29, 85, 0.92);
-    color: rgba(226, 218, 200, 0.94);
-    font-family: Manrope, system-ui, sans-serif;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    box-shadow: var(--surface-card-lit), var(--surface-card-edge);
-    transition:
-      background 0.15s ease,
-      border-color 0.15s ease,
-      transform 0.15s ease;
   }
 
-  .mag-app-back--surface.mag-app-back--pill:hover,
-  .mag-app-back--surface.mag-app-back--pill:focus-visible {
-    border-color: rgba(175, 215, 235, 0.55);
-    background: rgba(16, 38, 92, 0.96);
+  .mag-app-panel__bar-end {
+    grid-column: 3;
+    justify-self: end;
+    width: var(--app-nav-back-size, 2.35rem);
+    min-height: var(--app-nav-back-size, 2.35rem);
   }
 
   .mag-app-panel--surface .mag-app-panel__body {

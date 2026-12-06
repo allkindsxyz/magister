@@ -3,6 +3,7 @@ import type { Lang } from '../i18n/utils';
 import { getLocalizedPath, useTranslations } from '../i18n/utils';
 import { playWaysCopy } from '../i18n/playWaysCopy';
 import MagisterLogo from './MagisterLogo.astro';
+import AppNavBack from './AppNavBack.astro';
 import { authorPhotoSrc } from '../lib/authorPhotos';
 
 interface Props {
@@ -59,10 +60,7 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
     <div class="play-app-root">
       <div class="play-stage mag-app-guide-stage is-cover" data-guide-stage>
         <div class="play-stage-bar">
-          <button class="play-nav-back" type="button" data-guide-back>
-            <span class="play-nav-mark" aria-hidden="true">←</span>
-            <span class="play-nav-label">{backLabel}</span>
-          </button>
+          <AppNavBack label={backLabel} tone="play" class="play-nav-back" data-guide-back />
           <p class="play-stage-name">
             <MagisterLogo class="play-stage-logo" level width={112} height={49} />
             <span class="mag-guide-sr" data-guide-bar-title>{t('guide.title')}</span>
@@ -336,24 +334,6 @@ const magisterPlay = playWays.ways.find((way) => way.id === 'magister');
 
   .mag-app-panel--guide .play-stage-bar {
     margin-bottom: 0.35rem;
-  }
-
-  @media (max-width: 859px) {
-    .mag-app-panel--guide .play-stage-bar .play-nav-back {
-      min-width: 0;
-      min-height: calc(3.35rem * 0.75);
-      padding: 0 calc(0.7rem * 0.75);
-    }
-  }
-
-  @media (max-width: 520px) {
-    .mag-app-panel--guide .play-stage-bar .play-nav-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
   }
 
   .mag-app-panel--guide .play-stage-bar {

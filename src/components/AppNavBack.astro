@@ -1,0 +1,169 @@
+---
+interface Props {
+  label: string;
+  class?: string;
+  tone?: 'chrome' | 'surface' | 'play';
+}
+
+const { label, class: className, tone = 'chrome', ...rest } = Astro.props;
+const toneClass = tone ? `mag-app-nav-back--${tone}` : '';
+---
+
+<button type="button" class:list={['mag-app-nav-back', toneClass, className]} aria-label={label} {...rest}>
+  <svg
+    class="mag-app-nav-back__icon"
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M14.5 6.5 9 12l5.5 5.5"
+      stroke="currentColor"
+      stroke-width="2.15"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+  <span class="mag-app-nav-back__label play-nav-label">{label}</span>
+</button>
+
+<style is:global>
+  .mag-app {
+    --app-nav-back-size: 2.35rem;
+  }
+
+  .mag-app-nav-back {
+    appearance: none;
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--app-nav-back-size);
+    min-width: var(--app-nav-back-size);
+    height: var(--app-nav-back-size);
+    min-height: var(--app-nav-back-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    vertical-align: middle;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mag-app-nav-back__icon {
+    display: block;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .mag-app-nav-back__label,
+  .mag-app .play-nav-label,
+  .play-games--app .play-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mag-app-nav-back--chrome {
+    border-radius: 0.45rem;
+    color: rgba(226, 218, 200, 0.92);
+    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.4);
+  }
+
+  .mag-app-nav-back--chrome:hover,
+  .mag-app-nav-back--chrome:focus-visible {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu .mag-app-nav-back--chrome {
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
+  }
+
+  .mag-app-panel--online .mag-app-nav-back--chrome {
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
+  }
+
+  .mag-app-nav-back--surface {
+    border: 1px solid rgba(2, 8, 20, 0.88);
+    background: rgba(12, 29, 85, 0.92);
+    color: rgba(226, 218, 200, 0.94);
+    box-shadow: var(--surface-card-lit), var(--surface-card-edge);
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .mag-app-nav-back--surface:hover,
+  .mag-app-nav-back--surface:focus-visible {
+    border-color: rgba(175, 215, 235, 0.55);
+    background: rgba(16, 38, 92, 0.96);
+  }
+
+  .mag-app-nav-back--play {
+    width: var(--app-nav-back-size);
+    min-width: var(--app-nav-back-size);
+    height: var(--app-nav-back-size);
+    min-height: var(--app-nav-back-size);
+    padding: 0;
+    border-radius: 0.45rem;
+    font: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .mag-app .play-nav-back.mag-app-nav-back--play,
+  .play-games--app .play-nav-back.mag-app-nav-back--play {
+    gap: 0;
+    min-width: var(--app-nav-back-size);
+    width: var(--app-nav-back-size);
+    min-height: var(--app-nav-back-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(2, 8, 18, 0.42);
+    box-shadow: none;
+  }
+
+  .mag-app .play-nav-back.mag-app-nav-back--play:hover,
+  .mag-app .play-nav-back.mag-app-nav-back--play:focus-visible,
+  .play-games--app .play-nav-back.mag-app-nav-back--play:hover,
+  .play-games--app .play-nav-back.mag-app-nav-back--play:focus-visible {
+    color: rgba(255, 255, 255, 0.88);
+    background: transparent;
+  }
+
+  .mag-app .play-stage-bar__mirror.mag-app-nav-back--play,
+  .mag-instr__bar .play-stage-bar__mirror.mag-app-nav-back--play {
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+  }
+
+  .mag-app-nav-back:focus-visible {
+    outline: 2px solid rgba(175, 215, 235, 0.75);
+    outline-offset: 2px;
+  }
+</style>

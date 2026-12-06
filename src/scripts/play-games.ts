@@ -159,8 +159,13 @@ export function mountPlayGames(): void {
   const recordBtn = must<HTMLButtonElement>(root, '.play-record-open');
   const backBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-back');
   const closeBtn = must<HTMLButtonElement>(root, '.play-stage-bar .play-nav-close');
-  const backMark = must(backBtn, '.play-nav-mark');
-  const backLabel = must(backBtn, '.play-nav-label');
+  const backMark = backBtn.querySelector<HTMLElement>('.play-nav-mark');
+  const backLabel = backBtn.querySelector<HTMLElement>('.play-nav-label, .mag-app-nav-back__label');
+
+  function setBackButtonCopy(text: string): void {
+    if (backLabel) backLabel.textContent = text;
+    backBtn.setAttribute('aria-label', text);
+  }
   const stageLogo = root.querySelector<HTMLElement>('.play-stage-bar .play-stage-logo');
   const recordSheet = must(root, '#play-record');
   const recordsTable = must(root, '#play-records-table');
@@ -650,8 +655,8 @@ export function mountPlayGames(): void {
       backBtn.dataset.action = 'goto';
       backBtn.dataset.goto = 'fw-spread-intro';
     } else backBtn.dataset.action = 'close';
-    backMark.textContent = '←';
-    backLabel.textContent = titleScreen ? copy.exit : copy.back;
+    if (backMark) backMark.textContent = '←';
+    setBackButtonCopy(titleScreen ? copy.exit : copy.back);
     root?.querySelectorAll<HTMLElement>('[data-screen]').forEach((panel) => {
       panel.hidden = panel.dataset.screen !== next;
     });
@@ -674,7 +679,7 @@ export function mountPlayGames(): void {
     stage.classList.add('is-cover');
     closeBtn.hidden = intro;
     backBtn.dataset.action = intro ? 'close' : 'oracle-back';
-    backLabel.textContent = intro ? copy.exit : copy.back;
+    setBackButtonCopy(intro ? copy.exit : copy.back);
   }
 
   function closeStage(): void {

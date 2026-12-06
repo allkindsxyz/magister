@@ -1,0 +1,28 @@
+---
+interface Props {
+  class?: string;
+  tone?: 'chrome' | 'surface' | 'play';
+}
+
+const { class: className, tone = 'play' } = Astro.props;
+const toneClass = tone ? `mag-app-nav-back--${tone}` : '';
+---
+
+<span class:list={['mag-app-nav-back', toneClass, className]} aria-hidden="true">
+  <svg
+    class="mag-app-nav-back__icon"
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M14.5 6.5 9 12l5.5 5.5"
+      stroke="currentColor"
+      stroke-width="2.15"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+</span>

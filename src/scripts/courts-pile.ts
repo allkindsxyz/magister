@@ -338,7 +338,9 @@ export function mountCourtsPile(): void {
   }
 
   function wantsLiftBeforeZoom(pointerType: string): boolean {
-    return !reduceMotion && pointerType === 'mouse' && finePointer.matches;
+    if (reduceMotion) return false;
+    if (pointerType === 'touch' || pointerType === 'pen') return true;
+    return pointerType === 'mouse' && finePointer.matches;
   }
 
   function activateZoom(pointerType: string): void {

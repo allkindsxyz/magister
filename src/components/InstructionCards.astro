@@ -2,6 +2,8 @@
 import type { Lang } from '../i18n/utils';
 import { instructionCardsCopy } from '../i18n/instructionCardsCopy';
 import MagisterLogo from './MagisterLogo.astro';
+import AppNavBack from './AppNavBack.astro';
+import AppNavBackMirror from './AppNavBackMirror.astro';
 
 interface Props {
   lang: Lang;
@@ -31,17 +33,11 @@ const suitThumb: Record<'hearts' | 'diamonds' | 'clubs' | 'spades', string> = {
     aria-label={copy.aria}
   >
     <header class="play-stage-bar mag-instr__bar">
-      <button class="play-nav-back" type="button" data-app-action="back">
-        <span class="play-nav-mark" aria-hidden="true">←</span>
-        <span class="play-nav-label">{backLabel}</span>
-      </button>
+      <AppNavBack label={backLabel} tone="play" class="play-nav-back" data-app-action="back" />
       <p class="play-stage-name play-stage-name--logo-only">
         <MagisterLogo class="play-stage-logo mag-instr__bar-logo" level width={704} height={308} />
       </p>
-      <span class="play-nav-back play-stage-bar__mirror" aria-hidden="true">
-        <span class="play-nav-mark" aria-hidden="true">←</span>
-        <span class="play-nav-label">{backLabel}</span>
-      </span>
+      <AppNavBackMirror tone="play" class="play-nav-back play-stage-bar__mirror" />
     </header>
 
     <div class="mag-instr__stage">
@@ -228,26 +224,6 @@ const suitThumb: Record<'hearts' | 'diamonds' | 'clubs' | 'spades', string> = {
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.525rem;
-    min-width: 0;
-    min-height: calc(3.35rem * 0.75);
-    padding: 0 calc(0.7rem * 0.75);
-    border: 1px solid var(--play-gold);
-    background: var(--play-ground);
-    color: var(--play-gold);
-    cursor: pointer;
-    font: 600 calc(0.72rem * 0.75) / 1 'Spectral', Georgia, serif;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .mag-instr__bar .play-nav-back:hover,
-  .mag-instr__bar .play-nav-back:focus-visible {
-    border-color: var(--play-gold-hot);
-    color: var(--play-gold-hot);
   }
 
   .mag-instr__bar .play-stage-name--logo-only {
@@ -722,18 +698,5 @@ const suitThumb: Record<'hearts' | 'diamonds' | 'clubs' | 'spades', string> = {
       font-size: 1.15rem;
     }
 
-    .mag-instr__bar .play-nav-back,
-    .mag-instr__bar .play-stage-bar__mirror {
-      min-width: 0;
-      padding-inline: 0.85rem;
-    }
-
-    .mag-instr__bar .play-nav-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
   }
 </style>
