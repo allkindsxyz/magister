@@ -4,10 +4,12 @@ export const CURRENCY = 'EUR';
 
 /** Retail prices, VAT included. */
 export const PRICES = {
-  xl: 45,
-  standard: 29,
-  set: 65,
-  two_xl: 80,
+  xl: 29,
+  standard: 19,
+  /** XL + standard bundle; save vs buying separately. */
+  set: 39,
+  /** Two XL decks; save vs buying separately. */
+  two_xl: 48,
   hoodie: 59,
   tee: 29,
   print: 19,
