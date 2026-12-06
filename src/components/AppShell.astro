@@ -4704,6 +4704,11 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     background: transparent;
   }
 
+  .mag-app-panel--online .mag-app-deckpile__section-title {
+    color: #0a1628;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+  }
+
   .mag-app-panel--online .mag-app-deckpile__back-text {
     position: relative;
     top: auto;
@@ -4719,9 +4724,26 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   }
 
   .mag-app-panel--online .mag-app-online-menu__toggle {
-    font-size: 1.15rem;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    padding: 0.35rem 0.45rem;
+    border-radius: 0.45rem;
+    font-size: 1.42rem;
     line-height: 1;
     letter-spacing: 0;
+    color: #0a1628;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+  }
+
+  .mag-app-panel--online .mag-app-online-menu__toggle:hover,
+  .mag-app-panel--online .mag-app-online-menu__toggle:focus-visible {
+    color: #0c1d55;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .mag-app-panel--online .mag-app-online-menu__toggle .mag-app-deckpile__float-mark {
+    font-size: 1.05rem;
+    font-weight: 700;
   }
 
   .mag-app-online-menu__panel {
@@ -4750,19 +4772,19 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     border: 0;
     border-radius: 0.4rem;
     background: transparent;
-    color: rgba(226, 218, 200, 0.92);
+    color: #f8f4ec;
     font: inherit;
     font-family: Manrope, system-ui, sans-serif;
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 650;
     text-align: left;
     cursor: pointer;
   }
 
   .mag-app-online-menu__panel button:hover,
   .mag-app-online-menu__panel button:focus-visible {
-    background: rgba(175, 215, 235, 0.12);
-    color: #e9e1cf;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
   }
 
   .mag-app-panel--cards .play-games {

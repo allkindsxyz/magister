@@ -1032,6 +1032,7 @@ export function mountOnlineTable(
       if (data.error === 'missing') returnToLobby(opts.copy.room_missing);
       return;
     }
+    if (!roomId || data.room.id !== roomId) return;
     rememberInviteUrl(data.inviteUrl);
     if (roomPaintBusy) {
       queuedRoomView = data.room;
@@ -1659,10 +1660,7 @@ export function mountOnlineTable(
     const ready = view?.readyToStart ?? false;
     const filled = view?.seatedCount ?? 0;
     const max = view?.maxSeats ?? opts.copy.max_seats;
-    const waitingForPlayers = !ready;
-
     lobbyField?.removeAttribute('hidden');
-    midEl?.classList.toggle('mag-online-mid--lobby-wait', waitingForPlayers);
     if (lobbyStartBtn) {
       lobbyStartBtn.toggleAttribute('hidden', !ready);
       lobbyStartBtn.disabled = false;
@@ -2364,8 +2362,13 @@ export function mountOnlineTable(
       }
       hideTablePrompt();
       showLobby(true);
-      showInviteJoinUi(view.id);
-      fillSavedName();
+      if (!roomId) {
+        showCreateLobbyUi();
+        setStatus('');
+      } else {
+        showInviteJoinUi(view.id);
+        fillSavedName();
+      }
       const filled = view.seatedCount;
       const max = view.maxSeats;
       setStatus(`${opts.copy.waiting} (${filled}/${max})`);
@@ -2604,11 +2607,33 @@ export function mountOnlineTable(
   function showCreateLobbyUi(): void {
     createBtn?.removeAttribute('hidden');
     joinBtn?.setAttribute('hidden', '');
+    if (joinBtn) joinBtn.disabled = false;
     if (lobbyHint) lobbyHint.setAttribute('hidden', '');
     root.querySelector<HTMLElement>('[data-online-lobby]')?.setAttribute('data-lobby-mode', 'create');
     if (lobbyIntro) lobbyIntro.textContent = opts.copy.new_game_hint;
     lobbyCodeRow?.setAttribute('hidden', '');
     pendingInviteRoom = null;
+  }
+
+  async function closeTableFromMenu(): Promise<void> {
+    closeTableMenu();
+    stopPoll();
+    const code = roomId;
+    const seated = view?.youSeat !== null && view?.youSeat !== undefined;
+    if (code && seated) {
+      try {
+        const res = await api('close');
+        const data = (await res.json()) as { ok?: boolean; closed?: boolean; error?: string };
+        if (!data.ok && data.error !== 'missing' && data.error !== 'not_in_room') {
+          setStatus(opts.copy.error_generic);
+        }
+      } catch {
+        setStatus(opts.copy.error_generic);
+      }
+    }
+    returnToLobby();
+    showCreateLobbyUi();
+    setStatus('');
   }
 
   function showInviteJoinUi(code: string): void {
@@ -2971,21 +2996,7 @@ export function mountOnlineTable(
   });
 
   document.querySelector('[data-app-online-menu-close]')?.addEventListener('click', () => {
-    void (async () => {
-      if (!roomId) return;
-      stopPoll();
-      const res = await api('close');
-      const data = (await res.json()) as { ok?: boolean; closed?: boolean; error?: string };
-      closeTableMenu();
-      if (!data.ok) {
-        setStatus(opts.copy.error_generic);
-        startPoll();
-        return;
-      }
-      returnToLobby();
-      showCreateLobbyUi();
-      setStatus('');
-    })();
+    void closeTableFromMenu();
   });
 
   const onDraw = async (): Promise<void> => {
@@ -3280,7 +3291,9 @@ export function mountOnlineTable(
       return;
     }
     void resumeActiveRoom().then((resumed) => {
-      if (!resumed && roomCodeFromContext()) showInviteJoinUi(roomCodeFromContext()!);
+      const urlRoom = parseRoomFromLocation();
+      if (!resumed && urlRoom) showInviteJoinUi(urlRoom.toUpperCase());
+      else if (!resumed && !roomId) showCreateLobbyUi();
     });
   });
 }

@@ -118,8 +118,8 @@ const copy = onlineCopy[lang];
           <span class="mag-online-discard-pile" aria-hidden="true"></span>
           <div class="mag-online-discard" data-online-discard></div>
         </div>
+        <p class="mag-online-table-prompt" data-online-table-prompt hidden></p>
         <div class="mag-online-lobby-field" data-online-lobby-field hidden>
-          <p class="mag-online-table-prompt" data-online-table-prompt hidden></p>
           <fieldset class="mag-online-hints-mode mag-online-hints-mode--table" data-online-hints-mode>
             <legend class="mag-online-hints-mode__label">{copy.hints_mode_label}</legend>
             <div class="mag-online-hints-segment" role="radiogroup" aria-label={copy.hints_mode_label}>
@@ -286,6 +286,12 @@ const copy = onlineCopy[lang];
   .mag-app-panel--online .mag-online {
     flex: 1 1 auto;
     min-height: 0;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: clamp(0.25rem, 1.5vh, 0.75rem);
   }
 
   .mag-app-panel--online .mag-online-card-shell {
@@ -298,6 +304,9 @@ const copy = onlineCopy[lang];
   .mag-online {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
     height: 100%;
     min-height: 0;
     font-family: Manrope, system-ui, sans-serif;
@@ -315,25 +324,53 @@ const copy = onlineCopy[lang];
     border: 0;
   }
 
+  .mag-online {
+    --online-setup-ink: #0a1628;
+    --online-setup-ink-muted: #1e3454;
+    --online-setup-surface: rgba(246, 242, 234, 0.48);
+    --online-setup-surface-solid: rgba(255, 252, 247, 0.62);
+    --online-setup-border: rgba(255, 255, 255, 0.38);
+    --online-setup-glass-blur: 14px;
+    --online-setup-btn-bg: linear-gradient(180deg, #17325f 0%, #0c1d55 100%);
+    --online-setup-btn-ink: #f8f4ec;
+  }
+
   .mag-online-lobby {
     display: flex;
     flex-direction: column;
     align-items: center;
+    align-self: center;
     gap: 0.85rem;
     width: var(--surface-shell, min(100%, 30rem));
     max-width: 100%;
     margin-inline: auto;
     padding:
-      0.35rem max(0.75rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom))
-      max(0.75rem, env(safe-area-inset-left));
+      1rem max(0.85rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
+      max(0.85rem, env(safe-area-inset-left));
     text-align: center;
     box-sizing: border-box;
+    border: 1px solid var(--online-setup-border);
+    border-radius: 0.65rem;
+    background: var(--online-setup-surface);
+    backdrop-filter: blur(var(--online-setup-glass-blur)) saturate(1.22);
+    -webkit-backdrop-filter: blur(var(--online-setup-glass-blur)) saturate(1.22);
+    box-shadow:
+      0 0.45rem 1.35rem rgba(8, 13, 24, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
   }
 
   .mag-online-lobby-intro.mag-app-deck-intro__line {
     max-width: 19rem;
     margin: 0 0 0.15rem;
-    color: rgba(226, 218, 200, 0.92);
+    color: var(--online-setup-ink);
+    font-weight: 650;
+    text-shadow: none;
+  }
+
+  .mag-online-lobby .mag-app-deck-intro__line {
+    color: var(--online-setup-ink);
+    font-weight: 650;
+    text-shadow: none;
   }
 
   .mag-online-lobby[data-lobby-mode='create'] .mag-online-hint,
@@ -352,9 +389,10 @@ const copy = onlineCopy[lang];
     margin: 0;
     font-family: Manrope, system-ui, sans-serif;
     font-size: clamp(0.85rem, calc(var(--surface-shell, 19rem) * 0.032), 0.95rem);
-    line-height: 1.4;
-    color: rgba(200, 220, 224, 0.88);
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.35);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--online-setup-ink-muted);
+    text-shadow: none;
   }
 
   .mag-online-hints-mode {
@@ -376,9 +414,11 @@ const copy = onlineCopy[lang];
 
   .mag-online-hints-segment {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.15rem;
     padding: 0.22rem;
+    min-width: 0;
+    box-sizing: border-box;
     border: 1px solid rgba(2, 8, 20, 0.88);
     border-radius: 0.55rem;
     background: rgba(12, 29, 85, 0.84);
@@ -387,6 +427,7 @@ const copy = onlineCopy[lang];
 
   .mag-online-hints-segment__opt {
     position: relative;
+    min-width: 0;
     margin: 0;
     cursor: pointer;
   }
@@ -441,7 +482,32 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-hints-segment--triple {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .mag-online-lobby .mag-online-hints-segment__opt span,
+    .mag-online-lobby-field .mag-online-hints-segment__opt span {
+      white-space: normal;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-size: 0.68rem;
+      line-height: 1.28;
+      padding: 0.52rem 0.38rem;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+  }
+
+  .mag-online-lobby .mag-online-hints-segment__opt span,
+  .mag-online-lobby-field .mag-online-hints-segment__opt span {
+    white-space: normal;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    line-height: 1.28;
+    padding: 0.52rem 0.32rem;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .mag-online-turn-timer {
@@ -481,34 +547,35 @@ const copy = onlineCopy[lang];
   .mag-online-field input {
     min-height: 2.75rem;
     padding: 0.5rem 0.65rem;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid var(--online-setup-border);
     border-radius: 0.55rem;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.92);
+    background: var(--online-setup-surface-solid);
+    color: var(--online-setup-ink);
     font-family: Manrope, system-ui, sans-serif;
     font-size: clamp(0.9rem, calc(var(--surface-shell, 19rem) * 0.034), 1rem);
-    font-weight: 600;
+    font-weight: 650;
     line-height: 1.35;
     text-align: center;
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.38);
-    box-shadow: none;
+    text-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 
   .mag-online-field input::placeholder {
-    color: rgba(226, 218, 200, 0.45);
+    color: rgba(30, 52, 84, 0.45);
   }
 
   .mag-online-field input:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.45);
+    outline: 2px solid rgba(12, 29, 85, 0.55);
     outline-offset: 2px;
-    border-color: rgba(255, 255, 255, 0.42);
+    border-color: rgba(12, 29, 85, 0.42);
   }
 
-  .mag-online-hint {
+  .mag-online-lobby .mag-online-hint {
     max-width: 20rem;
     margin: 0;
-    color: #aaa9b5;
+    color: var(--online-setup-ink-muted);
     font-size: 0.92rem;
+    font-weight: 600;
     line-height: 1.45;
   }
 
@@ -586,6 +653,11 @@ const copy = onlineCopy[lang];
       align-items: center;
     }
 
+    .mag-app-panel--online .mag-online-table-zone:has(.mag-online-lobby-field:not([hidden])) {
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
     .mag-app-panel--online .mag-online-mid--deck-centered .mag-online-discard-shell {
       width: 0;
       min-height: 0;
@@ -602,7 +674,7 @@ const copy = onlineCopy[lang];
       }
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto;
       column-gap: 0;
@@ -612,14 +684,13 @@ const copy = onlineCopy[lang];
       margin-inline: auto;
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait)
-      .mag-online-discard-shell {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-discard-shell {
       grid-column: 1;
       grid-row: 1;
       justify-self: center;
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) .mag-online-deck-hit {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-deck-hit {
       grid-column: 1;
       grid-row: 2;
       justify-self: center;
@@ -635,22 +706,25 @@ const copy = onlineCopy[lang];
       --online-center-h: calc(var(--online-center-w) * 1.42);
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-      grid-template-rows: auto auto;
+      grid-template-rows: auto;
+      align-items: center;
       column-gap: clamp(0.55rem, 1.1vw, 1rem);
-      row-gap: 0.55rem;
+      row-gap: 0;
       width: 100%;
       max-width: min(100%, calc(var(--online-center-w) + var(--online-deck-w) + 5rem));
+      margin-inline: auto;
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait)
-      .mag-online-discard-shell {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-discard-shell {
       grid-column: 2;
       grid-row: 1;
+      justify-self: center;
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) .mag-online-deck-hit {
+    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-deck-hit {
       grid-column: 3;
       grid-row: 1;
       justify-self: start;
@@ -688,6 +762,10 @@ const copy = onlineCopy[lang];
       flex: 0 1 auto;
       min-height: clamp(12rem, 28vh, 18rem);
       padding-bottom: 0.45rem;
+    }
+
+    .mag-app-panel--online .mag-online-table-zone:has(.mag-online-lobby-field:not([hidden])) {
+      min-height: 0 !important;
     }
 
     .mag-app-panel--online .mag-online-mid {
@@ -887,7 +965,7 @@ const copy = onlineCopy[lang];
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(0.35rem, 2.5vw, 0.75rem);
-    margin-bottom: 0.45rem;
+    margin-bottom: clamp(0.85rem, 2.8vh, 1.35rem);
     width: 100%;
     max-width: min(100%, 28rem);
     margin-inline: auto;
@@ -960,8 +1038,10 @@ const copy = onlineCopy[lang];
     margin: 0;
     width: 100%;
     font-size: 0.75rem;
+    font-weight: 650;
     text-align: center;
-    color: #e8dfd0;
+    color: var(--online-setup-ink, #0a1628);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
     padding: 0 0.15rem;
   }
 
@@ -1044,7 +1124,27 @@ const copy = onlineCopy[lang];
     align-items: center;
     justify-content: center;
     min-height: clamp(16rem, 40vh, 22rem);
-    padding: 0.35rem 0 0.75rem;
+    padding: clamp(0.35rem, 1.2vh, 0.85rem) 0 0.75rem;
+  }
+
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='1'],
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='2'],
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='3'] {
+    margin-bottom: clamp(1rem, 3.5vh, 1.75rem);
+  }
+
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-player[data-online-center] {
+    padding-bottom: 0.2rem;
+  }
+
+  @media (min-width: 721px) {
+    .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-table-zone {
+      padding-top: clamp(0.5rem, 1.5vh, 1rem);
+    }
+
+    .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents {
+      margin-bottom: clamp(1.1rem, 4vh, 2rem);
+    }
   }
 
   .mag-online-mid {
@@ -1115,22 +1215,84 @@ const copy = onlineCopy[lang];
     pointer-events: none;
   }
 
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    width: min(100%, var(--online-lobby-w, 18rem));
+    max-width: 100%;
+    min-height: 0;
+    margin-inline: auto;
+  }
+
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) .mag-online-discard-shell,
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) .mag-online-deck-hit {
+    display: none !important;
+  }
+
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) .mag-online-table-prompt {
+    order: -1;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(18rem, 88vw);
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    pointer-events: none;
+    text-align: center;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--online-setup-ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) .mag-online-table-prompt[hidden] {
+    visibility: hidden;
+  }
+
+  .mag-online-table-prompt[hidden] {
+    display: none !important;
+  }
+
+  .mag-online-mid--deck-centered:has(.mag-online-lobby-field:not([hidden])) .mag-online-table-prompt[hidden] {
+    display: flex !important;
+  }
+
   .mag-online-lobby-field {
     --online-lobby-w: 18rem;
     position: relative;
     grid-column: 2;
     grid-row: 1;
+    flex: 0 0 auto;
     z-index: 12;
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    align-self: center;
     gap: 0.55rem;
     box-sizing: border-box;
     width: min(100%, var(--online-lobby-w));
     max-width: min(100%, var(--online-lobby-w));
     min-width: 0;
     justify-self: center;
+    margin-inline: auto;
     align-self: start;
+    padding: 0.85rem 0.75rem;
+    border: 1px solid var(--online-setup-border);
+    border-radius: 0.65rem;
+    background: var(--online-setup-surface);
+    backdrop-filter: blur(var(--online-setup-glass-blur)) saturate(1.22);
+    -webkit-backdrop-filter: blur(var(--online-setup-glass-blur)) saturate(1.22);
+    box-shadow:
+      0 0.45rem 1.35rem rgba(8, 13, 24, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
     pointer-events: auto;
     isolation: isolate;
   }
@@ -1159,28 +1321,58 @@ const copy = onlineCopy[lang];
   .mag-online-hints-mode--table .mag-online-hints-mode__label {
     text-align: center;
     font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #c7a36a;
+    color: var(--online-setup-ink-muted);
   }
 
-  .mag-online-lobby-field .mag-online-table-prompt {
-    grid-column: unset;
-    grid-row: unset;
-    margin: 0 0 0.15rem;
-    padding: 0 0.15rem;
-    max-width: 100%;
-    pointer-events: none;
-    font-family: var(--font-display, 'Cormorant Garamond', serif);
-    font-size: clamp(1.05rem, 4.2vw, 1.35rem);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #ecd09b;
-    text-shadow: 0 0 18px rgba(236, 208, 155, 0.35);
+  .mag-online-lobby-field .mag-online-hints-mode__label {
+    color: var(--online-setup-ink-muted);
+    font-weight: 700;
   }
 
-  .mag-online-lobby-field .mag-online-table-prompt[hidden] {
-    display: none !important;
+  .mag-online-lobby .mag-online-hints-segment,
+  .mag-online-lobby-field .mag-online-hints-segment {
+    border-color: var(--online-setup-border);
+    background: var(--online-setup-surface-solid);
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .mag-online-lobby .mag-online-hints-mode__label {
+    color: var(--online-setup-ink-muted);
+    font-weight: 700;
+  }
+
+  .mag-online-lobby .mag-online-hints-segment__opt span {
+    color: var(--online-setup-ink-muted);
+    font-weight: 650;
+    font-size: clamp(0.62rem, 2.9vw, 0.7rem);
+  }
+
+  .mag-online-lobby .mag-online-hints-segment__opt input:checked + span {
+    background: rgba(12, 29, 85, 0.88);
+    color: var(--online-setup-btn-ink);
+    box-shadow: inset 0 0 0 1px rgba(10, 22, 40, 0.35);
+  }
+
+  .mag-online-lobby-field .mag-online-hints-segment__opt span {
+    color: var(--online-setup-ink-muted);
+    font-weight: 650;
+    font-size: clamp(0.62rem, 2.9vw, 0.7rem);
+  }
+
+  .mag-online-lobby-field .mag-online-hints-segment__opt input:checked + span {
+    background: #0c1d55;
+    color: var(--online-setup-btn-ink);
+    box-shadow: inset 0 0 0 1px rgba(10, 22, 40, 0.35);
+  }
+
+  .mag-online-lobby-field .mag-online-hints-segment__opt input:focus-visible + span {
+    outline: 2px solid rgba(12, 29, 85, 0.55);
+    outline-offset: 1px;
   }
 
   .mag-online-lobby-actions {
@@ -1192,6 +1384,7 @@ const copy = onlineCopy[lang];
     gap: 0.5rem;
     width: 100%;
     box-sizing: border-box;
+    min-height: calc(2.65rem * 3 + 0.5rem * 2);
     pointer-events: auto;
   }
 
@@ -1209,15 +1402,17 @@ const copy = onlineCopy[lang];
     align-self: stretch;
     border-radius: 0.55rem;
     font-family: Manrope, system-ui, sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.82rem;
+    font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: none;
   }
 
-  .mag-online-lobby-field .mag-online-lobby-field__btn.mag-app-btn:disabled {
-    opacity: 0.72;
+  .mag-online-lobby-field .mag-online-lobby-field__btn.mag-app-btn:disabled,
+  .mag-online-lobby .mag-app-btn:disabled {
+    opacity: 0.82;
     cursor: default;
+    filter: saturate(0.85);
   }
 
   .mag-online-bot-remove {
@@ -1225,10 +1420,10 @@ const copy = onlineCopy[lang];
     flex: 0 0 auto;
     margin: 0 0 0 0.35rem;
     padding: 0.1rem 0.4rem;
-    border: 1px solid rgba(201, 169, 108, 0.35);
+    border: 1px solid rgba(10, 22, 40, 0.3);
     border-radius: 0.45rem;
-    background: rgba(14, 22, 36, 0.85);
-    color: #e8d5ac;
+    background: var(--online-setup-surface-solid, rgba(255, 252, 247, 0.82));
+    color: var(--online-setup-ink, #0a1628);
     font: inherit;
     font-size: 0.95rem;
     line-height: 1;
@@ -1241,40 +1436,46 @@ const copy = onlineCopy[lang];
 
   .mag-online-bot-remove:hover,
   .mag-online-bot-remove:focus-visible {
-    border-color: #ecd09b;
-    background: rgba(31, 45, 62, 0.95);
-    color: #fff5e0;
+    border-color: rgba(10, 22, 40, 0.45);
+    background: rgba(255, 252, 247, 0.96);
+    color: var(--online-setup-ink, #0a1628);
   }
 
   .mag-online-bot-remove:active {
     transform: scale(0.96);
-    background: rgba(36, 52, 72, 0.98);
+    background: rgba(246, 242, 234, 0.92);
   }
 
-  .mag-online-mid--lobby-wait {
-    align-content: start;
-    align-items: center;
-    justify-items: center;
-    row-gap: 0.35rem;
-    margin-inline: auto;
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) {
+    justify-content: flex-start;
   }
 
   .mag-app-panel--online .mag-online-table-zone:has(.mag-online-lobby-field:not([hidden])) {
     z-index: 4;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0 1 auto;
+    min-height: 0 !important;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding-top: 0.15rem;
+    padding-top: 0.1rem;
     padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
   }
 
   .mag-app-panel--online .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-opponents {
-    margin-bottom: 0.35rem;
+    flex: 0 0 auto;
+    margin-bottom: 0.25rem;
+    min-height: 0;
+    align-content: start;
+    align-items: end;
+  }
+
+  .mag-app-panel--online
+    .mag-online-table:has(.mag-online-lobby-field:not([hidden]))
+    .mag-online-opponents[data-opp-count='0'] {
+    display: none;
   }
 
   /* Lobby setup: empty hand strip must not sit on top of "Start" / bot buttons on short viewports. */
@@ -1293,7 +1494,7 @@ const copy = onlineCopy[lang];
   .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand-name {
     margin: 0;
     font-size: 0.92rem;
-    opacity: 0.72;
+    opacity: 0.88;
   }
 
   .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand-frame {
@@ -1739,8 +1940,12 @@ const copy = onlineCopy[lang];
 
   .mag-online-hand-name {
     margin: 0 0 0 0.1rem;
-    font: 1.05rem Georgia, 'Spectral', serif;
-    color: #eee3d0;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 1.02rem;
+    font-weight: 650;
+    line-height: 1.3;
+    color: var(--online-setup-ink, #0a1628);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
     justify-content: flex-start;
   }
 
@@ -2059,21 +2264,85 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-lobby .mag-app-btn,
+  .mag-online-lobby-field .mag-app-btn,
   .mag-online-join-alert-actions .mag-app-btn,
   .mag-online-end-actions .mag-app-btn {
     width: min(100%, 18rem);
     border-radius: 0.55rem;
     font-family: Manrope, system-ui, sans-serif;
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  .mag-online-lobby .mag-app-btn--accent,
+  .mag-online-lobby-field .mag-app-btn--accent,
+  .mag-online-join-alert-actions .mag-app-btn--accent,
+  .mag-online-end-actions .mag-app-btn--accent {
+    border: 1px solid #081428;
+    background: var(--online-setup-btn-bg);
+    color: var(--online-setup-btn-ink);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 0.35rem 0.75rem rgba(8, 13, 24, 0.22);
+  }
+
+  .mag-online-lobby .mag-app-btn--accent:hover,
+  .mag-online-lobby .mag-app-btn--accent:focus-visible,
+  .mag-online-lobby-field .mag-app-btn--accent:hover,
+  .mag-online-lobby-field .mag-app-btn--accent:focus-visible,
+  .mag-online-join-alert-actions .mag-app-btn--accent:hover,
+  .mag-online-join-alert-actions .mag-app-btn--accent:focus-visible,
+  .mag-online-end-actions .mag-app-btn--accent:hover,
+  .mag-online-end-actions .mag-app-btn--accent:focus-visible {
+    border-color: #0a1628;
+    background: linear-gradient(180deg, #1c3a6c 0%, #0f2448 100%);
+    color: #fff;
+  }
+
+  .mag-online-lobby .mag-app-btn:not(.mag-app-btn--accent),
+  .mag-online-lobby-field .mag-app-btn:not(.mag-app-btn--accent),
+  .mag-online-join-alert-actions .mag-app-btn:not(.mag-app-btn--accent),
+  .mag-online-end-actions .mag-app-btn:not(.mag-app-btn--accent) {
+    border: 1px solid rgba(10, 22, 40, 0.32);
+    background: var(--online-setup-surface-solid);
+    color: var(--online-setup-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .mag-online-lobby .mag-app-btn:not(.mag-app-btn--accent):hover,
+  .mag-online-lobby .mag-app-btn:not(.mag-app-btn--accent):focus-visible,
+  .mag-online-lobby-field .mag-app-btn:not(.mag-app-btn--accent):hover,
+  .mag-online-lobby-field .mag-app-btn:not(.mag-app-btn--accent):focus-visible,
+  .mag-online-join-alert-actions .mag-app-btn:not(.mag-app-btn--accent):hover,
+  .mag-online-join-alert-actions .mag-app-btn:not(.mag-app-btn--accent):focus-visible,
+  .mag-online-end-actions .mag-app-btn:not(.mag-app-btn--accent):hover,
+  .mag-online-end-actions .mag-app-btn:not(.mag-app-btn--accent):focus-visible {
+    border-color: rgba(10, 22, 40, 0.48);
+    background: rgba(255, 252, 247, 0.88);
+    color: var(--online-setup-ink);
+  }
+
+  .mag-online-lobby .mag-app-btn:focus-visible,
+  .mag-online-lobby-field .mag-app-btn:focus-visible,
+  .mag-online-join-alert-actions .mag-app-btn:focus-visible,
+  .mag-online-end-actions .mag-app-btn:focus-visible {
+    outline: 2px solid rgba(12, 29, 85, 0.65);
+    outline-offset: 2px;
   }
 
   .mag-online-end-actions .mag-app-btn {
     width: 100%;
   }
 
-  .mag-online-hint,
-  .mag-online-status {
-    color: rgba(200, 220, 224, 0.88);
-    text-shadow: 0 1px 2px rgba(2, 8, 18, 0.35);
+  .mag-online-lobby .mag-online-hint,
+  .mag-online-lobby .mag-online-status,
+  .mag-online-lobby .mag-online-code {
+    color: var(--online-setup-ink-muted);
+    font-weight: 600;
+    text-shadow: none;
+  }
+
+  .mag-online-lobby .mag-online-code strong {
+    color: var(--online-setup-ink);
+    font-weight: 750;
   }
 </style>

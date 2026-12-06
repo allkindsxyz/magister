@@ -97,10 +97,19 @@ const toneClass = tone ? `mag-app-nav-back--${tone}` : '';
   }
 
   .mag-app-panel--online .mag-app-nav-back--chrome {
-    color: #fff;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.55),
-      0 2px 4px rgba(2, 8, 18, 0.42);
+    --app-nav-back-size: 2.65rem;
+    color: #0a1628;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+  }
+
+  .mag-app-panel--online .mag-app-nav-back--chrome .mag-app-nav-back__icon {
+    width: 1.52rem;
+    height: 1.52rem;
+  }
+
+  .mag-app-panel--online .mag-app-nav-back--chrome:hover,
+  .mag-app-panel--online .mag-app-nav-back--chrome:focus-visible {
+    color: #0c1d55;
   }
 
   .mag-app-nav-back--surface {
