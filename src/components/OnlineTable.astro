@@ -1204,14 +1204,50 @@ const copy = onlineCopy[lang];
   }
 
   .mag-app-panel--online .mag-online-table-zone:has(.mag-online-lobby-field:not([hidden])) {
+    z-index: 4;
     align-items: flex-start;
-    justify-content: center;
+    justify-content: flex-start;
+    flex: 1 1 auto;
     min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     padding-top: 0.15rem;
+    padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
   }
 
   .mag-app-panel--online .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-opponents {
     margin-bottom: 0.35rem;
+  }
+
+  /* Lobby setup: empty hand strip must not sit on top of "Start" / bot buttons on short viewports. */
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-footer {
+    position: relative;
+    z-index: 0;
+    flex: 0 0 auto;
+    pointer-events: none;
+  }
+
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand-shell {
+    gap: 0.2rem;
+    pointer-events: none;
+  }
+
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand-name {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.72;
+  }
+
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand-frame {
+    display: none;
+  }
+
+  .mag-online-table:has(.mag-online-lobby-field:not([hidden])) .mag-online-hand {
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
   }
 
   .mag-online-table-prompt--waiting {
