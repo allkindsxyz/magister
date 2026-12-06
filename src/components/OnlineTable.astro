@@ -580,6 +580,10 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-table {
+    width: 100%;
+    max-width: min(100%, 50rem);
+    margin-inline: auto;
+    box-sizing: border-box;
     --online-motion: 1.5;
     --online-turn-green: #6fb86f;
     --online-felt: #101a27;
@@ -955,12 +959,9 @@ const copy = onlineCopy[lang];
     margin-inline: auto;
     align-items: start;
     justify-items: stretch;
-    overflow: visible;
-    padding:
-      0
-      max(0.85rem, env(safe-area-inset-right))
-      0
-      max(0.85rem, env(safe-area-inset-left));
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 0;
   }
 
   .mag-online-player[data-online-left] {
@@ -1015,11 +1016,23 @@ const copy = onlineCopy[lang];
     align-items: center;
     gap: 0.4rem;
     min-height: 0;
-    padding: 0.2rem 0.35rem 0.15rem;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 0.2rem 0.15rem 0.15rem;
     border: 0;
     border-radius: 0;
     background: transparent;
-    overflow: visible;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .mag-online-player[data-online-left] {
+    align-items: flex-start;
+  }
+
+  .mag-online-player[data-online-right] {
+    align-items: flex-end;
   }
 
   .mag-online-player.is-acting {
@@ -1069,23 +1082,35 @@ const copy = onlineCopy[lang];
 
   .mag-online-mini-stack {
     position: relative;
-    width: auto;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
     height: var(--online-deck-h);
-    min-width: var(--online-deck-w);
     padding: 0;
     border: 0;
     background: transparent;
     border-radius: 0.45rem;
-    overflow: visible;
+    overflow: hidden;
+    box-sizing: border-box;
     transition:
       box-shadow 0.2s ease,
       filter 0.2s ease;
   }
 
+  .mag-online-mini-stack.is-empty {
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    height: 0;
+    overflow: hidden;
+  }
+
   .mag-online-opp-pile {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: var(--online-deck-w);
+    height: var(--online-deck-h);
     z-index: 0;
     border-radius: 0.55rem;
     box-shadow: var(--card-stack-shadow);
@@ -1110,12 +1135,41 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-opp-hand {
-    position: relative;
+    position: absolute;
+    left: 0;
+    top: 0;
     z-index: 1;
     height: var(--online-deck-h);
-    width: var(--online-opp-hand-span);
-    min-width: var(--online-deck-w);
+    width: min(100%, var(--online-opp-hand-span));
     max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  .mag-online-player[data-online-center] .mag-online-opp-hand {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .mag-online-player[data-online-right] .mag-online-opp-hand {
+    left: auto;
+    right: 0;
+  }
+
+  .mag-online-player[data-online-center] .mag-online-opp-pile {
+    left: calc(50% - var(--online-deck-w) / 2);
+  }
+
+  .mag-online-player[data-online-right] .mag-online-opp-pile {
+    left: auto;
+    right: 0;
+  }
+
+  .mag-online-mini-stack.is-empty .mag-online-opp-pile,
+  .mag-online-mini-stack.is-empty .mag-online-opp-hand {
+    display: none;
   }
 
   .mag-online-opp-hand__card {
@@ -1497,17 +1551,6 @@ const copy = onlineCopy[lang];
     overflow: hidden;
   }
 
-  .mag-online-player:not([data-vacant]) .mag-online-mini-stack[data-stack-count='0'] .mag-online-opp-hand {
-    min-height: 0;
-    height: 0;
-    width: var(--online-deck-w);
-    overflow: hidden;
-  }
-
-  .mag-online-player:not([data-vacant]) .mag-online-mini-stack[data-stack-count='0'] .mag-online-opp-pile {
-    opacity: 0;
-    visibility: hidden;
-  }
 
   .mag-online-table-prompt--waiting {
     animation: mag-online-wait-blink calc(1.35s * var(--online-motion, 1)) ease-in-out infinite;

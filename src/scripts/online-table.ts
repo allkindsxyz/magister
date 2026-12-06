@@ -463,7 +463,7 @@ export function mountOnlineTable(
     if (removeBtn) removeBtn.hidden = true;
     const stack = el.querySelector<HTMLElement>('[data-seat-stack]');
     if (stack) {
-      stack.classList.remove('is-active', 'is-receiving');
+      stack.classList.remove('is-active', 'is-receiving', 'is-empty');
       delete stack.dataset.stackCount;
       const cardsHost = stack.querySelector<HTMLElement>('[data-seat-cards]');
       if (cardsHost) {
@@ -493,6 +493,7 @@ export function mountOnlineTable(
       const override = countFor ? countFor(seatIdx) : undefined;
       paintOpponent(el, seatIdx, activeTurnSeat, override);
     }
+    scheduleLayoutOnlineTableMetrics();
   }
 
   function applyRoomFromServer(room: ClientRoomView, options?: { force?: boolean }): void {
@@ -617,9 +618,108 @@ export function mountOnlineTable(
     }
   }
 
+  let layoutMetricsTimer: number | null = null;
+  let tableMetricsObserver: ResizeObserver | null = null;
+
+  function readHandGapPx(): number {
+    if (!handEl) return 4;
+    const gap = parseFloat(getComputedStyle(handEl).columnGap || getComputedStyle(handEl).gap);
+    return Number.isFinite(gap) ? gap : 4;
+  }
+
+  function layoutOnlineTableMetrics(): void {
+    if (!table || table.hidden) return;
+    const measureEl = centerEl ?? leftEl ?? rightEl;
+    if (!measureEl) return;
+
+    const tableStyle = getComputedStyle(table);
+    const aspect = parseFloat(tableStyle.getPropertyValue('--online-card-aspect')) || 1.4;
+    const deckW = parseFloat(tableStyle.getPropertyValue('--online-deck-w')) || 48;
+    const tableW = table.getBoundingClientRect().width;
+    if (tableW < 32) return;
+
+    let colW = measureEl.getBoundingClientRect().width;
+    if (colW < 8) {
+      const arena = root.querySelector<HTMLElement>('[data-online-arena]');
+      const arenaW = arena?.getBoundingClientRect().width ?? tableW;
+      colW = Math.max(24, (arenaW - 16) / 3);
+    }
+
+    const fanSlots = HAND_SIZE - 1;
+    const idealStep = deckW / 3;
+    const maxSpan = Math.max(deckW, colW - 2);
+    let step =
+      fanSlots > 0 ? Math.min(idealStep, (maxSpan - deckW) / fanSlots) : idealStep;
+    if (!Number.isFinite(step) || step < 0) step = 0;
+    const span = deckW + step * fanSlots;
+    table.style.setProperty('--online-opp-step', `${step}px`);
+    table.style.setProperty('--online-opp-hand-span', `${span}px`);
+
+    const gap = readHandGapPx();
+    const cssHandCardW = parseFloat(tableStyle.getPropertyValue('--online-hand-card-w'));
+    const handInner = Math.max(0, tableW - 8);
+    const maxHandCardW = (handInner - gap * fanSlots) / HAND_SIZE;
+    if (
+      Number.isFinite(cssHandCardW) &&
+      Number.isFinite(maxHandCardW) &&
+      maxHandCardW > 0 &&
+      maxHandCardW < cssHandCardW - 0.5
+    ) {
+      table.style.setProperty('--online-hand-card-w', `${maxHandCardW}px`);
+      table.style.setProperty('--online-hand-card-h', `${maxHandCardW * aspect}px`);
+    } else {
+      table.style.removeProperty('--online-hand-card-w');
+      table.style.removeProperty('--online-hand-card-h');
+    }
+    relayoutOpponentStacks();
+    clampHandScroll();
+  }
+
+  function relayoutOpponentStacks(): void {
+    if (!view || view.youSeat === null) return;
+    for (const slot of ['left', 'center', 'right'] as const) {
+      const el = elForOppSlot(slot);
+      if (!el || el.dataset.vacant !== undefined) continue;
+      const seatRaw = el.dataset.seatIndex;
+      if (seatRaw === undefined) continue;
+      const seatIdx = Number.parseInt(seatRaw, 10);
+      if (!Number.isInteger(seatIdx)) continue;
+      const seat = view.seats[seatIdx];
+      if (!seat) continue;
+      const stack = el.querySelector<HTMLElement>('[data-seat-stack]');
+      if (!stack) continue;
+      const count = view.phase === 'playing' ? seat.handCount : 0;
+      if (count <= 0) {
+        syncOpponentStackCount(stack, 0, `${seat.name}: 0`);
+        continue;
+      }
+      renderOpponentStack(stack, count, `${seat.name}: ${count}`);
+    }
+  }
+
+  function scheduleLayoutOnlineTableMetrics(): void {
+    if (layoutMetricsTimer !== null) window.clearTimeout(layoutMetricsTimer);
+    layoutMetricsTimer = window.setTimeout(() => {
+      layoutMetricsTimer = null;
+      requestAnimationFrame(() => layoutOnlineTableMetrics());
+    }, 48);
+  }
+
+  function ensureTableMetricsObserver(): void {
+    if (!table || tableMetricsObserver || typeof ResizeObserver === 'undefined') return;
+    tableMetricsObserver = new ResizeObserver(() => scheduleLayoutOnlineTableMetrics());
+    tableMetricsObserver.observe(table);
+    const arena = root.querySelector<HTMLElement>('[data-online-arena]');
+    if (arena) tableMetricsObserver.observe(arena);
+  }
+
   function showLobby(show: boolean): void {
     if (lobby) lobby.hidden = !show;
     if (table) table.hidden = show;
+    if (!show) {
+      ensureTableMetricsObserver();
+      scheduleLayoutOnlineTableMetrics();
+    }
   }
 
   function resetSessionState(): void {
@@ -731,7 +831,7 @@ export function mountOnlineTable(
   }
 
   function handCardMetrics(): { w: number; h: number; gap: number } {
-    const style = getComputedStyle(root);
+    const style = getComputedStyle(table ?? root);
     const w =
       parseFloat(style.getPropertyValue('--online-hand-card-w')) ||
       parseFloat(style.getPropertyValue('--online-card-w')) ||
@@ -1112,9 +1212,11 @@ export function mountOnlineTable(
   }
 
   function opponentCardMetrics(): { cardW: number; step: number } {
-    const style = getComputedStyle(root);
+    const style = getComputedStyle(table ?? root);
     const cardW = parseFloat(style.getPropertyValue('--online-deck-w')) || 56;
-    return { cardW, step: cardW / 3 };
+    const stepVar = parseFloat(style.getPropertyValue('--online-opp-step'));
+    const step = Number.isFinite(stepVar) && stepVar >= 0 ? stepVar : cardW / 3;
+    return { cardW, step };
   }
 
   function roomHintsEnabled(): boolean {
@@ -1332,6 +1434,7 @@ export function mountOnlineTable(
     host.appendChild(card);
     host.setAttribute('aria-label', ariaLabel);
     stackEl.dataset.stackCount = String(count);
+    stackEl.classList.toggle('is-empty', count <= 0);
   }
 
   function trimOpponentStackToCount(stackEl: HTMLElement, count: number, ariaLabel: string): void {
@@ -1365,11 +1468,13 @@ export function mountOnlineTable(
       host.appendChild(card);
     }
     stackEl.dataset.stackCount = String(count);
+    stackEl.classList.toggle('is-empty', count <= 0);
   }
 
   function syncOpponentStackCount(stackEl: HTMLElement, count: number, ariaLabel: string): void {
     const host = stackEl.querySelector<HTMLElement>('[data-seat-cards]');
     if (!host) return;
+    stackEl.classList.toggle('is-empty', count <= 0);
     let len = host.querySelectorAll('.mag-online-opp-hand__card').length;
     if (len === count && stackEl.dataset.stackCount === String(count)) {
       host.setAttribute('aria-label', ariaLabel);
@@ -2476,6 +2581,7 @@ export function mountOnlineTable(
     ensureTurnCountdownTick();
     } finally {
       roomPaintBusy = false;
+      scheduleLayoutOnlineTableMetrics();
       if (view?.phase === 'finished') paintEndScreen();
       else if (view && view.phase !== 'finished') hideEndScreen();
       if (queuedRoomView && queuedRoomView.version !== view?.version) {
@@ -3278,6 +3384,9 @@ export function mountOnlineTable(
   });
 
   warmOnlineDeckImages();
+  ensureTableMetricsObserver();
+  window.addEventListener('resize', scheduleLayoutOnlineTableMetrics, { passive: true });
+  window.visualViewport?.addEventListener('resize', scheduleLayoutOnlineTableMetrics);
 
   root.addEventListener('magister:online-warm', () => {
     warmOnlineDeckImages();
