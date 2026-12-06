@@ -400,7 +400,7 @@ export function mountOnlineTable(
 
   function layoutForOpponentCount(count: number): OppVisualSlot[] {
     if (count <= 0) return [];
-    if (count === 1) return ['center'];
+    if (count === 1) return ['left'];
     if (count === 2) return ['left', 'right'];
     return ['left', 'center', 'right'];
   }
@@ -682,8 +682,14 @@ export function mountOnlineTable(
 
   function handCardMetrics(): { w: number; h: number; gap: number } {
     const style = getComputedStyle(root);
-    const w = parseFloat(style.getPropertyValue('--online-card-w')) || 48;
-    const h = parseFloat(style.getPropertyValue('--online-card-h')) || 67;
+    const w =
+      parseFloat(style.getPropertyValue('--online-hand-card-w')) ||
+      parseFloat(style.getPropertyValue('--online-card-w')) ||
+      48;
+    const h =
+      parseFloat(style.getPropertyValue('--online-hand-card-h')) ||
+      parseFloat(style.getPropertyValue('--online-card-h')) ||
+      67;
     return { w, h, gap: 4 };
   }
 

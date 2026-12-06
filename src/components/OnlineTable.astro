@@ -585,12 +585,18 @@ const copy = onlineCopy[lang];
     --online-felt: #101a27;
     --online-gold: #c9a96c;
     --online-gold2: #ecd6a6;
+    --online-card-aspect: 1.4;
+    --online-hand-scale: 0.85;
     --online-card-w: clamp(4.75rem, 22vw, 7.25rem);
-    --online-card-h: calc(var(--online-card-w) * 1.4);
+    --online-card-h: calc(var(--online-card-w) * var(--online-card-aspect));
+    --online-hand-card-w: calc(var(--online-card-w) * var(--online-hand-scale));
+    --online-hand-card-h: calc(var(--online-hand-card-w) * var(--online-card-aspect));
     --online-center-w: calc(var(--online-card-w) * 2);
     --online-center-h: calc(var(--online-card-h) * 2);
-    --online-deck-w: clamp(3.4rem, 14vw, 4.4rem);
-    --online-deck-h: calc(var(--online-deck-w) * 1.4);
+    --online-pile-w: clamp(2.55rem, 12vw, 4.4rem);
+    --online-pile-h: calc(var(--online-pile-w) * var(--online-card-aspect));
+    --online-deck-w: var(--online-pile-w);
+    --online-deck-h: var(--online-pile-h);
     position: relative;
     flex: 1 1 auto;
     display: flex;
@@ -632,8 +638,11 @@ const copy = onlineCopy[lang];
       --online-center-h: calc(var(--online-center-w) * var(--online-center-aspect));
       --online-card-w: calc(var(--online-center-w) / 2);
       --online-card-h: calc(var(--online-card-w) * var(--online-card-aspect));
-      --online-deck-w: max(2.55rem, calc(var(--online-center-w) * var(--online-deck-to-center)));
-      --online-deck-h: calc(var(--online-deck-w) * var(--online-center-aspect));
+      --online-hand-card-w: calc(var(--online-card-w) * var(--online-hand-scale));
+      --online-hand-card-h: calc(var(--online-hand-card-w) * var(--online-card-aspect));
+      --online-pile-w: clamp(2.45rem, 13.5vw, calc(var(--online-center-w) * 0.24));
+      --online-deck-w: var(--online-pile-w);
+      --online-deck-h: calc(var(--online-pile-w) * var(--online-card-aspect));
       --online-lobby-w: min(18rem, 88vw, var(--online-center-w));
     }
 
@@ -644,8 +653,11 @@ const copy = onlineCopy[lang];
       --online-center-h: calc(var(--online-center-w) * var(--online-center-aspect));
       --online-card-w: calc(var(--online-center-w) / 2);
       --online-card-h: calc(var(--online-card-w) * var(--online-card-aspect));
-      --online-deck-w: max(2.55rem, calc(var(--online-center-w) * var(--online-deck-to-center)));
-      --online-deck-h: calc(var(--online-deck-w) * var(--online-center-aspect));
+      --online-hand-card-w: calc(var(--online-card-w) * var(--online-hand-scale));
+      --online-hand-card-h: calc(var(--online-hand-card-w) * var(--online-card-aspect));
+      --online-pile-w: clamp(2.45rem, 13.5vw, calc(var(--online-center-w) * 0.24));
+      --online-deck-w: var(--online-pile-w);
+      --online-deck-h: calc(var(--online-pile-w) * var(--online-card-aspect));
     }
 
     .mag-app-panel--online .mag-online-table-zone {
@@ -674,64 +686,15 @@ const copy = onlineCopy[lang];
       }
     }
 
-    .mag-online-mid:not(.mag-online-mid--deck-centered) {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      column-gap: 0;
-      row-gap: 0.6rem;
-      width: min(100%, var(--online-center-w));
-      max-width: var(--online-center-w);
-      margin-inline: auto;
-    }
-
-    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-discard-shell {
-      grid-column: 1;
-      grid-row: 1;
-      justify-self: center;
-    }
-
-    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-deck-hit {
-      grid-column: 1;
-      grid-row: 2;
-      justify-self: center;
-      margin-left: 0;
-      margin-top: 0.25rem;
-      transform: translateX(calc((var(--online-center-w) - var(--online-deck-w)) / 2));
-    }
   }
 
   @media (min-width: 721px) {
     .mag-app-panel--online .mag-online-table {
       --online-center-w: min(19rem, 24vw);
       --online-center-h: calc(var(--online-center-w) * 1.42);
-    }
-
-    .mag-online-mid:not(.mag-online-mid--deck-centered) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-      grid-template-rows: auto;
-      align-items: center;
-      column-gap: clamp(0.55rem, 1.1vw, 1rem);
-      row-gap: 0;
-      width: 100%;
-      max-width: min(100%, calc(var(--online-center-w) + var(--online-deck-w) + 5rem));
-      margin-inline: auto;
-    }
-
-    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-discard-shell {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: center;
-    }
-
-    .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-deck-hit {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: start;
-      align-self: center;
-      margin-left: 0;
-      margin-top: 0;
-      transform: none;
+      --online-pile-w: clamp(3rem, 4.2vw, 4.55rem);
+      --online-deck-w: var(--online-pile-w);
+      --online-deck-h: calc(var(--online-pile-w) * var(--online-card-aspect));
     }
   }
 
@@ -741,7 +704,9 @@ const copy = onlineCopy[lang];
       max-width: 50rem;
       margin-inline: auto;
       --online-card-w: clamp(4.85rem, 5.8vw, 6.15rem);
-      --online-deck-w: clamp(3.45rem, 4.2vw, 4.55rem);
+      --online-pile-w: clamp(3.15rem, 4.2vw, 4.55rem);
+      --online-deck-w: var(--online-pile-w);
+      --online-deck-h: calc(var(--online-pile-w) * var(--online-card-aspect));
     }
 
     .mag-app-panel--online .mag-online-opponents {
@@ -750,7 +715,9 @@ const copy = onlineCopy[lang];
     }
 
     .mag-app-panel--online .mag-online-opponents[data-opp-count='1'] {
-      max-width: 14rem;
+      max-width: none;
+      margin-inline: 0;
+      justify-items: start;
     }
 
     .mag-app-panel--online .mag-online-opponents[data-opp-count='2'] {
@@ -958,6 +925,12 @@ const copy = onlineCopy[lang];
     }
   }
 
+  .mag-online-discard-shell,
+  .mag-online-discard {
+    position: relative;
+    z-index: 3;
+  }
+
   .mag-online-opponents {
     position: relative;
     z-index: 2;
@@ -976,8 +949,29 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-opponents[data-opp-count='1'] {
-    grid-template-columns: 1fr;
-    max-width: 11.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    justify-items: start;
+    align-items: start;
+    padding:
+      0
+      max(0.85rem, env(safe-area-inset-right))
+      0
+      max(0.85rem, env(safe-area-inset-left));
+  }
+
+  .mag-online-opponents[data-opp-count='1'] .mag-online-player {
+    align-items: flex-start;
+    padding-inline: 0;
+  }
+
+  .mag-online-opponents[data-opp-count='1'] .mag-online-seat-name {
+    justify-content: flex-start;
+    text-align: left;
+    width: auto;
+    max-width: min(100%, calc(var(--online-deck-w) * 4));
   }
 
   .mag-online-opponents[data-opp-count='2'] {
@@ -1127,7 +1121,17 @@ const copy = onlineCopy[lang];
     padding: clamp(0.35rem, 1.2vh, 0.85rem) 0 0.75rem;
   }
 
-  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='1'],
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-table-zone {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding-bottom: clamp(0.5rem, 1.8vh, 0.95rem);
+  }
+
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='1'] {
+    margin-top: 0;
+    margin-bottom: clamp(1.35rem, 5.5vh, 2.65rem);
+  }
+
   .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='2'],
   .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-opponents[data-opp-count='3'] {
     margin-bottom: clamp(1rem, 3.5vh, 1.75rem);
@@ -1158,6 +1162,36 @@ const copy = onlineCopy[lang];
     row-gap: 0.55rem;
     width: 100%;
     max-width: min(100%, 36rem);
+  }
+
+  .mag-online-mid:not(.mag-online-mid--deck-centered) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(var(--online-pile-w), 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: clamp(0.35rem, 1.5vw, 0.65rem);
+    row-gap: 0;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-discard-shell {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .mag-online-mid:not(.mag-online-mid--deck-centered) .mag-online-deck-hit {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    margin-left: 0;
+    margin-top: 0;
+    transform: none;
+    width: var(--online-pile-w);
+    max-width: 100%;
   }
 
   .mag-online-discard-shell {
@@ -1921,6 +1955,11 @@ const copy = onlineCopy[lang];
     padding-top: 0.15rem;
   }
 
+  .mag-online-table:not(:has(.mag-online-lobby-field:not([hidden]))) .mag-online-footer {
+    margin-top: clamp(0.75rem, 2.8vh, 1.35rem);
+    padding-top: clamp(0.25rem, 1vh, 0.55rem);
+  }
+
   .mag-online-hand-shell {
     display: flex;
     flex-direction: column;
@@ -1939,7 +1978,7 @@ const copy = onlineCopy[lang];
   }
 
   .mag-online-hand-name {
-    margin: 0 0 0 0.1rem;
+    margin: 0 0 0.35rem 0.1rem;
     font-family: Manrope, system-ui, sans-serif;
     font-size: 1.02rem;
     font-weight: 650;
@@ -1955,7 +1994,7 @@ const copy = onlineCopy[lang];
     align-items: flex-end;
     gap: clamp(0.2rem, 1.5vw, 0.45rem);
     width: 100%;
-    min-height: calc(var(--online-card-h) + 0.15rem);
+    min-height: calc(var(--online-hand-card-h) + 0.15rem);
     overflow-x: auto;
     overflow-y: hidden;
     padding: 0.05rem 0.05rem 0.15rem;
@@ -1990,8 +2029,8 @@ const copy = onlineCopy[lang];
 
   .mag-online-hand-card img {
     display: block;
-    width: var(--online-card-w);
-    height: var(--online-card-h);
+    width: var(--online-hand-card-w);
+    height: var(--online-hand-card-h);
     border-radius: calc(0.55rem - 1px);
     object-fit: cover;
     box-shadow: none;
@@ -2007,8 +2046,8 @@ const copy = onlineCopy[lang];
   .mag-online-hand-card__flip {
     position: relative;
     display: block;
-    width: var(--online-card-w);
-    height: var(--online-card-h);
+    width: var(--online-hand-card-w);
+    height: var(--online-hand-card-h);
     transform-style: preserve-3d;
     transform: rotateY(0deg);
     transition: transform calc(0.48s * var(--online-motion, 1)) cubic-bezier(0.22, 0.92, 0.28, 1);
