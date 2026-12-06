@@ -902,12 +902,12 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     text-overflow: ellipsis;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-nav-back,
-  .play-games--app .play-stage.is-birth .play-nav-back,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back:not(.mag-app-nav-back),
+  .play-games--app .play-stage.is-birth .play-nav-back:not(.mag-app-nav-back),
   .play-games--app .play-stage.is-fw-timed .play-record-open,
   .play-games--app .play-stage.is-birth .play-record-open,
-  .play-games--app .play-stage.is-fw-timed.is-cover .play-nav-back,
-  .play-games--app .play-stage.is-birth.is-cover .play-nav-back,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-nav-back:not(.mag-app-nav-back),
+  .play-games--app .play-stage.is-birth.is-cover .play-nav-back:not(.mag-app-nav-back),
   .play-games--app .play-stage.is-fw-timed.is-title .play-record-open,
   .play-games--app .play-stage.is-birth.is-title .play-record-open,
   .play-games--app .play-stage.is-fw-timed:not(.is-title) .play-record-open,
@@ -923,17 +923,34 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     border: 0 !important;
     border-radius: 0;
     background: transparent !important;
-    color: #fff !important;
+    color: var(--app-fabric-ink, #0a1628) !important;
     font-family: Manrope, system-ui, sans-serif;
     font-size: 0.88rem;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: 0.01em;
     text-transform: none;
-    text-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.55),
-      0 2px 4px rgba(2, 8, 18, 0.42);
+    text-shadow: var(--app-fabric-ink-shadow, 0 1px 0 rgba(255, 255, 255, 0.38));
     box-shadow: none;
+  }
+
+  .play-games--app .play-stage.is-fw-timed .play-nav-back.mag-app-nav-back,
+  .play-games--app .play-stage.is-birth .play-nav-back.mag-app-nav-back,
+  .play-games--app .play-stage.is-fw-timed.is-cover .play-nav-back.mag-app-nav-back,
+  .play-games--app .play-stage.is-birth.is-cover .play-nav-back.mag-app-nav-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--app-nav-back-size, 2.85rem);
+    min-width: var(--app-nav-back-size, 2.85rem);
+    min-height: var(--app-nav-back-size, 2.85rem);
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0.45rem;
+    background: transparent !important;
+    color: var(--app-fabric-ink, #0a1628) !important;
+    box-shadow: none;
+    text-shadow: var(--app-fabric-ink-shadow, 0 1px 0 rgba(255, 255, 255, 0.38));
   }
 
   .play-games--app .play-stage.is-fw-timed .play-nav-back,
@@ -950,16 +967,20 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     justify-self: end;
   }
 
-  .play-games--app .play-stage.is-fw-timed .play-nav-back,
-  .play-games--app .play-stage.is-birth .play-nav-back:hover,
-  .play-games--app .play-stage.is-fw-timed .play-nav-back,
-  .play-games--app .play-stage.is-birth .play-nav-back:focus-visible,
-  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back:not(.mag-app-nav-back):hover,
+  .play-games--app .play-stage.is-birth .play-nav-back:not(.mag-app-nav-back):hover,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back:not(.mag-app-nav-back):focus-visible,
+  .play-games--app .play-stage.is-birth .play-nav-back:not(.mag-app-nav-back):focus-visible,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back.mag-app-nav-back:hover,
+  .play-games--app .play-stage.is-birth .play-nav-back.mag-app-nav-back:hover,
+  .play-games--app .play-stage.is-fw-timed .play-nav-back.mag-app-nav-back:focus-visible,
+  .play-games--app .play-stage.is-birth .play-nav-back.mag-app-nav-back:focus-visible,
+  .play-games--app .play-stage.is-fw-timed .play-record-open:hover,
   .play-games--app .play-stage.is-birth .play-record-open:hover,
-  .play-games--app .play-stage.is-fw-timed .play-record-open,
+  .play-games--app .play-stage.is-fw-timed .play-record-open:focus-visible,
   .play-games--app .play-stage.is-birth .play-record-open:focus-visible {
     background: transparent !important;
-    color: rgba(255, 255, 255, 0.88) !important;
+    color: var(--app-fabric-ink-strong, #0c1d55) !important;
   }
 
   .play-games--app .play-stage.is-fw-timed .play-nav-mark,
@@ -2377,12 +2398,19 @@ const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     color: var(--play-ground);
   }
 
-  .play-stage.is-cover .play-nav-back,
+  .play-stage.is-cover .play-nav-back:not(.mag-app-nav-back),
   .play-stage.is-cover .play-nav-close {
     width: auto;
     min-width: 0;
     min-height: 2.85rem;
     padding: 0 1.2rem;
+  }
+
+  .play-games--app .play-stage.is-cover .play-nav-back.mag-app-nav-back {
+    width: var(--app-nav-back-size, 2.85rem);
+    min-width: var(--app-nav-back-size, 2.85rem);
+    min-height: var(--app-nav-back-size, 2.85rem);
+    padding: 0;
   }
 
   @media (max-width: 859px) {
