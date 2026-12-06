@@ -540,10 +540,66 @@ const copy = onlineCopy[lang];
 
   @media (max-width: 720px) {
     .mag-app-panel--online .mag-online-table {
+      --online-center-aspect: 1.42;
+      --online-card-aspect: 1.4;
+      --online-deck-to-center: 0.22;
+      --online-chrome-band: calc(env(safe-area-inset-top) + 3.15rem);
+      --online-opp-band: clamp(4.85rem, 16.5svh, 7.5rem);
+      --online-hand-band: clamp(5.5rem, 18.5svh, 9.25rem);
+      --online-panel-pad: calc(0.85rem + env(safe-area-inset-bottom));
+      --online-zone-pad: 1.1rem;
+      --online-mid-gap: 0.6rem;
+      --online-stage-h: calc(
+        100svh - var(--online-chrome-band) - var(--online-opp-band) - var(--online-hand-band) -
+          var(--online-panel-pad) - var(--online-zone-pad)
+      );
+      --online-center-w-from-h: calc(
+        (var(--online-stage-h) - var(--online-mid-gap)) /
+          (var(--online-center-aspect) * (1 + var(--online-deck-to-center)))
+      );
+      --online-center-w: min(
+        19rem,
+        88vw,
+        max(7.25rem, var(--online-center-w-from-h))
+      );
+      --online-center-h: calc(var(--online-center-w) * var(--online-center-aspect));
+      --online-card-w: calc(var(--online-center-w) / 2);
+      --online-card-h: calc(var(--online-card-w) * var(--online-card-aspect));
+      --online-deck-w: max(2.55rem, calc(var(--online-center-w) * var(--online-deck-to-center)));
+      --online-deck-h: calc(var(--online-deck-w) * var(--online-center-aspect));
+      --online-lobby-w: min(18rem, 88vw, var(--online-center-w));
+    }
+
+    /* Lobby / pre-deal: no stacked discard+deck column — width cap only. */
+    .mag-app-panel--online .mag-online-table:has(.mag-online-mid--deck-centered),
+    .mag-app-panel--online .mag-online-table:has(.mag-online-lobby-field:not([hidden])) {
       --online-center-w: min(19rem, 88vw);
-      --online-center-h: calc(var(--online-center-w) * 1.42);
-      --online-deck-w: clamp(3.15rem, 24vw, 4rem);
-      --online-deck-h: calc(var(--online-deck-w) * 1.42);
+      --online-center-h: calc(var(--online-center-w) * var(--online-center-aspect));
+      --online-card-w: calc(var(--online-center-w) / 2);
+      --online-card-h: calc(var(--online-card-w) * var(--online-card-aspect));
+      --online-deck-w: max(2.55rem, calc(var(--online-center-w) * var(--online-deck-to-center)));
+      --online-deck-h: calc(var(--online-deck-w) * var(--online-center-aspect));
+    }
+
+    .mag-app-panel--online .mag-online-table-zone {
+      min-height: 0;
+      align-items: center;
+    }
+
+    .mag-app-panel--online .mag-online-mid--deck-centered .mag-online-discard-shell {
+      width: 0;
+      min-height: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    @media (max-height: 700px) {
+      .mag-app-panel--online .mag-online-table {
+        --online-opp-band: clamp(4.35rem, 14.5svh, 6.25rem);
+        --online-hand-band: clamp(5rem, 16.5svh, 7.75rem);
+        --online-chrome-band: calc(env(safe-area-inset-top) + 2.85rem);
+      }
     }
 
     .mag-online-mid:not(.mag-online-mid--deck-centered):not(.mag-online-mid--lobby-wait) {
