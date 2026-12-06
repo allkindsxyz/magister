@@ -2242,7 +2242,10 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     pointer-events: none;
   }
 
-  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu) .mag-app-deckpile__track--deck {
+  .mag-app-deckpile-wrap.is-deck-submenu:not(.is-learn-submenu):not(.is-play-submenu):not(.is-suits-submenu):not(
+      .is-ranks-submenu
+    ):not(.is-courts-submenu):not(.is-catalog-submenu)
+    .mag-app-deckpile__track--deck {
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -2667,6 +2670,40 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     margin: 0;
   }
 
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track:not(.mag-app-deckpile__track--ranks) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track:not(.mag-app-deckpile__track--courts) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu
+    .mag-app-deckpile__track:not(.mag-app-deckpile__track--catalog) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+
   .mag-app-deckpile-wrap:not(.is-deck-submenu):not(.is-ranks-submenu):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track--hub,
   .mag-app-deckpile-wrap.is-deck-submenu.is-learn-submenu.is-learn-rules-submenu
@@ -2686,6 +2723,21 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     ):not(.is-courts-submenu):not(.is-catalog-submenu)
     .mag-app-deckpile__track--deck,
   .mag-app-deckpile-wrap.is-deck-submenu.is-suits-submenu .mag-app-deckpile__track--suits {
+    position: relative;
+    height: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-ranks-submenu .mag-app-deckpile__track--ranks {
+    position: relative;
+    height: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-courts-submenu .mag-app-deckpile__track--courts {
+    position: relative;
+    height: auto;
+  }
+
+  .mag-app-deckpile-wrap.is-deck-submenu.is-catalog-submenu .mag-app-deckpile__track--catalog {
     position: relative;
     height: auto;
   }
