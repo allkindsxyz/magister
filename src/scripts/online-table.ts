@@ -398,13 +398,6 @@ export function mountOnlineTable(
     return rightEl;
   }
 
-  function layoutForOpponentCount(count: number): OppVisualSlot[] {
-    if (count <= 0) return [];
-    if (count === 1) return ['left'];
-    if (count === 2) return ['left', 'right'];
-    return ['left', 'center', 'right'];
-  }
-
   function occupiedOpponentSeats(): number[] {
     if (!view || view.youSeat === null) return [];
     const order = opponentSeatIndices();
@@ -412,26 +405,73 @@ export function mountOnlineTable(
     return order.filter((idx) => view!.seats[idx]);
   }
 
+  /** Join order is stable — first opponent to sit (e.g. first bot) keeps the left slot for the whole table. */
+  function opponentsByJoinOrder(): number[] {
+    return [...occupiedOpponentSeats()].sort((a, b) => {
+      const ja = view!.seats[a]?.joinedAt ?? 0;
+      const jb = view!.seats[b]?.joinedAt ?? 0;
+      if (ja !== jb) return ja - jb;
+      return a - b;
+    });
+  }
+
+  function visualSlotForJoinIndex(index: number, total: number): OppVisualSlot | null {
+    if (index < 0 || index >= total) return null;
+    if (total === 1) return index === 0 ? 'left' : null;
+    if (total === 2) return index === 0 ? 'left' : index === 1 ? 'right' : null;
+    if (index === 0) return 'left';
+    if (index === 1) return 'center';
+    if (index === 2) return 'right';
+    return null;
+  }
+
+  function visualSlotForSeat(seatIdx: number): OppVisualSlot | null {
+    const ordered = opponentsByJoinOrder();
+    const index = ordered.indexOf(seatIdx);
+    if (index < 0) return null;
+    return visualSlotForJoinIndex(index, ordered.length);
+  }
+
   function seatIdxForVisualSlot(slot: OppVisualSlot): number | null {
-    const occ = occupiedOpponentSeats();
-    const layout = layoutForOpponentCount(occ.length);
-    const pos = layout.indexOf(slot);
-    if (pos < 0) return null;
-    return occ[pos] ?? null;
+    const ordered = opponentsByJoinOrder();
+    const total = ordered.length;
+    for (let i = 0; i < total; i += 1) {
+      if (visualSlotForJoinIndex(i, total) === slot) return ordered[i] ?? null;
+    }
+    return null;
   }
 
   function oppElForSeat(seatIdx: number): HTMLElement | null {
-    const occ = occupiedOpponentSeats();
-    const layout = layoutForOpponentCount(occ.length);
-    const pos = occ.indexOf(seatIdx);
-    if (pos < 0) return null;
-    return elForOppSlot(layout[pos]!);
+    const slot = visualSlotForSeat(seatIdx);
+    if (!slot) return null;
+    return elForOppSlot(slot);
   }
 
   function syncOpponentArenaLayout(): void {
     const arena = root.querySelector<HTMLElement>('[data-online-arena]');
-    const count = occupiedOpponentSeats().length;
-    arena?.setAttribute('data-opp-count', String(count));
+    arena?.setAttribute('data-opp-count', '3');
+  }
+
+  function clearOpponentSlot(el: HTMLElement): void {
+    el.dataset.vacant = 'true';
+    delete el.dataset.seatIndex;
+    el.classList.remove('is-turn-seat', 'is-acting');
+    const nameText = el.querySelector<HTMLElement>('[data-seat-name-text]');
+    if (nameText) nameText.textContent = '—';
+    el.querySelector<HTMLElement>('[data-seat-online]')?.setAttribute('hidden', '');
+    const removeBtn = el.querySelector<HTMLButtonElement>('[data-seat-remove]');
+    if (removeBtn) removeBtn.hidden = true;
+    const stack = el.querySelector<HTMLElement>('[data-seat-stack]');
+    if (stack) {
+      stack.classList.remove('is-active', 'is-receiving');
+      delete stack.dataset.stackCount;
+      const cardsHost = stack.querySelector<HTMLElement>('[data-seat-cards]');
+      if (cardsHost) {
+        cardsHost.replaceChildren();
+        cardsHost.removeAttribute('style');
+        cardsHost.setAttribute('aria-label', '');
+      }
+    }
   }
 
   function paintAllOpponents(
@@ -445,9 +485,10 @@ export function mountOnlineTable(
       if (!el) continue;
       const seatIdx = seatIdxForVisualSlot(slot);
       if (seatIdx === null) {
-        el.hidden = true;
+        clearOpponentSlot(el);
         continue;
       }
+      el.removeAttribute('data-vacant');
       el.hidden = false;
       const override = countFor ? countFor(seatIdx) : undefined;
       paintOpponent(el, seatIdx, activeTurnSeat, override);
@@ -678,6 +719,15 @@ export function mountOnlineTable(
     syncHintsModeChrome();
     paintLobbyAtTable();
     paintHandHeader();
+  }
+
+  function clampHandScroll(): void {
+    if (!handEl) return;
+    const max = Math.max(0, handEl.scrollWidth - handEl.clientWidth);
+    handEl.scrollLeft = Math.min(handEl.scrollLeft, max);
+    if (handEl.scrollWidth <= handEl.clientWidth + 1) {
+      handEl.scrollLeft = 0;
+    }
   }
 
   function handCardMetrics(): { w: number; h: number; gap: number } {
@@ -1275,7 +1325,6 @@ export function mountOnlineTable(
     }
     const { cardW, step } = opponentCardMetrics();
     const idx = count - 1;
-    host.style.width = `${cardW + step * idx}px`;
     const card = document.createElement('span');
     card.className = 'mag-online-opp-hand__card';
     card.style.left = `${idx * step}px`;
@@ -1297,9 +1346,6 @@ export function mountOnlineTable(
       renderOpponentStack(stackEl, count, ariaLabel);
       return;
     }
-    const { cardW, step } = opponentCardMetrics();
-    const show = Math.max(count, 0);
-    host.style.width = show > 0 ? `${cardW + step * (show - 1)}px` : '0';
     host.setAttribute('aria-label', ariaLabel);
     stackEl.dataset.stackCount = String(count);
   }
@@ -1307,9 +1353,8 @@ export function mountOnlineTable(
   function renderOpponentStack(stackEl: HTMLElement, count: number, ariaLabel: string): void {
     const host = stackEl.querySelector<HTMLElement>('[data-seat-cards]');
     if (!host) return;
-    const { cardW, step } = opponentCardMetrics();
+    const { step } = opponentCardMetrics();
     const show = Math.min(Math.max(count, 0), 14);
-    host.style.width = show > 0 ? `${cardW + step * (show - 1)}px` : '0';
     host.setAttribute('aria-label', ariaLabel);
     host.replaceChildren();
     for (let i = 0; i < show; i += 1) {
@@ -1368,9 +1413,14 @@ export function mountOnlineTable(
       removeBtn.hidden = !(view.phase === 'lobby' && seat.isBot);
     }
     const stack = el.querySelector<HTMLElement>('[data-seat-stack]');
-    if (stack && handCountOverride !== undefined) {
-      const label = seat ? `${seat.name}: ${handCountOverride}` : '';
-      syncOpponentStackCount(stack, handCountOverride, label);
+    if (stack) {
+      const count =
+        handCountOverride !== undefined
+          ? handCountOverride
+          : view.phase === 'playing'
+            ? seat.handCount
+            : 0;
+      syncOpponentStackCount(stack, count, `${seat.name}: ${count}`);
     }
     stack?.classList.remove('is-active');
     el.classList.remove('is-turn-seat');
@@ -1612,55 +1662,16 @@ export function mountOnlineTable(
     tablePrompt.hidden = false;
   }
 
-  function setMidDeckCentered(centered: boolean): void {
-    midEl?.classList.toggle('mag-online-mid--deck-centered', centered);
-  }
-
   async function slideDeckToPlayPosition(): Promise<void> {
-    if (!deckBtn || !midEl) {
-      setMidDeckCentered(false);
-      return;
-    }
-    if (reducedMotion() || !midEl.classList.contains('mag-online-mid--deck-centered')) {
-      hideTablePrompt();
-      setMidDeckCentered(false);
-      return;
-    }
-
-    const fromRect = deckBtn.getBoundingClientRect();
     hideTablePrompt();
-    setMidDeckCentered(false);
-
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const toRect = deckBtn.getBoundingClientRect();
-          const dx = fromRect.left - toRect.left;
-          const dy = fromRect.top - toRect.top;
-          const slideMs = motionMs(540);
-          deckBtn.style.transition = 'none';
-          deckBtn.style.transform = `translate(${dx}px, ${dy}px)`;
-          requestAnimationFrame(() => {
-            deckBtn.style.transition = `transform ${slideMs}ms cubic-bezier(0.22, 0.92, 0.28, 1)`;
-            deckBtn.style.transform = '';
-            window.setTimeout(() => {
-              deckBtn.style.transition = '';
-              deckBtn.style.transform = '';
-              resolve();
-            }, slideMs + motionMs(40));
-          });
-        });
-      });
-    });
   }
 
   function paintLobbyAtTable(): void {
-    setMidDeckCentered(true);
     if (handEl) handEl.innerHTML = '';
     lastHandKey = '';
     clearCenterDiscard();
     clearFlyLayer();
-    paintAllOpponents(null, (seatIdx) => (view?.seats[seatIdx] ? 1 : 0));
+    paintAllOpponents(null);
     paintHandHeader();
 
     const ready = view?.readyToStart ?? false;
@@ -1704,9 +1715,13 @@ export function mountOnlineTable(
         handEl.appendChild(createHandCardButton(c));
       });
       lastHandKey = cards.map((c) => c.id).join('|');
+      clampHandScroll();
       return;
     }
 
+    handEl.classList.add('is-spreading');
+    handEl.scrollLeft = 0;
+    try {
     const btns = cards.map((c) => createDealHandCard(c));
     btns.forEach((btn) => {
       btn.classList.add('is-flying');
@@ -1762,6 +1777,10 @@ export function mountOnlineTable(
 
     await sleep(motionMs(460));
     settleDealHandInPlace(room);
+    } finally {
+      handEl.classList.remove('is-spreading');
+      clampHandScroll();
+    }
   }
 
   async function flyDealBurst(
@@ -2138,7 +2157,6 @@ export function mountOnlineTable(
 
     if (!view || reducedMotion()) {
       hideTablePrompt();
-      setMidDeckCentered(false);
       dealIntroPlayed = true;
       if (view && view.youSeat !== null) {
         paintAllOpponents(view.turnSeat, () => HAND_SIZE);
@@ -2157,7 +2175,6 @@ export function mountOnlineTable(
 
     syncOpponentArenaLayout();
     const occ = occupiedOpponentSeats();
-    const layout = layoutForOpponentCount(occ.length);
     for (const slot of ['left', 'center', 'right'] as const) {
       const el = elForOppSlot(slot);
       const stack = el?.querySelector<HTMLElement>('[data-seat-stack]');
@@ -2172,7 +2189,8 @@ export function mountOnlineTable(
     if (you !== null) {
       for (let i = 0; i < occ.length; i += 1) {
         const seatIdx = occ[i]!;
-        const host = elForOppSlot(layout[i]!);
+        const dealSlot = visualSlotForSeat(seatIdx);
+        const host = dealSlot ? elForOppSlot(dealSlot) : null;
         const stack = host?.querySelector<HTMLElement>('[data-seat-stack]');
         if (stack && host) {
           await dealHandToOpponent(stack, host, seatIdx);
@@ -2393,7 +2411,6 @@ export function mountOnlineTable(
     if (deckBtn) deckBtn.setAttribute('aria-label', opts.copy.draw);
     if (!needDealIntro()) {
       hideTablePrompt();
-      setMidDeckCentered(false);
     }
 
     let dealIntroJustFinished = false;
@@ -2441,6 +2458,7 @@ export function mountOnlineTable(
           }
           refreshHandPlayableState();
         }
+        clampHandScroll();
       }
 
       paintHandHeader();

@@ -727,6 +727,7 @@ export type ClientRoomView = {
     online: boolean;
     isBot: boolean;
     waitingNextHand: boolean;
+    joinedAt: number;
   } | null)[];
   deckCount: number;
   topDiscard: DiscardTop | null;
