@@ -4,6 +4,7 @@ import type { OracleReading } from '../content/oracle';
 import { birthCard, daysInMonth } from '../lib/birthCard';
 import { shuffle } from '../utils/shuffle';
 import { mountOracle, type OracleController, type OraclePhase } from './oracle';
+import { backAppHistory, isApplyingAppHistory } from './app-history';
 
 type Suit = SuitName;
 
@@ -598,7 +599,7 @@ export function mountPlayGames(): void {
     });
   }
 
-  function show(next: string): void {
+  function show(next: string, options?: { silent?: boolean }): void {
     const leavingSpread = screen === 'fw-spread' && next !== 'fw-spread';
     if (leavingSpread) abandonSort();
     if (screen === 'oracle' && next !== 'oracle') oracle?.leave();
@@ -670,6 +671,13 @@ export function mountPlayGames(): void {
     document.documentElement.classList.add('play-lock');
     const focusable = root?.querySelector<HTMLElement>(`[data-screen="${next}"] [tabindex="-1"]`);
     focusable?.focus({ preventScroll: true });
+    if (isApp) {
+      root.dataset.playScreen = next;
+      root.dataset.playTimedDoor = timedDoorEntry ? '1' : '0';
+      if (!options?.silent && !isApplyingAppHistory()) {
+        window.dispatchEvent(new CustomEvent('magister:app-nav-commit'));
+      }
+    }
   }
 
   function paintOracleBar(phase: OraclePhase): void {
@@ -682,7 +690,15 @@ export function mountPlayGames(): void {
     setBackButtonCopy(intro ? copy.exit : copy.back);
   }
 
-  function closeStage(): void {
+  function isPlayBackAction(action: string | undefined): boolean {
+    if (!action) return false;
+    if (action === 'close' || action === 'goto' || action === 'oracle-back' || action === 'lore-back') {
+      return true;
+    }
+    return action.startsWith('fw-back');
+  }
+
+  function closeStage(options?: { silent?: boolean }): void {
     if (stage.hidden || stage.classList.contains('is-leaving')) return;
     if (screen === 'fw-spread') abandonSort();
     if (screen === 'oracle') oracle?.leave();
@@ -702,8 +718,14 @@ export function mountPlayGames(): void {
       recordSheet.hidden = true;
       document.documentElement.classList.remove('play-lock');
       setPressed(null);
-      if (isApp) openPlayMenu();
-      window.dispatchEvent(new CustomEvent('magister:play-closed'));
+      if (isApp) {
+        delete root.dataset.playScreen;
+        delete root.dataset.playTimedDoor;
+        if (!options?.silent) {
+          openPlayMenu();
+          window.dispatchEvent(new CustomEvent('magister:play-closed'));
+        }
+      }
     };
     if (reduceMotion) {
       finish();
@@ -2007,6 +2029,11 @@ export function mountPlayGames(): void {
       return;
     }
     const action = el.dataset.action;
+    if (isApp && isPlayBackAction(action)) {
+      event.preventDefault();
+      backAppHistory();
+      return;
+    }
     if (action === 'open') openGame(el.dataset.game ?? '');
     else if (action === 'close') closeStage();
     else if (action === 'goto') show(el.dataset.goto ?? '');
@@ -2089,7 +2116,8 @@ export function mountPlayGames(): void {
     }
     if (!stage.hidden) {
       event.preventDefault();
-      closeStage();
+      if (isApp) backAppHistory();
+      else closeStage();
     }
   }
 
@@ -2113,6 +2141,19 @@ export function mountPlayGames(): void {
 
   window.addEventListener('magister:open-play-menu', () => {
     openPlayMenu();
+  });
+
+  window.addEventListener('magister:play-apply', ((event: CustomEvent<{ screen?: string; timedDoor?: boolean }>) => {
+    if (!isApp) return;
+    timedDoorEntry = Boolean(event.detail?.timedDoor);
+    const nextScreen = event.detail?.screen;
+    if (nextScreen) show(nextScreen, { silent: true });
+    else openPlayMenu();
+  }) as EventListener);
+
+  window.addEventListener('magister:play-close', () => {
+    if (!isApp) return;
+    closeStage({ silent: true });
   });
 
   window.addEventListener('magister:play-fate-enter', () => {

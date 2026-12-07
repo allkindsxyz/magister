@@ -1,6 +1,11 @@
 export function mountInstructionCards(
   root: HTMLElement | null,
-): { show: () => void; reset: () => void; showAt: (index: number) => void } {
+): {
+  show: () => void;
+  reset: () => void;
+  showAt: (index: number) => void;
+  getIndex: () => number;
+} {
   const slides = root ? [...root.querySelectorAll<HTMLElement>('[data-instruction-card]')] : [];
   const prevBtn = root?.querySelector<HTMLButtonElement>('[data-instruction-prev]');
   const nextBtn = root?.querySelector<HTMLButtonElement>('[data-instruction-next]');
@@ -25,12 +30,17 @@ export function mountInstructionCards(
     nextBtn?.toggleAttribute('disabled', index >= slides.length - 1);
   }
 
-  function goTo(next: number): void {
+  function notifyNavCommit(): void {
+    window.dispatchEvent(new CustomEvent('magister:app-nav-commit'));
+  }
+
+  function goTo(next: number, options?: { silent?: boolean }): void {
     if (!slides.length) return;
     const clamped = Math.max(0, Math.min(slides.length - 1, next));
     if (clamped === index) return;
     index = clamped;
     paint();
+    if (!options?.silent) notifyNavCommit();
   }
 
   function go(delta: number): void {
@@ -79,5 +89,5 @@ export function mountInstructionCards(
 
   paint();
 
-  return { show, reset, showAt: goTo };
+  return { show, reset, showAt: goTo, getIndex: () => index };
 }

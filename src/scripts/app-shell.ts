@@ -3,6 +3,15 @@ const LEGACY_AGE_COOKIE = 'magister_age_14';
 const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const SUIT_STACK_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
 import { trackEvent } from '../lib/analytics';
+import {
+  backAppHistory,
+  commitAppHistory,
+  installAppHistory,
+  isApplyingAppHistory,
+  replaceAppHistory,
+  type MagisterNavState,
+  type PileRoute,
+} from './app-history';
 import { mountInstructionCards } from './instruction-cards';
 import { parseRoomFromLocation } from './online-table';
 
@@ -206,11 +215,48 @@ export function mountAppShell(): void {
   }
 
   function flushDeckSubmenuMotion(): void {
-    if (!pileWrap || reduceMotion) return;
+    if (!pileWrap) return;
+    if (reduceMotion) {
+      pileWrap.classList.remove('is-deck-submenu--instant');
+      return;
+    }
     pileWrap.classList.add('is-deck-submenu--instant');
     requestAnimationFrame(() => {
       pileWrap?.classList.remove('is-deck-submenu--instant');
     });
+  }
+
+  const DECKPILE_SUBMENU_CLASSES = [
+    'is-deck-submenu',
+    'is-deck-submenu--instant',
+    'is-learn-submenu',
+    'is-play-submenu',
+    'is-play-fate-submenu',
+    'is-play-fate-exit',
+    'is-play-fate-exit-prep',
+    'is-learn-rules-submenu',
+    'is-learn-rules-exit',
+    'is-learn-rules-exit-prep',
+    'is-learn-timed-submenu',
+    'is-learn-timed-exit',
+    'is-learn-timed-exit-prep',
+    'is-learn-classic-submenu',
+    'is-learn-classic-exit',
+    'is-learn-classic-exit-prep',
+    'is-suits-submenu',
+    'is-ranks-submenu',
+    'is-courts-submenu',
+    'is-catalog-submenu',
+  ] as const;
+
+  function clearDeckpileNavClasses(): void {
+    if (!pileWrap) return;
+    pileWrap.classList.remove(...DECKPILE_SUBMENU_CLASSES);
+  }
+
+  /** Legacy full-screen deck menu panel; hub pile is the live entry UI. */
+  function hideLegacyDeckPanel(): void {
+    if (panels.deck) panels.deck.hidden = true;
   }
 
   function useInstantDeckMotion(options?: { instant?: boolean }): boolean {
@@ -257,6 +303,8 @@ export function mountAppShell(): void {
     pileWrap.classList.add('is-deck-submenu');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
+    hideLegacyDeckPanel();
+    touchAppHistory();
   }
 
   function enterLearnSubmenu(options?: { instant?: boolean }): void {
@@ -693,7 +741,13 @@ export function mountAppShell(): void {
   }
 
   function exitDeckSubmenu(options?: { instant?: boolean }): void {
-    if (!pileWrap?.classList.contains('is-deck-submenu')) return;
+    if (!pileWrap) return;
+    if (
+      !pileWrap.classList.contains('is-deck-submenu') &&
+      !pileWrap.classList.contains('is-deck-submenu--instant')
+    ) {
+      return;
+    }
     const instant = useInstantDeckMotion(options);
     scrollPileScreenTop(instant);
     deckSubmenuPending = false;
@@ -722,6 +776,8 @@ export function mountAppShell(): void {
       'is-courts-submenu',
       'is-catalog-submenu',
     );
+    hideLegacyDeckPanel();
+    pileWrap.classList.remove('is-deck-submenu--instant');
     if (instant) flushDeckSubmenuMotion();
     scheduleDeckpileStageSync();
   }
@@ -835,10 +891,12 @@ export function mountAppShell(): void {
     } else if (submenuPending === 'deck') {
       enterDeckSubmenu({ instant: true });
     } else {
-      exitDeckSubmenu({ instant: true });
+      clearDeckpileNavClasses();
+      hideLegacyDeckPanel();
     }
     scheduleDeckpileStageSync();
     syncHubSurface();
+    touchAppHistory();
   }
 
   function showPanel(name: PanelId, returnTo?: PanelReturn): void {
@@ -874,6 +932,7 @@ export function mountAppShell(): void {
     panel.scrollIntoView({ block: 'start', behavior: 'auto' });
     syncHubSurface();
     trackEvent('app_panel', { panel: name });
+    touchAppHistory();
   }
 
   function leaveOpenPanel(): void {
@@ -894,6 +953,174 @@ export function mountAppShell(): void {
       return;
     }
     showHub();
+  }
+
+  function pendingToPile(pending: typeof deckSubmenuPending): PileRoute {
+    switch (pending) {
+      case 'deck':
+        return 'deck';
+      case 'suits':
+        return 'deck/suits';
+      case 'ranks':
+        return 'deck/ranks';
+      case 'courts':
+        return 'deck/courts';
+      case 'catalog':
+        return 'deck/catalog';
+      case 'learn':
+        return 'learn';
+      case 'learn-timed':
+        return 'learn/timed';
+      case 'learn-classic':
+        return 'learn/classic';
+      case 'play':
+        return 'play';
+      default:
+        return 'hub';
+    }
+  }
+
+  function pileToPending(pile: PileRoute): typeof deckSubmenuPending {
+    switch (pile) {
+      case 'deck':
+        return 'deck';
+      case 'deck/suits':
+        return 'suits';
+      case 'deck/ranks':
+        return 'ranks';
+      case 'deck/courts':
+        return 'courts';
+      case 'deck/catalog':
+        return 'catalog';
+      case 'learn':
+        return 'learn';
+      case 'learn/timed':
+        return 'learn-timed';
+      case 'learn/classic':
+        return 'learn-classic';
+      case 'play':
+      case 'play/fate':
+        return 'play';
+      default:
+        return false;
+    }
+  }
+
+  function pileRouteFromClasses(): PileRoute {
+    if (!pileWrap) return 'hub';
+    if (pileWrap.classList.contains('is-ranks-submenu')) return 'deck/ranks';
+    if (pileWrap.classList.contains('is-courts-submenu')) return 'deck/courts';
+    if (pileWrap.classList.contains('is-catalog-submenu')) return 'deck/catalog';
+    if (pileWrap.classList.contains('is-suits-submenu')) return 'deck/suits';
+    if (pileWrap.classList.contains('is-learn-rules-submenu')) return 'learn/rules';
+    if (pileWrap.classList.contains('is-learn-timed-submenu')) return 'learn/timed';
+    if (pileWrap.classList.contains('is-learn-classic-submenu')) return 'learn/classic';
+    if (pileWrap.classList.contains('is-play-fate-submenu')) return 'play/fate';
+    if (pileWrap.classList.contains('is-play-submenu')) return 'play';
+    if (pileWrap.classList.contains('is-learn-submenu')) return 'learn';
+    if (pileWrap.classList.contains('is-deck-submenu')) return 'deck';
+    return 'hub';
+  }
+
+  function readNavState(): MagisterNavState {
+    const openPanel = Object.entries(panels).find(([, panel]) => panel && !panel.hidden)?.[0] ?? null;
+    const pile =
+      hub && !hub.hidden ? pileRouteFromClasses() : pendingToPile(deckSubmenuPending);
+
+    const playRoot = panels.play;
+    const playScreen = playRoot?.dataset.playScreen?.trim() || undefined;
+    const playTimedDoor = playRoot?.dataset.playTimedDoor === '1';
+
+    const onlineRoot = panels.online;
+    const onlineNav = onlineRoot?.dataset.onlineNav as MagisterNavState['online'] | undefined;
+    const roomFromDom = onlineRoot?.dataset.onlineRoom?.trim() || parseRoomFromLocation();
+
+    const state: MagisterNavState = {
+      v: 1,
+      pile,
+      panel: openPanel,
+      panelReturn: panelReturn,
+    };
+    if (openPanel === 'instructions') {
+      state.instruct = instructions.getIndex();
+    }
+    if (openPanel === 'play' && playScreen) {
+      state.playScreen = playScreen;
+      if (playTimedDoor) state.playTimedDoor = true;
+    }
+    if (openPanel === 'online') {
+      state.online = onlineNav ?? (roomFromDom ? 'room' : 'setup');
+      if (roomFromDom) state.room = roomFromDom;
+    }
+    return state;
+  }
+
+  function applyNavState(state: MagisterNavState): void {
+    closeLangMenu();
+  const openPanelId = Object.entries(panels).find(([, panel]) => panel && !panel.hidden)?.[0];
+
+    if (openPanelId === 'play' && state.panel !== 'play') {
+      window.dispatchEvent(new CustomEvent('magister:play-close', { detail: { silent: true } }));
+    }
+    if (openPanelId === 'online' && state.panel !== 'online') {
+      panels.online?.dispatchEvent(new CustomEvent('magister:online-stop'));
+    }
+    if (panels.instructions && !panels.instructions.hidden && state.panel !== 'instructions') {
+      instructions.reset();
+    }
+
+    panelReturn = (state.panelReturn as PanelReturn) ?? null;
+
+    if (state.panel) {
+      const name = state.panel as PanelId;
+      deckSubmenuPending = pileToPending(state.pile);
+      if (ageGate) ageGate.hidden = true;
+      if (ageBlocked) ageBlocked.hidden = true;
+      if (hub) hub.hidden = true;
+      hidePanels();
+      const panel = panels[name];
+      if (panel) {
+        panel.hidden = false;
+        panel.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }
+      if (name === 'instructions' && state.instruct !== undefined) {
+        instructions.showAt(state.instruct, { silent: true });
+      } else if (name === 'instructions') {
+        instructions.showAt(0, { silent: true });
+      }
+      if (name === 'play') {
+        if (state.playScreen) {
+          window.dispatchEvent(
+            new CustomEvent('magister:play-apply', {
+              detail: { screen: state.playScreen, timedDoor: Boolean(state.playTimedDoor) },
+            }),
+          );
+        } else {
+          window.dispatchEvent(new CustomEvent('magister:open-play-menu'));
+        }
+      }
+      if (name === 'online') {
+        window.dispatchEvent(
+          new CustomEvent('magister:online-apply-nav', {
+            detail: { online: state.online ?? 'setup', room: state.room ?? null },
+          }),
+        );
+        panels.online?.dispatchEvent(new CustomEvent('magister:online-warm'));
+        panels.online?.dispatchEvent(new CustomEvent('magister:online-resume'));
+      }
+      trackEvent('app_panel', { panel: name });
+    } else {
+      deckSubmenuPending = pileToPending(state.pile);
+      showHub();
+    }
+    syncHubSurface();
+  }
+
+  let appHistoryReady = false;
+
+  function touchAppHistory(): void {
+    if (!appHistoryReady || isApplyingAppHistory()) return;
+    queueMicrotask(() => commitAppHistory());
   }
 
   function closeLangMenu(): void {
@@ -917,38 +1144,23 @@ export function mountAppShell(): void {
 
   function activateDeckItem(card: HTMLElement): void {
     const item = card.dataset.deckItem;
-    if (item === 'suits') {
-      enterSuitsSubmenu();
-      return;
-    }
-    if (item === 'ranks') {
-      enterRanksSubmenu();
-      return;
-    }
-    if (item === 'courts') {
-      enterCourtsSubmenu();
-      return;
-    }
-    if (item === 'catalog') {
-      enterCatalogSubmenu();
-    }
+    if (item === 'suits') enterSuitsSubmenu();
+    else if (item === 'ranks') enterRanksSubmenu();
+    else if (item === 'courts') enterCourtsSubmenu();
+    else if (item === 'catalog') enterCatalogSubmenu();
+    else return;
+    touchAppHistory();
   }
 
   function activateLearnItem(card: HTMLElement): void {
     const item = card.dataset.learnItem;
     if (!item) return;
     trackEvent('learn_card', { card: item });
-    if (item === 'rules') {
-      enterLearnRulesSubmenu();
-      return;
-    }
-    if (item === 'classic') {
-      enterLearnClassicSubmenu();
-      return;
-    }
-    if (item === 'timed') {
-      enterLearnTimedSubmenu();
-    }
+    if (item === 'rules') enterLearnRulesSubmenu();
+    else if (item === 'classic') enterLearnClassicSubmenu();
+    else if (item === 'timed') enterLearnTimedSubmenu();
+    else return;
+    touchAppHistory();
   }
 
 
@@ -1070,6 +1282,7 @@ export function mountAppShell(): void {
     trackEvent('play_card', { card: item });
     if (item === 'fate') {
       enterPlayFateSubmenu();
+      touchAppHistory();
       return;
     }
     if (item === 'ask') {
@@ -1078,7 +1291,9 @@ export function mountAppShell(): void {
     }
     if (item === 'mysteries') {
       openGame('mysteries');
+      return;
     }
+    touchAppHistory();
   }
 
   function activateDoor(door: HTMLElement): void {
@@ -1103,6 +1318,7 @@ export function mountAppShell(): void {
       return;
     }
     else if (action === 'lore') openGame('lore');
+    touchAppHistory();
   }
 
   function openOnlineFromInviteLink(): void {
@@ -1153,32 +1369,8 @@ export function mountAppShell(): void {
       denyAge();
       return;
     }
-    if (action === 'deck-submenu-back') {
-      if (pileWrap?.classList.contains('is-ranks-submenu')) {
-        exitRanksSubmenu();
-      } else if (pileWrap?.classList.contains('is-courts-submenu')) {
-        exitCourtsSubmenu();
-      } else if (pileWrap?.classList.contains('is-catalog-submenu')) {
-        exitCatalogSubmenu();
-      } else if (pileWrap?.classList.contains('is-suits-submenu')) {
-        exitSuitsSubmenu();
-      } else if (pileWrap?.classList.contains('is-learn-rules-submenu')) {
-        exitLearnRulesSubmenu();
-      } else if (pileWrap?.classList.contains('is-learn-timed-submenu')) {
-        exitLearnTimedSubmenu();
-      } else if (pileWrap?.classList.contains('is-learn-classic-submenu')) {
-        exitLearnClassicSubmenu();
-      } else if (pileWrap?.classList.contains('is-play-fate-submenu')) {
-        exitPlayFateSubmenu();
-      } else if (pileWrap?.classList.contains('is-play-submenu')) {
-        exitDeckSubmenu();
-      } else {
-        exitDeckSubmenu();
-      }
-      return;
-    }
     if (action === 'back') {
-      leaveOpenPanel();
+      backAppHistory();
       return;
     }
     if (action === 'deck-suits') {
@@ -1285,77 +1477,33 @@ export function mountAppShell(): void {
   window.addEventListener('magister:open-play-fate', () => {
     if (hub?.hidden) showHub();
     enterPlayFateSubmenu();
+    touchAppHistory();
+  });
+
+  window.addEventListener('magister:app-nav-commit', () => {
+    touchAppHistory();
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      if (ageModalOpen() || (ageBlocked && !ageBlocked.hidden)) {
-        event.preventDefault();
-        return;
-      }
-      if (langMenu && !langMenu.hidden) {
-        event.preventDefault();
-        closeLangMenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-ranks-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitRanksSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-courts-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitCourtsSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-catalog-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitCatalogSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-suits-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitSuitsSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-learn-rules-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitLearnRulesSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-learn-timed-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitLearnTimedSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-learn-classic-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitLearnClassicSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-play-fate-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitPlayFateSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-play-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitDeckSubmenu();
-        return;
-      }
-      if (pileWrap?.classList.contains('is-deck-submenu') && hub && !hub.hidden) {
-        event.preventDefault();
-        exitDeckSubmenu();
-        return;
-      }
-      const openPanel = Object.values(panels).find((panel) => panel && !panel.hidden);
-      if (openPanel && openPanel !== panels.play) {
-        event.preventDefault();
-        leaveOpenPanel();
-      }
+    if (event.key !== 'Escape') return;
+    if (ageModalOpen() || (ageBlocked && !ageBlocked.hidden)) {
+      event.preventDefault();
       return;
     }
-
+    if (langMenu && !langMenu.hidden) {
+      event.preventDefault();
+      closeLangMenu();
+      return;
+    }
+    const nav = readNavState();
+    const playPanelOpen = Boolean(panels.play && !panels.play.hidden);
+    const playStageOpen = Boolean(
+      playPanelOpen && panels.play?.querySelector<HTMLElement>('#play-stage:not([hidden])'),
+    );
+    if (playStageOpen) return;
+    if (nav.pile === 'hub' && !nav.panel) return;
+    event.preventDefault();
+    backAppHistory();
   });
 
   const bootAssets = (root.dataset.preload ?? '')
@@ -1367,11 +1515,17 @@ export function mountAppShell(): void {
     .map((item) => item.trim())
     .filter(Boolean);
 
+  installAppHistory({ read: readNavState, apply: applyNavState });
+
   if (hasAgeGate()) {
     showHub();
+    replaceAppHistory();
+    appHistoryReady = true;
     openOnlineFromInviteLink();
   } else {
     showAgeGate();
+    replaceAppHistory();
+    appHistoryReady = true;
   }
   syncHubSurface();
 

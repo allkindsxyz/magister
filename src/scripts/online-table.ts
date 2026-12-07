@@ -1,5 +1,6 @@
 import type { OnlineCopy } from '../i18n/onlineCopy';
 import { trackEvent } from '../lib/analytics';
+import { isApplyingAppHistory } from './app-history';
 import {
   ONLINE_CARD_BACK,
   ONLINE_DECK,
@@ -722,6 +723,15 @@ export function mountOnlineTable(
     }
   }
 
+  function publishOnlineNav(phase: 'setup' | 'invite' | 'room', room?: string): void {
+    root.dataset.onlineNav = phase;
+    if (room) root.dataset.onlineRoom = room.toUpperCase();
+    else delete root.dataset.onlineRoom;
+    if (!isApplyingAppHistory()) {
+      window.dispatchEvent(new CustomEvent('magister:app-nav-commit'));
+    }
+  }
+
   function resetSessionState(): void {
     lastVersion = -1;
     actionsBootstrapped = false;
@@ -880,6 +890,7 @@ export function mountOnlineTable(
     hideEndScreen();
     if (joinAlertPanel) joinAlertPanel.hidden = true;
     table?.classList.remove('is-finished');
+    publishOnlineNav('setup');
   }
 
   function formatMidGameJoinTitle(
@@ -1112,6 +1123,7 @@ export function mountOnlineTable(
     await whenPainted();
     startPoll();
     setStatus('');
+    publishOnlineNav('room', roomId);
   }
 
   /** Rejoin an existing table when URL/token/name are already known (host or returning player). */
@@ -2717,7 +2729,7 @@ export function mountOnlineTable(
       }
       const url = new URL(window.location.href);
       url.searchParams.set('room', roomId);
-      window.history.replaceState({}, '', url);
+      window.history.replaceState(window.history.state, '', url);
       lastVersion = -1;
       actionsBootstrapped = false;
       lastActionVersion = -1;
@@ -2729,6 +2741,7 @@ export function mountOnlineTable(
       }
       startPoll();
       setStatus('');
+      publishOnlineNav('room', roomId);
     } finally {
       createBusy = false;
     }
@@ -2743,6 +2756,7 @@ export function mountOnlineTable(
     if (lobbyIntro) lobbyIntro.textContent = opts.copy.new_game_hint;
     lobbyCodeRow?.setAttribute('hidden', '');
     pendingInviteRoom = null;
+    publishOnlineNav('setup');
   }
 
   async function closeTableFromMenu(): Promise<void> {
@@ -2784,6 +2798,7 @@ export function mountOnlineTable(
     const saved = localStorage.getItem(DISPLAY_NAME_KEY);
     if (saved && nameInput && !nameInput.value.trim()) nameInput.value = saved;
     window.setTimeout(() => nameInput?.focus(), 80);
+    publishOnlineNav('invite', upper);
   }
 
   async function joinRoom(id: string): Promise<void> {
@@ -2826,7 +2841,7 @@ export function mountOnlineTable(
       rememberInviteUrl(data.inviteUrl ?? buildInviteUrl(roomId));
       const url = new URL(window.location.href);
       url.searchParams.set('room', roomId);
-      window.history.replaceState({}, '', url);
+      window.history.replaceState(window.history.state, '', url);
       lastVersion = -1;
       actionsBootstrapped = false;
       lastActionVersion = -1;
@@ -2840,6 +2855,7 @@ export function mountOnlineTable(
       await refresh();
       startPoll();
       setStatus('');
+      publishOnlineNav('room', roomId);
     } finally {
       joinBusy = false;
       if (joinBtn && !joinBtn.hasAttribute('hidden')) joinBtn.disabled = false;
@@ -3391,6 +3407,34 @@ export function mountOnlineTable(
   root.addEventListener('magister:online-warm', () => {
     warmOnlineDeckImages();
   });
+
+  root.addEventListener('magister:online-apply-nav', ((event: CustomEvent<{ online: string; room: string | null }>) => {
+    const { online, room } = event.detail ?? { online: 'setup', room: null };
+    if (online === 'setup') {
+      returnToLobby();
+      showCreateLobbyUi();
+      return;
+    }
+    if (online === 'invite' && room) {
+      stopPoll();
+      resetSessionState();
+      showLobby(true);
+      showInviteJoinUi(room);
+      return;
+    }
+    if (online === 'room' && room) {
+      void (async () => {
+        roomId = room.toUpperCase();
+        pendingInviteRoom = roomId;
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', roomId);
+        window.history.replaceState(window.history.state, '', url);
+        showLobby(true);
+        const resumed = await resumeActiveRoom();
+        if (!resumed) showInviteJoinUi(room);
+      })();
+    }
+  }) as EventListener);
 
   void (async () => {
     const urlRoom = opts.initialRoom ?? parseRoomFromLocation();
