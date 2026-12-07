@@ -1049,8 +1049,13 @@ export function mountAppShell(): void {
       if (playTimedDoor) state.playTimedDoor = true;
     }
     if (openPanel === 'online') {
-      state.online = onlineNav ?? (roomFromDom ? 'room' : 'setup');
-      if (roomFromDom) state.room = roomFromDom;
+      const phase: MagisterNavState['online'] =
+        onlineNav ?? (roomFromDom ? 'room' : 'setup');
+      state.online = phase;
+      if (phase === 'room' || phase === 'invite') {
+        const roomCode = onlineRoot?.dataset.onlineRoom?.trim() || roomFromDom || '';
+        if (roomCode) state.room = roomCode;
+      }
     }
     return state;
   }

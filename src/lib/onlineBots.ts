@@ -14,6 +14,8 @@ import { BOT_TOKEN_PREFIX, BOT_TURN_DELAY_MS } from './onlineConstants';
 /** Dev/testing: auto-fill empty seats with bots when the host creates a table. */
 export const AUTO_FILL_BOTS = true;
 
+const ALL_SUITS: PlaySuit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
+
 export function isBotToken(token: string): boolean {
   return token.startsWith(BOT_TOKEN_PREFIX);
 }
@@ -28,27 +30,72 @@ function botNames(lang: string): string[] {
   return map[lang] ?? map.en!;
 }
 
-function pickSuit(): PlaySuit {
-  const suits: PlaySuit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
-  return suits[Math.floor(Math.random() * suits.length)]!;
+function pickRandomSuit(): PlaySuit {
+  return ALL_SUITS[Math.floor(Math.random() * ALL_SUITS.length)]!;
 }
 
-/** After a joker: match the last card’s suit when one card remains (finish on the next turn). */
-function pickSuitForBot(room: RoomState, seat: number): PlaySuit {
-  const hand = room.hands[seat];
-  if (hand?.length === 1) {
+function suitCounts(hand: PlayCard[]): Record<PlaySuit, number> {
+  const out: Record<PlaySuit, number> = { hearts: 0, diamonds: 0, clubs: 0, spades: 0 };
+  for (const card of hand) {
+    if (card.suit === 'joker') continue;
+    out[card.suit] += 1;
+  }
+  return out;
+}
+
+/**
+ * After a joker: declare a suit the bot still holds (so it can follow on a later turn).
+ * Prefer the longest suit in hand; ties are broken at random (no opponent hand knowledge).
+ */
+export function pickSuitForBot(room: RoomState, seat: number): PlaySuit {
+  const hand = room.hands[seat] ?? [];
+  if (hand.length === 1) {
     const last = hand[0]!;
     if (last.suit !== 'joker') return last.suit;
   }
-  return pickSuit();
+
+  const counts = suitCounts(hand);
+  const held = ALL_SUITS.filter((suit) => counts[suit] > 0);
+  if (held.length === 0) return pickRandomSuit();
+
+  const maxInHand = Math.max(...held.map((suit) => counts[suit]!));
+  const candidates = held.filter((suit) => counts[suit] === maxInHand);
+  return candidates[Math.floor(Math.random() * candidates.length)]!;
+}
+
+function scorePlayableCard(card: PlayCard, hand: PlayCard[], top: NonNullable<RoomState['discardTop']>): number {
+  if (card.suit === 'joker') return 0;
+
+  const counts = suitCounts(hand);
+  const sameSuit = counts[card.suit] ?? 0;
+  // Shed short suits first; keep longer suits for flexibility.
+  let score = (6 - sameSuit) * 12;
+
+  if (card.rank === top.rank) score += 4;
+
+  const effective = top.suit === 'joker' ? top.chosenSuit : top.suit;
+  if (effective && card.suit !== effective && card.rank === top.rank) score += 2;
+
+  return score;
 }
 
 function pickCardToPlay(hand: PlayCard[], top: NonNullable<RoomState['discardTop']>): PlayCard | null {
   const playable = hand.filter((c) => canPlayOnTop(c, top));
   if (playable.length === 0) return null;
+
   const withoutJoker = playable.filter((c) => c.suit !== 'joker');
   const pool = withoutJoker.length > 0 ? withoutJoker : playable;
-  return pool[Math.floor(Math.random() * pool.length)]!;
+
+  let best: PlayCard | null = null;
+  let bestScore = -Infinity;
+  for (const card of pool) {
+    const score = scorePlayableCard(card, hand, top);
+    if (score > bestScore) {
+      bestScore = score;
+      best = card;
+    }
+  }
+  return best;
 }
 
 export function addOneBot(room: RoomState): { ok: boolean; error?: string } {

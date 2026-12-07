@@ -1,6 +1,6 @@
 import type { OnlineCopy } from '../i18n/onlineCopy';
 import { trackEvent } from '../lib/analytics';
-import { isApplyingAppHistory } from './app-history';
+import { commitAppHistory, isApplyingAppHistory, replaceAppHistory } from './app-history';
 import {
   ONLINE_CARD_BACK,
   ONLINE_DECK,
@@ -727,9 +727,8 @@ export function mountOnlineTable(
     root.dataset.onlineNav = phase;
     if (room) root.dataset.onlineRoom = room.toUpperCase();
     else delete root.dataset.onlineRoom;
-    if (!isApplyingAppHistory()) {
-      window.dispatchEvent(new CustomEvent('magister:app-nav-commit'));
-    }
+    if (isApplyingAppHistory()) return;
+    commitAppHistory();
   }
 
   function resetSessionState(): void {
@@ -866,10 +865,8 @@ export function mountOnlineTable(
     return handCardSlotRect(0, HAND_SIZE);
   }
 
-  function clearRoomFromUrl(): void {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('room');
-    window.history.replaceState({}, '', url);
+  function syncOnlineHistoryEntry(): void {
+    replaceAppHistory();
   }
 
   function returnToLobby(message?: string): void {
@@ -877,7 +874,6 @@ export function mountOnlineTable(
     roomId = '';
     inviteUrl = '';
     resetSessionState();
-    clearRoomFromUrl();
     roomPaintBusy = false;
     queuedRoomView = null;
     paintQueue = Promise.resolve();
@@ -891,6 +887,7 @@ export function mountOnlineTable(
     if (joinAlertPanel) joinAlertPanel.hidden = true;
     table?.classList.remove('is-finished');
     publishOnlineNav('setup');
+    if (isApplyingAppHistory()) syncOnlineHistoryEntry();
   }
 
   function formatMidGameJoinTitle(
@@ -1145,7 +1142,7 @@ export function mountOnlineTable(
       if (stateData.error === 'missing') {
         roomId = '';
         pendingInviteRoom = null;
-        clearRoomFromUrl();
+        syncOnlineHistoryEntry();
         resetSessionState();
         return false;
       }
@@ -1173,14 +1170,11 @@ export function mountOnlineTable(
       else if (joinData.error === 'missing') {
         roomId = '';
         pendingInviteRoom = null;
-        clearRoomFromUrl();
+        syncOnlineHistoryEntry();
       } else if (joinData.error !== undefined) setStatus(opts.copy.error_generic);
       return false;
     }
 
-    const url = new URL(window.location.href);
-    url.searchParams.set('room', roomId);
-    window.history.replaceState({}, '', url);
     await enterSeatedRoom(joinData.room, joinData.inviteUrl);
     return true;
   }
@@ -2727,9 +2721,6 @@ export function mountOnlineTable(
         playerToken = data.playerToken;
         localStorage.setItem(PLAYER_KEY, playerToken);
       }
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', roomId);
-      window.history.replaceState(window.history.state, '', url);
       lastVersion = -1;
       actionsBootstrapped = false;
       lastActionVersion = -1;
@@ -2839,9 +2830,6 @@ export function mountOnlineTable(
         return;
       }
       rememberInviteUrl(data.inviteUrl ?? buildInviteUrl(roomId));
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', roomId);
-      window.history.replaceState(window.history.state, '', url);
       lastVersion = -1;
       actionsBootstrapped = false;
       lastActionVersion = -1;
@@ -3426,9 +3414,6 @@ export function mountOnlineTable(
       void (async () => {
         roomId = room.toUpperCase();
         pendingInviteRoom = roomId;
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', roomId);
-        window.history.replaceState(window.history.state, '', url);
         showLobby(true);
         const resumed = await resumeActiveRoom();
         if (!resumed) showInviteJoinUi(room);
