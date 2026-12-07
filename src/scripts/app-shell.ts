@@ -857,7 +857,8 @@ export function mountAppShell(): void {
     syncHubSurface();
   }
 
-  function showHub(): void {
+  function showHub(options?: { instant?: boolean }): void {
+    const instantMotion = useInstantDeckMotion(options);
     panelReturn = null;
     if (ageGate) ageGate.hidden = true;
     if (ageBlocked) ageBlocked.hidden = true;
@@ -890,6 +891,8 @@ export function mountAppShell(): void {
       enterLearnSubmenu({ instant: true });
     } else if (submenuPending === 'deck') {
       enterDeckSubmenu({ instant: true });
+    } else if (pileWrap?.classList.contains('is-deck-submenu')) {
+      exitDeckSubmenu({ instant: instantMotion });
     } else {
       clearDeckpileNavClasses();
       hideLegacyDeckPanel();
@@ -1116,7 +1119,7 @@ export function mountAppShell(): void {
       trackEvent('app_panel', { panel: name });
     } else {
       deckSubmenuPending = pileToPending(state.pile);
-      showHub();
+      showHub({ instant: true });
     }
     syncHubSurface();
   }
