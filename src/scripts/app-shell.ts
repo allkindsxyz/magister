@@ -2,7 +2,12 @@ const AGE_COOKIE = 'magister_age_16';
 const LEGACY_AGE_COOKIE = 'magister_age_14';
 const AGE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const SUIT_STACK_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
+import { appCopy } from '../i18n/appCopy';
+import type { Lang } from '../i18n/utils';
+import { captureOnboardingSource, shouldOfferBoxOnboarding } from '../lib/appOnboarding';
 import { trackEvent } from '../lib/analytics';
+import { mountAppBoxIntro, type AppBoxIntro } from './app-box-intro';
+import { mountAppOnboarding } from './app-onboarding';
 import {
   backAppHistory,
   commitAppHistory,
@@ -47,6 +52,9 @@ export function mountAppShell(): void {
   const root = document.querySelector<HTMLElement>('[data-app]');
   if (!root || root.dataset.ready === '1') return;
   root.dataset.ready = '1';
+  captureOnboardingSource();
+  const lang = (root.dataset.lang as Lang | undefined) ?? 'en';
+  const copy = appCopy[lang] ?? appCopy.en;
 
   const ageGate = root.querySelector<HTMLElement>('[data-app-age]');
   const ageBlocked = root.querySelector<HTMLElement>('[data-app-age-blocked]');
@@ -104,6 +112,7 @@ export function mountAppShell(): void {
     | 'deck'
     | 'deck-ranks'
     | 'deck-courts'
+    | 'lore'
     | 'cards'
     | 'play'
     | 'instructions'
@@ -113,7 +122,8 @@ export function mountAppShell(): void {
   function syncHubSurface(): void {
     if (!hubSurface) return;
     const hideForAge = ageModalOpen() || Boolean(ageBlocked && !ageBlocked.hidden);
-    hubSurface.hidden = hideForAge;
+    const hideForIntro = root.classList.contains('is-box-intro');
+    hubSurface.hidden = hideForAge || hideForIntro;
     hubSurface.setAttribute('aria-hidden', hubSurface.hidden ? 'true' : 'false');
   }
 
@@ -121,6 +131,7 @@ export function mountAppShell(): void {
     deck: root.querySelector<HTMLElement>('[data-panel="deck"]'),
     'deck-ranks': root.querySelector<HTMLElement>('[data-panel="deck-ranks"]'),
     'deck-courts': root.querySelector<HTMLElement>('[data-panel="deck-courts"]'),
+    lore: root.querySelector<HTMLElement>('[data-panel="lore"]'),
     cards: root.querySelector<HTMLElement>('[data-panel="cards"]'),
     play: root.querySelector<HTMLElement>('[data-panel="play"]'),
     instructions: root.querySelector<HTMLElement>('[data-panel="instructions"]'),
@@ -144,6 +155,16 @@ export function mountAppShell(): void {
     | 'catalog' = false;
 
   const instructions = mountInstructionCards(root.querySelector<HTMLElement>('[data-instruction-root]'));
+
+  let boxIntro: AppBoxIntro;
+  let touchAppHistory: () => void;
+
+  function hideInstructionsPanel(): void {
+    if (panels.instructions && !panels.instructions.hidden) {
+      instructions.reset();
+      panels.instructions.hidden = true;
+    }
+  }
 
   document.documentElement.classList.add('mag-app-active');
   document.body.classList.add('mag-app-body');
@@ -1026,6 +1047,17 @@ export function mountAppShell(): void {
   }
 
   function readNavState(): MagisterNavState {
+    const boxSlice = boxIntro.getNavSlice();
+    if (boxSlice) {
+      return {
+        v: 1,
+        pile: 'hub',
+        panel: null,
+        panelReturn: null,
+        boxIntro: boxSlice,
+      };
+    }
+
     const openPanel = Object.entries(panels).find(([, panel]) => panel && !panel.hidden)?.[0] ?? null;
     const pile =
       hub && !hub.hidden ? pileRouteFromClasses() : pendingToPile(deckSubmenuPending);
@@ -1060,11 +1092,27 @@ export function mountAppShell(): void {
         if (roomCode) state.room = roomCode;
       }
     }
+    const onboard = onboarding.getNavSlice();
+    if (onboard) state.onboard = onboard;
     return state;
   }
 
   function applyNavState(state: MagisterNavState): void {
     closeLangMenu();
+
+    if (state.boxIntro?.step) {
+      onboarding.applyNavSlice(undefined);
+      hidePanels();
+      hideInstructionsPanel();
+      if (hub) hub.hidden = true;
+      boxIntro.applyNavSlice(state.boxIntro);
+      syncHubSurface();
+      return;
+    }
+    if (boxIntro.active()) {
+      boxIntro.applyNavSlice(undefined);
+    }
+
   const openPanelId = Object.entries(panels).find(([, panel]) => panel && !panel.hidden)?.[0];
 
     if (openPanelId === 'play' && state.panel !== 'play') {
@@ -1121,15 +1169,17 @@ export function mountAppShell(): void {
       deckSubmenuPending = pileToPending(state.pile);
       showHub({ instant: true });
     }
+    if (state.onboard) onboarding.applyNavSlice(state.onboard);
+    else if (!onboarding.active()) onboarding.applyNavSlice(undefined);
     syncHubSurface();
   }
 
   let appHistoryReady = false;
 
-  function touchAppHistory(): void {
+  touchAppHistory = (): void => {
     if (!appHistoryReady || isApplyingAppHistory()) return;
     queueMicrotask(() => commitAppHistory());
-  }
+  };
 
   function closeLangMenu(): void {
     if (!langMenu) return;
@@ -1298,7 +1348,7 @@ export function mountAppShell(): void {
       return;
     }
     if (item === 'mysteries') {
-      openGame('mysteries');
+      openGame('lore');
       return;
     }
     touchAppHistory();
@@ -1306,9 +1356,11 @@ export function mountAppShell(): void {
 
   function activateDoor(door: HTMLElement): void {
     const action = door.dataset.door;
+    if (onboarding.active() && action !== 'deck') return;
     if (action) trackEvent('hub_door', { door: action });
     if (action === 'deck') {
       enterDeckSubmenu();
+      onboarding.onDeckDoorOpened();
       return;
     }
     else if (action === 'learn') {
@@ -1325,7 +1377,7 @@ export function mountAppShell(): void {
       if (href) window.location.assign(href);
       return;
     }
-    else if (action === 'lore') openGame('lore');
+    else if (action === 'lore') showPanel('lore');
     touchAppHistory();
   }
 
@@ -1341,8 +1393,15 @@ export function mountAppShell(): void {
   function confirmAge(): void {
     writeCookie(AGE_COOKIE, '1', AGE_MAX_AGE);
     trackEvent('age_gate', { result: 'yes' });
-    showHub();
-    openOnlineFromInviteLink();
+    if (ageGate) ageGate.hidden = true;
+    if (ageBlocked) ageBlocked.hidden = true;
+    if (boxIntro.shouldOffer()) {
+      boxIntro.open();
+      syncHubSurface();
+    } else {
+      showHub();
+      openOnlineFromInviteLink();
+    }
   }
 
   function denyAge(): void {
@@ -1378,6 +1437,11 @@ export function mountAppShell(): void {
       return;
     }
     if (action === 'back') {
+      if (boxIntro.active()) {
+        backAppHistory();
+        return;
+      }
+      if (onboarding.handleBack()) return;
       backAppHistory();
       return;
     }
@@ -1443,11 +1507,24 @@ export function mountAppShell(): void {
     const card = target.closest<HTMLButtonElement>('.mag-app-deckpile__card');
     if (!card || !pileRig.contains(card)) return;
     const stack = card.closest<HTMLElement>('[data-pile-stack]');
-    if (stack?.dataset.pileStack === 'ranks' || stack?.dataset.pileStack === 'courts' || stack?.dataset.pileStack === 'catalog')
+    if (stack?.dataset.pileStack === 'ranks') {
+      onboarding.onRanksStackTapped();
       return;
+    }
+    if (stack?.dataset.pileStack === 'courts') {
+      onboarding.onCourtsStackTapped();
+      return;
+    }
+    if (stack?.dataset.pileStack === 'catalog') return;
+    if (onboarding.active() && !onboarding.allowPileClick(card)) {
+      event.preventDefault();
+      return;
+    }
     event.preventDefault();
     if (card.dataset.suitWorld) {
       toggleSuitCard(card);
+      const suitId = card.dataset.suitWorld;
+      if (suitId) onboarding.onSuitCardTapped(suitId);
       return;
     }
     if (card.dataset.door) {
@@ -1479,6 +1556,7 @@ export function mountAppShell(): void {
   });
 
   window.addEventListener('magister:play-closed', () => {
+    onboarding.onPlayClosed();
     showHub();
   });
 
@@ -1509,6 +1587,16 @@ export function mountAppShell(): void {
       playPanelOpen && panels.play?.querySelector<HTMLElement>('#play-stage:not([hidden])'),
     );
     if (playStageOpen) return;
+    if (boxIntro.active()) {
+      event.preventDefault();
+      backAppHistory();
+      return;
+    }
+    if (onboarding.handleBack()) {
+      event.preventDefault();
+      return;
+    }
+    if (nav.boxIntro) return;
     if (nav.pile === 'hub' && !nav.panel) return;
     event.preventDefault();
     backAppHistory();
@@ -1523,13 +1611,57 @@ export function mountAppShell(): void {
     .map((item) => item.trim())
     .filter(Boolean);
 
+  boxIntro = mountAppBoxIntro({
+    root,
+    reduceMotion,
+    prepareUnderlay: () => {
+      onboarding.applyNavSlice(undefined);
+      hidePanels();
+      hideInstructionsPanel();
+      if (hub) hub.hidden = true;
+      syncHubSurface();
+    },
+    showHub: () => {
+      showHub();
+      openOnlineFromInviteLink();
+      syncHubSurface();
+    },
+    touchAppHistory,
+    parseRoom: parseRoomFromLocation,
+  });
+
+  const onboarding = mountAppOnboarding({
+    root,
+    copy,
+    hub,
+    pileWrap,
+    showHub,
+    showPanel,
+    enterDeckSubmenu,
+    enterSuitsSubmenu,
+    enterRanksSubmenu,
+    enterCourtsSubmenu,
+    enterLearnSubmenu,
+    enterLearnTimedSubmenu,
+    enterLearnRulesSubmenu,
+    openGame,
+    instructions,
+    touchAppHistory,
+    hideInstructionsPanel,
+  });
+
   installAppHistory({ read: readNavState, apply: applyNavState });
 
   if (hasAgeGate()) {
-    showHub();
+    if (boxIntro.shouldOffer()) {
+      boxIntro.open();
+      syncHubSurface();
+    } else {
+      showHub();
+      openOnlineFromInviteLink();
+    }
     replaceAppHistory();
     appHistoryReady = true;
-    openOnlineFromInviteLink();
   } else {
     showAgeGate();
     replaceAppHistory();
