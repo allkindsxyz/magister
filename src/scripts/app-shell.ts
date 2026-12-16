@@ -104,6 +104,7 @@ export function mountAppShell(): void {
     | 'deck'
     | 'deck-ranks'
     | 'deck-courts'
+    | 'lore'
     | 'cards'
     | 'play'
     | 'instructions'
@@ -121,6 +122,7 @@ export function mountAppShell(): void {
     deck: root.querySelector<HTMLElement>('[data-panel="deck"]'),
     'deck-ranks': root.querySelector<HTMLElement>('[data-panel="deck-ranks"]'),
     'deck-courts': root.querySelector<HTMLElement>('[data-panel="deck-courts"]'),
+    lore: root.querySelector<HTMLElement>('[data-panel="lore"]'),
     cards: root.querySelector<HTMLElement>('[data-panel="cards"]'),
     play: root.querySelector<HTMLElement>('[data-panel="play"]'),
     instructions: root.querySelector<HTMLElement>('[data-panel="instructions"]'),
@@ -1325,7 +1327,7 @@ export function mountAppShell(): void {
       if (href) window.location.assign(href);
       return;
     }
-    else if (action === 'lore') openGame('lore');
+    else if (action === 'lore') showPanel('lore');
     touchAppHistory();
   }
 

@@ -80,6 +80,11 @@ export type DeckTopicsCopy = {
   box_note: string;
 };
 
+export type DeckHistoryCopy = {
+  title: string;
+  paragraphs: string[];
+};
+
 export type RanksPileCopy = {
   instruction_body: string;
   hint_zoom: string;
@@ -187,6 +192,7 @@ export type AppCopy = {
   deck_topics: DeckTopicsCopy;
   deck_topics_ranks_title: string;
   deck_topics_courts_title: string;
+  deck_history: DeckHistoryCopy;
   deck_intro: DeckIntroCopy;
   suit_worlds: SuitWorldCopy[];
   ranks_pile: RanksPileCopy;
@@ -257,6 +263,22 @@ const en: AppCopy = {
     courts_faces:
       'Read them from the scene and its lead character — same logic as in the booklet in the box.',
     box_note: 'The full suit and rank key is in the booklet inside the box.',
+  },
+  deck_history: {
+    title: 'About the deck',
+    paragraphs: [
+      'The Magister cards were drawn by Vasily Pochitsky between 2017 and 2019. The original format is 40 × 60 cm, graphic art.',
+      'Avant-garde artist and musician Vasily Vasilyevich Pochitsky was born in Rechitsa in 1967. He decided to dedicate his life to art while studying at the Rechitsa art school.',
+      'He worked at the Krasny Oktyabr weaving mill in Rechitsa, educated himself, and studied world art culture.',
+      'In 1986 he began his career as a freelance artist — first at home, then in Moscow, where he became immersed in contemporary conceptual art. He exhibited with Moscow artists at the Mars gallery; a series of his graphic works was sold at the renowned Sotheby’s auction. In 1992 he received an offer to collaborate with the Vita-Nova gallery.',
+      'He has organized and taken part in numerous artistic and cultural events, including the alternative film festival The Unknown Flight of Gagarin, where Pochitsky also directed a film. Shows with his involvement include Galactic Fashion; annual actions supported by the Minsk Planetarium, among them the art festival Children of Tsiolkovsky (with students from a boarding school for the deaf); and the play Conquest of Space by the Boom-Buki theatre under S. Mikhalko, among others.',
+      'In 1999 his first solo exhibition, Dr. Klein’s Herbarium, opened; in 2000 the project Magical Eye of Dr. Klein appeared.',
+      'In 2001 he took part in the international contemporary art exhibition Black Wind — White Earth at the United Nations headquarters for contemporary art in New York, later shown in Switzerland, Japan, and Ireland. In 2002 Belpochta issued a postal envelope with a reproduction of the painting Snail Drivers.',
+      'All of his exhibitions revealed an uncommon creative personality. In 2007 the gallery Podzemka opened Gagarin Is Alive, where alongside moving and still objects referring to Yuri Gagarin, visitors encountered wondrous metamorphoses of the artist himself — performing songs in a Fantômas mask, as an Elephant, or in a pilot’s goggles and helmet.',
+      'In 2009 the Rechitsa Revival foundation presented 37 works at the Rumyantsev–Paskevich Palace, including a series of grotesque compositions from the realm of the absurd.',
+      'Works by V. Pochitsky are held in private collections and museums in Belarus, Russia, France, the USA, Ireland, and elsewhere.',
+      'Rolling Stone (Russia) named him one of the best artists of Belarus.',
+    ],
   },
   deck_intro: {
     title: 'MAGISTER',
@@ -510,6 +532,22 @@ const ru: AppCopy = {
     courts_faces:
       'Их читают по сюжету и главному персонажу карты — по тому же принципу, что и в буклете в коробке.',
     box_note: 'Полный ключ к мастям и рангам — в буклете внутри коробки.',
+  },
+  deck_history: {
+    title: 'История колоды',
+    paragraphs: [
+      'Карты Магистр были нарисованы Василием Почицким в период с 2017 по 2019 год. Оригинальный формат — 40 × 60 см, графика.',
+      'Художник-авангардист и музыкант Почицкий Василий Васильевич родился в Речице в 1967 г. Решение посвятить свою жизнь искусству принял во время учёбы в Речицкой художественной школе.',
+      'Работал на ткацкой фабрике «Красный Октябрь» в Речице, занимался самообразованием, изучал мировую художественную культуру.',
+      'В 1986 г. начинает карьеру свободного художника — сначала на родине, затем в Москве, где увлёкся современным концептуальным искусством. Выставляется с московскими художниками в галерее «Марс»; серия его графических работ была продана на аукционе «Сотбис». В 1992 г. получил предложение о сотрудничестве с галереей «Вита-Нова».',
+      'Организатор и участник ряда художественных и культурных акций. В их числе — фестиваль альтернативного кино «Неизвестный полёт Гагарина», где Почицкий выступает также как режиссёр фильма. С его участием прошли шоу «Галактическая мода»; ежегодные акции при поддержке Минского планетария, в том числе арт-фестиваль «Дети Циолковского» (с участием воспитанников школы-интерната для глухих); спектакль «Покорение космоса» театра «Бум-буки» под руководством С. Михалко и др.',
+      'В 1999 г. состоялась первая персональная выставка Василия Почицкого «Гербарий доктора Кляйна»; в 2000 г. увидел свет проект «Магический глаз доктора Кляйна».',
+      'В 2001 г. художник принял участие в Международной выставке современного искусства «Чёрный ветер — Белая земля» в штаб-квартире современного искусства ООН в Нью-Йорке, экспонировавшейся затем в Швейцарии, Японии и Ирландии. В 2002 г. Белпочта выпустила почтовый конверт с репродукцией картины «Погонщики улиток».',
+      'Все его выставки продемонстрировали неординарность творческой личности мастера. Так, в 2007 г. в галерее «Подземка» открылась выставка «Гагарин жив», где кроме движущихся и неподвижных объектов, содержащих ту или иную отсылку к Ю. Гагарину, посетителей ожидали чудесные метаморфозы самого автора, исполняющего песни то в маске Фантомаса и Слона, то в очках и шлеме Лётчика.',
+      'В 2009 г. фондом «Речицкое Возрождение» было представлено во Дворце Румянцевых и Паскевичей 37 работ. Среди них — серия гротескных композиций из области абсурда.',
+      'Работы В. Почицкого находятся в частных коллекциях и музеях Беларуси, России, Франции, США, Ирландии и др.',
+      'Журнал Rolling Stone (Россия) назвал его одним из лучших художников Беларуси.',
+    ],
   },
   deck_intro: {
     title: 'МАГИСТР',
@@ -767,6 +805,22 @@ const be: AppCopy = {
       'Іх чытаюць па сюжэце і галоўным персанажам карты — па тым жа прынцыпе, што і ў буклете ў скрыні.',
     box_note: 'Поўны ключ да мастей і рангаў — у буклете ўнутры скрыні.',
   },
+  deck_history: {
+    title: 'Гісторыя калоды',
+    paragraphs: [
+      'Карты Магістр намаляваў Васіль Пачыцкі ў 2017–2019 гадах. Арыгінальны фармат — 40 × 60 см, графіка.',
+      'Мастак-авангардыст і музыка Пачыцкі Васіль Васільевіч нарадзіўся ў Рэчыцы ў 1967 г. Рашэнне прысвяціць жыццё мастацтву прыняў падчас вучобы ў Рэчыцкай мастацкай школе.',
+      'Працаваў на ткацкай фабрыцы «Чырвоны Кастрычнік» у Рэчыцы, займаўся самаадукацыяй, вывучаў сусветную мастацкую культуру.',
+      'У 1986 г. пачынае кар’еру свабоднага мастака — спачатку на радзіме, потым у Маскве, дзе захапіўся сучасным канцэптуальным мастацтвам. Выстаўляецца з маскоўскімі мастакамі ў галерэі «Марс»; серыя яго графічных прац была прададзена на аўкцыёне «Сотбіс». У 1992 г. атрымаў прапанову пра супрацоўніцтва з галерэяй «Віта-Нова».',
+      'Арганізатар і ўдзельнік шэрагу мастацкіх і культурных акцый. Сярод іх — фестываль альтэрнатыўнага кіно «Невядомы палёт Гагарына», дзе Пачыцкі выступае таксама як рэжысёр фільма. З яго ўдзелам прайшлі шоу «Галактычная мода»; штогадовыя акцыі пры падтрымцы Мінскага планетарыя, у тым ліку арт-фестываль «Дзеці Цыялкоўскага»; спектакль «Заваёва космасу» тэатра «Бум-букі» пад кіраўніцтвам С. Міхалко і інш.',
+      'У 1999 г. адбылася першая персанальная выстава Васіля Пачыцкага «Гербарый доктара Кляйна»; у 2000 г. з’явіўся праект «Магічны вока доктара Кляйна».',
+      'У 2001 г. мастак узяў удзел у Міжнароднай выставе сучаснага мастацтва «Чорны вецер — Белая зямля» ў штаб-кватэры сучаснага мастацтва ААН у Нью-Ёрку, якая потым экспанавалася ў Швейцарыі, Японіі і Ірландыі. У 2002 г. Белпошта выпусьціла паштовы канверт з рэпрадукцыяй карціны «Пагоншчыкі слімакоў».',
+      'Усе яго выставы прадэманстравалі неардынарнасць творчай асобы майстра. Так, у 2007 г. у галерэі «Падземка» адкрылася выстава «Гагарын жывы», дзе акрамя рухомых і нерухомых аб’ектаў з адсылкамі да Ю. Гагарына наведвальнікаў чакалі цудоўныя метамарфозы самога аўтара.',
+      'У 2009 г. фонд «Рэчыцкае Адраджэнне» прадставіў у Палацы Румянцавых і Паскевічаў 37 прац, сярод іх — серыя гратэскных кампазіцый з вобласці абсурду.',
+      'Працы В. Пачыцкага знаходзяцца ў прыватных калекцыях і музеях Беларусі, Расіі, Францыі, ЗША, Ірландыі і інш.',
+      'Часопіс Rolling Stone (Расія) назваў яго адным з лепшых мастакоў Беларусі.',
+    ],
+  },
   deck_intro: {
     title: 'МАГІСТР',
     paragraphs: [
@@ -1016,6 +1070,22 @@ const zh: AppCopy = {
     courts_lead: 'A、J、Q、K 不能单靠数人物来断定。',
     courts_faces: '根据场景与主要人物来读——与盒内小册子的逻辑相同。',
     box_note: '完整的花色与点数指南在盒内小册子中。',
+  },
+  deck_history: {
+    title: '牌组故事',
+    paragraphs: [
+      'Magister 牌由瓦西里·波奇茨基在 2017 至 2019 年间绘制。原作尺寸为 40 × 60 厘米，版画/图形作品。',
+      '先锋派艺术家与音乐家瓦西里·瓦西里耶维奇·波奇茨基 1967 年生于列奇察。在列奇察美术学校求学期间，他决定将一生献给艺术。',
+      '他曾在列奇察的「红色十月」织布厂工作，同时自学，研习世界艺术文化。',
+      '1986 年起开始自由艺术家生涯——先在故乡，后到莫斯科，并沉浸于当代观念艺术。他与莫斯科艺术家在「火星」画廊展出；一系列图形作品曾在著名的苏富比拍卖行售出。1992 年收到与「Vita-Nova」画廊合作的邀请。',
+      '他组织并参与多项艺术与文化活动，包括另类电影节「加加林的未知飞行」（波奇茨基亦担任导演）。还有「银河时尚」秀；明斯克天文馆支持的年度活动，包括艺术节「齐奥尔科夫斯基的孩子们」；以及 S. 米哈尔科领导的「Boom-Buki」剧团演出「征服太空」等。',
+      '1999 年举办首个个展「克莱因医生的标本集」；2000 年推出项目「克莱因医生的魔法之眼」。',
+      '2001 年参加在纽约联合国当代艺术总部举办的国际当代艺术展「黑风——白地」，随后巡展至瑞士、日本与爱尔兰。2002 年白俄罗斯邮政发行印有画作《赶蜗牛的人》的信封。',
+      '他的展览一再展现出独特的创作个性。2007 年「地下」画廊举办「加加林还活着」：除了指向尤里·加加林的动静态物件外，观众还遇见艺术家本人奇妙的变形——戴着方托马斯面具、大象面具，或飞行员眼镜与头盔演唱。',
+      '2009 年「列奇察复兴」基金会在鲁缅采夫—帕斯凯维奇宫展出 37 件作品，其中包括一系列荒诞风格的怪诞构图。',
+      '波奇茨基的作品藏于白俄罗斯、俄罗斯、法国、美国、爱尔兰等地的私人收藏与博物馆。',
+      '《滚石》杂志（俄罗斯）称他为白俄罗斯最优秀的艺术家之一。',
+    ],
   },
   deck_intro: {
     title: 'MAGISTER',

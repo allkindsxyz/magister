@@ -1229,6 +1229,28 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
     </div>
   </section>
 
+  <section
+    class="mag-app-panel mag-app-panel--deck-topic mag-app-panel--surface"
+    data-panel="lore"
+    hidden
+  >
+    <header class="mag-app-panel__bar mag-app-panel__bar--surface">
+      <AppNavBack
+        label={copy.back}
+        tone="surface"
+        class="mag-app-back mag-app-back--surface"
+        data-app-action="back"
+      />
+      <h2 class="mag-app-panel__title mag-app-panel__title--surface">{copy.deck_history.title}</h2>
+      <span class="mag-app-panel__bar-end" aria-hidden="true" />
+    </header>
+    <div class="mag-app-panel__shell mag-app-panel__shell--surface">
+      <div class="mag-app-panel__body mag-app-deck-topic mag-app-deck-history">
+        {copy.deck_history.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
   <section class="mag-app-panel mag-app-panel--cards" data-panel="cards" hidden>
     <section class="play-games play-games--app" aria-label={copy.nav_cards}>
       <div class="play-app-root">
@@ -5463,6 +5485,12 @@ const navigatorCards = Object.values(cardJsonModules).map((mod) => {
   .mag-app-deck-topic__note {
     font-size: 0.88rem;
     color: rgba(200, 220, 224, 0.82);
+  }
+
+  .mag-app-deck-history {
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    text-wrap: pretty;
   }
 
   @media (max-width: 540px) {
